@@ -20,6 +20,8 @@
 <link rel="preload" as="image" href="img/vice/logo.webp">
 <link rel="preload" as="image" href="img/vice/joia.webp">
 <link rel="preload" as="image" href="img/vice/apertado.webp">
+<link rel="preload" as="image" href="img/vice/carimbo_a.webp">
+<link rel="preload" as="image" href="img/vice/carimbo_b.webp">
 <link rel="preload" as="image" href="img/vice/dados_a.webp">
 <link rel="preload" as="image" href="img/vice/dados_b.webp">
 <link rel="preload" as="image" href="img/fx/moeda_1.webp">
@@ -158,7 +160,14 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 
 /* carimbo */
 .carimbo-box{text-align:center}
-.carimbo-box img{width:240px;max-width:80vw;margin:0 auto;animation:carimba .6s cubic-bezier(.3,1.6,.5,1)}
+.carimbo-box img{width:250px;max-width:78vw;margin:0 auto}
+.carimbo-box img.bate{animation:bate2 .3s ease-out}
+@keyframes bate2{0%{transform:translateY(-6px) scale(1.03)}40%{transform:translateY(4px) scale(.98)}100%{transform:none}}
+.carimbo-box .revela{opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+.carimbo-box.pronto .revela{opacity:1;transform:none}
+.carimbo-box.pronto .card-treme{animation:none}
+#carimbo .card.treme{animation:tremeCard .25s}
+@keyframes tremeCard{25%{transform:translate(-5px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,1px)}}
 @keyframes carimba{0%{transform:translateY(-40px) scale(1.2);opacity:0}60%{transform:translateY(6px) scale(.97)}100%{transform:none;opacity:1}}
 .carimbo-box h3{font-family:var(--fd);font-weight:400;font-size:28px;letter-spacing:1px;color:var(--amarelo);text-shadow:3px 3px 0 var(--roxo);margin-top:6px}
 .carimbo-box .escolhidas{margin-top:10px;padding:0}
@@ -340,10 +349,10 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 <!-- carimbo -->
 <div class="modal" id="carimbo">
   <div class="card carimbo-box">
-    <img src="img/vice/carimbo.webp" alt="">
-    <h3 id="carimboTit">JOGO 1 REGISTRADO!</h3>
-    <div class="escolhidas" id="carimboBolas"></div>
-    <button class="bt" id="btProximo" style="margin-top:14px">PRÓXIMO JOGO</button>
+    <img src="img/vice/carimbo_a.webp" alt="" id="carimboImg">
+    <h3 id="carimboTit" class="revela">JOGO 1 REGISTRADO!</h3>
+    <div class="escolhidas revela" id="carimboBolas"></div>
+    <button class="bt revela" id="btProximo" style="margin-top:14px">PRÓXIMO JOGO</button>
   </div>
 </div>
 
@@ -579,7 +588,12 @@ $("btEnviar").onclick=()=>{
   enviaParaBanca();
   const i=D.jogos.length;$("carimboTit").textContent=`JOGO ${i} REGISTRADO!`;bolas($("carimboBolas"),nums);
   $("btProximo").textContent=i>=CONFIG.JOGOS_POR_PESSOA?"BORA FARMAR SORTE 🔥":"PRÓXIMO JOGO";
-  abre("carimbo");som(160,.2,"sawtooth",.08);vibra([30,40,30]);
+  const box=document.querySelector(".carimbo-box"),img=$("carimboImg");
+  box.classList.remove("pronto","treme");img.classList.remove("bate");img.src="img/vice/carimbo_a.webp";$("btProximo").disabled=true;
+  abre("carimbo");som(300,.06);
+  setTimeout(()=>{img.src="img/vice/carimbo_b.webp";img.classList.add("bate");box.classList.add("treme");som(120,.22,"sawtooth",.1);vibra([40,30,20])},520);
+  setTimeout(()=>{box.classList.add("pronto");box.classList.remove("treme")},800);
+  setTimeout(()=>{$("btProximo").disabled=false},1300);
 };
 $("btProximo").onclick=()=>{fecha("carimbo");if(D.jogos.length>=CONFIG.JOGOS_POR_PESSOA)vai("farm");else montaJogo()};
 
