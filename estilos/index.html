@@ -7,7 +7,7 @@
 <title>KAT4BET · Estilos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&family=Limelight&family=Josefin+Sans:wght@400;600;700&family=Abril+Fatface&family=Lato:wght@400;700;900&family=Shrikhand&family=Bungee&family=Exo+2:wght@500;700;900&family=Alfa+Slab+One&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&family=Limelight&family=Josefin+Sans:wght@400;600;700&family=Abril+Fatface&family=Lato:wght@400;700;900&family=Shrikhand&family=Bungee&family=Exo+2:wght@500;700;900&family=Alfa+Slab+One&family=Anton&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <!-- KAT4BET · amostras de estilo · © 2026 Vinicius Amorim -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -241,20 +241,20 @@ body{font-family:var(--fc);background:var(--bg);color:var(--txt);transition:back
 
 /* ---------- artes do retrô ---------- */
 .so-retro{display:none}
-[data-tema="retro"] .so-retro{display:block}
-[data-tema="retro"] .nao-retro{display:none}
+body.com-arte .so-retro{display:block}
+body.com-arte .nao-retro{display:none}
 .logo-img{width:290px;max-width:88%;filter:drop-shadow(4px 5px 0 #3b1d0c55);animation:balanca 3s ease-in-out infinite}
 @keyframes balanca{50%{transform:rotate(-2deg) scale(1.03)}}
 .tigre-joia{width:210px;margin:-6px auto 0;filter:drop-shadow(5px 6px 0 #3b1d0c40)}
-[data-tema="retro"] .toque{height:260px}
-.toque .tigre-toque{display:none;width:250px;height:250px;border:0;border-radius:0;background:url(../img/abraco.webp) center/contain no-repeat;box-shadow:none;font-size:0;filter:drop-shadow(5px 6px 0 #3b1d0c40)}
-[data-tema="retro"] .toque .tigre-toque{display:block}
-[data-tema="retro"] .toque .tigre-emoji{display:none}
-.toque .tigre-toque.apertado{background-image:url(../img/amassado.webp);transform:scale(.94)}
+body.com-arte .toque{height:260px}
+.toque .tigre-toque{display:none;width:250px;height:250px;border:0;border-radius:0;background:var(--arte-abraco) center/contain no-repeat;box-shadow:none;font-size:0;filter:drop-shadow(5px 6px 0 #3b1d0c40)}
+body.com-arte .toque .tigre-toque{display:block}
+body.com-arte .toque .tigre-emoji{display:none}
+.toque .tigre-toque.apertado{background-image:var(--arte-amassado);transform:scale(.94)}
 .galeria{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
-.galeria figure{background:#fff4dc;border:3px solid #3b1d0c;border-radius:16px;box-shadow:5px 5px 0 #3b1d0c;padding:10px;text-align:center}
+.galeria figure{background:var(--card-bg);border:var(--card-borda);border-radius:var(--raio);box-shadow:var(--card-sh);padding:10px;text-align:center}
 .galeria img{width:100%;height:150px;object-fit:contain}
-.galeria figcaption{font:900 12px/1.2 "Nunito",sans-serif;color:#7a4421;margin-top:6px;text-transform:uppercase;letter-spacing:1px}
+.galeria figcaption{font:900 12px/1.2 var(--fc);color:var(--txt2);margin-top:6px;text-transform:uppercase;letter-spacing:1px}
 
 /* ---------- volante 1-60 ---------- */
 .volante{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;justify-items:center}
@@ -270,7 +270,7 @@ body{font-family:var(--fc);background:var(--bg);color:var(--txt);transition:back
 .envio .caixa{text-align:center;background:var(--card-bg);border:var(--card-borda);border-radius:var(--raio);box-shadow:var(--card-sh);padding:20px;max-width:340px;animation:pula .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pula{from{transform:scale(.6) rotate(-6deg)}}
 .envio img{width:240px;max-width:100%;display:none}
-[data-tema="retro"] .envio img{display:block;margin:0 auto}
+body.com-arte .envio img{display:block;margin:0 auto}
 .envio h3{font-family:var(--fd);font-size:26px;color:var(--acc);margin-top:8px}
 .envio p{font-weight:700;margin-top:6px}
 .envio .bolas{margin-top:12px}
@@ -310,13 +310,47 @@ body{font-family:var(--fc);background:var(--bg);color:var(--txt);transition:back
 [data-tema="brasil"] .particulas i{width:4px;height:46px;border-radius:2px;animation-name:fita}
 @keyframes fita{0%{transform:translateY(0) rotate(-20deg)}50%{transform:translateY(55vh) rotate(25deg)}100%{transform:translateY(110vh) rotate(-20deg)}}
 [data-tema="brasil"] .palco::before{content:"";display:block;height:14px;margin:-22px -16px 18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%23c8102e'/%3E%3Cg fill='%232e8b3e'%3E%3Cellipse cx='18' cy='30' rx='14' ry='6' transform='rotate(-30 18 30)'/%3E%3Cellipse cx='100' cy='88' rx='14' ry='6' transform='rotate(25 100 88)'/%3E%3Cellipse cx='70' cy='18' rx='10' ry='4' transform='rotate(40 70 18)'/%3E%3C/g%3E%3Cg fill='%23ffd200'%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3Ccircle cx='54' cy='40' r='9'/%3E%3Ccircle cx='47' cy='28' r='9'/%3E%3Ccircle cx='47' cy='52' r='9'/%3E%3C/g%3E%3Ccircle cx='47' cy='40' r='6' fill='%23fff'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='92' cy='30' r='7'/%3E%3Ccircle cx='102' cy='30' r='7'/%3E%3Ccircle cx='97' cy='21' r='7'/%3E%3Ccircle cx='97' cy='39' r='7'/%3E%3C/g%3E%3Ccircle cx='97' cy='30' r='4' fill='%231f5fbf'/%3E%3Cg fill='%231f5fbf'%3E%3Ccircle cx='22' cy='92' r='8'/%3E%3Ccircle cx='34' cy='92' r='8'/%3E%3Ccircle cx='28' cy='81' r='8'/%3E%3Ccircle cx='28' cy='103' r='8'/%3E%3C/g%3E%3Ccircle cx='28' cy='92' r='5' fill='%23ffd200'/%3E%3Cg fill='%23ff8ab5'%3E%3Ccircle cx='72' cy='76' r='6'/%3E%3Ccircle cx='80' cy='76' r='6'/%3E%3Ccircle cx='76' cy='69' r='6'/%3E%3Ccircle cx='76' cy='83' r='6'/%3E%3C/g%3E%3Ccircle cx='76' cy='76' r='3' fill='%23fff'/%3E%3C/svg%3E") 0 0/60px 60px;border-bottom:3px solid #1b2a4a}
+
+/* =========================================================
+   G · GTA VI (pôr do sol de Miami)
+   ========================================================= */
+[data-tema="vice"]{
+ --bg:#1a0726;--fundo:linear-gradient(180deg,#2b0b4a 0%,#7a1f6b 30%,#e8467c 52%,#ff8a3d 68%,#ffc35a 78%,#3a0f45 78.2%,#1a0726 100%);
+ --textura:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='220' viewBox='0 0 440 220'%3E%3Cg fill='%23240a2e'%3E%3Cpath d='M70 220 C72 170 78 120 92 80 L97 82 C86 120 82 170 84 220Z'/%3E%3Cpath d='M94 80 C70 60 40 62 18 78 C44 70 66 74 92 86Z'/%3E%3Cpath d='M94 80 C80 52 56 40 30 42 C56 50 74 64 90 86Z'/%3E%3Cpath d='M94 80 C104 50 128 38 154 42 C128 52 112 64 98 86Z'/%3E%3Cpath d='M94 80 C122 64 150 66 172 82 C146 74 124 78 98 88Z'/%3E%3Cpath d='M94 80 C92 56 98 36 112 22 C104 40 102 60 98 84Z'/%3E%3Cpath d='M350 220 C348 180 342 140 330 110 L335 108 C346 140 352 180 362 220Z'/%3E%3Cpath d='M332 110 C312 92 288 92 270 104 C292 98 310 102 330 114Z'/%3E%3Cpath d='M332 110 C322 88 302 78 282 80 C302 88 318 98 330 114Z'/%3E%3Cpath d='M332 110 C342 86 362 78 384 82 C362 90 348 100 336 116Z'/%3E%3Cpath d='M332 110 C354 98 376 100 394 112 C374 106 356 108 336 118Z'/%3E%3Crect x='0' y='206' width='440' height='14'/%3E%3C/g%3E%3C/svg%3E") bottom center/440px auto repeat-x,radial-gradient(circle at 50% 70%,#ffe08a 0 60px,transparent 61px);--textura-op:1;
+ --txt:#fff1f7;--txt2:#ffc8de;--acc:#ffd23f;
+ --fd:"Anton",sans-serif;--fd2:"Anton",sans-serif;--fc:"Nunito",sans-serif;
+ --med-bg:linear-gradient(#ff8a3d,#e8467c,#7a1f6b);--med-borda:4px solid #1a0726;--med-sh:0 0 0 3px #ff5fa8,0 0 24px #ff5fa8aa;
+ --marca-grad:linear-gradient(180deg,#ffe08a 0%,#ff9a3d 40%,#e8467c 65%,#7a1f6b 100%);--marca-fill:transparent;--marca-filtro:drop-shadow(0 0 0 #1a0726) drop-shadow(3px 4px 0 #1a0726) drop-shadow(0 0 12px #ff5fa888);--marca-tf:skewX(-8deg);--marca-ls:1px;
+ --faixa-bg:#ff2f8e;--faixa-cor:#fff;--faixa-borda:3px solid #1a0726;--faixa-r:4px;--faixa-sh:4px 4px 0 #1a0726;--faixa-ls:3px;
+ --tit-grad:linear-gradient(#ffe08a,#ff8a3d 50%,#ff2f8e);--tit-fill:transparent;--tit-filtro:drop-shadow(3px 3px 0 #1a0726);--tit-ls:1px;
+ --raio:12px;--card-bg:#1d0830e6;--card-borda:3px solid #ff2f8e;--card-sh:5px 5px 0 #1a0726,0 0 22px #ff2f8e55;
+ --bola-font:900 17px/1 "Nunito",sans-serif;--bola-cor:#1a0726;--bola-bg:linear-gradient(#ffe08a,#ff9a3d 55%,#ff5fa8);--bola-borda:3px solid #1a0726;--bola-sh:2px 3px 0 #1a0726,0 0 10px #ff8a3d88;
+ --bola-off-bg:#2a0d40cc;--bola-off-cor:#ffd3e6;--bola-off-borda:2px solid #8a3a9a;
+ --bt-r:10px;--bt-cor:#fff;--bt-bg:linear-gradient(90deg,#ff2f8e,#ff8a3d);--bt-borda:3px solid #1a0726;--bt-sh:5px 5px 0 #1a0726,0 0 22px #ff2f8e88;--bt-tsh:2px 2px 0 #1a0726;--bt-ls:2px;
+ --bt2-cor:#3cf0e0;--bt2-bg:#1a0726;--bt2-borda:3px solid #3cf0e0;--bt2-sh:4px 4px 0 #0a0210,0 0 12px #3cf0e066;
+ --tag-font:900 12px/1 "Nunito",sans-serif;--tag-r:4px;
+ --man-bg:#3cf0e0;--man-cor:#1a0726;--man-borda:2px solid #1a0726;
+ --ale-bg:#9b3dff;--ale-cor:#fff;--ale-borda:2px solid #1a0726;
+ --fogo-bg:linear-gradient(90deg,#ff2f8e,#ff8a3d);--fogo-cor:#fff;--fogo-borda:2px solid #1a0726;
+ --ben-bg:#ffd23f;--ben-cor:#1a0726;--ben-borda:2px solid #1a0726;--ben-sh:3px 3px 0 #1a0726,0 0 12px #ffd23f;
+ --pts-sh:3px 3px 0 #1a0726,0 0 16px #ff8a3d;
+ --barra-bg:#1a0726;--barra-borda:3px solid #1a0726;--barra-fill:linear-gradient(90deg,#9b3dff,#ff2f8e,#ff8a3d,#ffd23f);--barra-sh:0 0 12px #ff2f8e;
+ --pos-bg:#2a0d40;--pos-cor:#1a0726;--ouro:#ffd23f;--prata:#e6dff0;--bronze:#ff9a5a;
+ --eu-bg:#3cf0e01a;--eu-borda:2px solid #3cf0e0;
+ --part:linear-gradient(#7be08a,#3a9a4a);--part-r:2px;--part-sh:0 0 0 1px #1a0726;
+}
+[data-tema="vice"] .rotulo,[data-tema="vice"] .nome-estilo{color:#fff;opacity:.9;text-shadow:0 1px 2px #0008}
+[data-tema="vice"] .desc{color:#fff;text-shadow:0 1px 2px #000a}
+[data-tema="vice"] .particulas i{width:16px;height:9px}
+[data-tema="vice"] .fundo::after{background-attachment:fixed}
 </style>
 </head>
-<body data-tema="verde">
+<body data-tema="vice">
 <div class="fundo"></div>
 <div class="particulas" id="part"></div>
 
 <nav class="seletor" id="sel">
+  <button data-t="vice">G · GTA VI</button>
   <button data-t="verde">A · Verde &amp; Dourado</button>
   <button data-t="deco">B · Art Déco</button>
   <button data-t="cassino">C · Cassino</button>
@@ -332,8 +366,8 @@ body{font-family:var(--fc);background:var(--bg);color:var(--txt);transition:back
   <div class="logo">
     <div class="medalhao nao-retro">🐯</div>
     <div class="marca nao-retro">KAT4BET</div>
-    <img class="logo-img so-retro" src="../img/logo.webp" alt="KAT4BET">
-    <img class="tigre-joia so-retro" src="../img/joia.webp" alt="">
+    <img class="logo-img so-retro" data-arte="logo" alt="KAT4BET">
+    <img class="tigre-joia so-retro" data-arte="joia" alt="">
     <div class="faixa">BOLÃO DA VIRADA</div>
   </div>
 
@@ -383,17 +417,17 @@ body{font-family:var(--fc);background:var(--bg);color:var(--txt);transition:back
   <div class="so-retro">
     <p class="rotulo">Artes do tigrinho</p>
     <div class="galeria">
-      <figure><img src="../img/carimbo.webp" alt=""><figcaption>Registrado na Banca</figcaption></figure>
-      <figure><img src="../img/ceo.webp" alt=""><figcaption>Dono da Banca</figcaption></figure>
+      <figure><img data-arte="carimbo" alt=""><figcaption>Registrado na Banca</figcaption></figure>
+      <figure><img data-arte="ceo" alt=""><figcaption>Dono da Banca</figcaption></figure>
     </div>
   </div>
 
-  <p class="rodape">Amostra de estilo · no retrô, as artes já são as finais</p>
+  <p class="rodape">Amostra de estilo · GTA VI e Retrô já têm as artes finais</p>
 </main>
 
 <div class="envio" id="envio">
   <div class="caixa">
-    <img src="../img/carimbo.webp" alt="">
+    <img data-arte="carimbo" alt="">
     <h3>Registrado na Banca!</h3>
     <p>(amostra: ainda não envia de verdade)</p>
     <div class="bolas" id="enviadas"></div>
@@ -403,6 +437,7 @@ body{font-family:var(--fc);background:var(--bg);color:var(--txt);transition:back
 
 <script>
 const temas={
+ vice:["G · GTA VI","Pôr do sol de Miami: céu laranja, rosa e roxo, coqueiros e camisa florida."],
  verde:["A · VERDE & DOURADO","Réveillon e ostentação: verde da Virada, ouro brilhante e confete."],
  deco:["B · ART DÉCO LUXO","Elegante estilo Gatsby: linhas finas douradas, geometria e sobriedade."],
  cassino:["C · CASSINO CLÁSSICO","Tapete verde, fichas vermelhas e letreiro de cassino antigo."],
@@ -410,17 +445,22 @@ const temas={
  neon:["E · NEON URBANO","Noite na cidade: LED rosa e ciano sobre fundo escuro."],
  brasil:["F · BRASIL DE VERDADE","Chita, azulejo português, letreiro pintado à mão e as fitinhas do Bonfim de quem pula as sete ondas."]
 };
+const ARTES={vice:"../img/vice/",retro:"../img/retro/"};
 const sel=document.getElementById('sel'),body=document.body;
 function aplica(t){
-  if(!temas[t])t='verde';
+  if(!temas[t])t='vice';
   body.dataset.tema=t;
   document.getElementById('nome').textContent=temas[t][0];
   document.getElementById('desc').textContent=temas[t][1];
   sel.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  const pasta=ARTES[t];body.classList.toggle('com-arte',!!pasta);
+  if(pasta){document.querySelectorAll('[data-arte]').forEach(i=>i.src=pasta+i.dataset.arte+'.webp');
+    body.style.setProperty('--arte-abraco','url('+pasta+'abraco.webp)');body.style.setProperty('--arte-amassado','url('+pasta+'amassado.webp)');
+    ['abraco','amassado'].forEach(n=>{const i=new Image();i.src=pasta+n+'.webp'});}
   const u=new URL(location);u.searchParams.set('tema',t);history.replaceState(null,'',u);
 }
 sel.addEventListener('click',e=>{const b=e.target.closest('button');if(b)aplica(b.dataset.t)});
-aplica(new URLSearchParams(location.search).get('tema')||'verde');
+aplica(new URLSearchParams(location.search).get('tema')||'vice');
 
 // volante 1 a 60
 const bolas=document.getElementById('bolas'),qtd=document.getElementById('qtd'),btEnv=document.getElementById('enviar');
@@ -462,7 +502,7 @@ toque.querySelectorAll('button').forEach(bt=>bt.addEventListener('pointerdown',e
   toque.appendChild(f);setTimeout(()=>f.remove(),800);
   if(navigator.vibrate)navigator.vibrate(8);
 }));
-['abraco','amassado'].forEach(n=>{const i=new Image();i.src='../img/'+n+'.webp'});
+
 </script>
 </body>
 </html>
