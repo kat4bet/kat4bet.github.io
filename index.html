@@ -327,6 +327,8 @@ const CONFIG={
    DADOS (neste aparelho; a planilha entra depois)
    ========================================================= */
 const CHAVE="kat4bet2027";
+// teste: abrir com ?reset apaga tudo deste aparelho e recomeça da apresentação
+if(new URLSearchParams(location.search).has("reset")){try{localStorage.removeItem(CHAVE)}catch(e){}history.replaceState(null,"",location.pathname)}
 let D=carrega();delete D.energia;
 function carrega(){try{return JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){return{}}}
 function salva(){try{localStorage.setItem(CHAVE,JSON.stringify(D))}catch(e){}}
