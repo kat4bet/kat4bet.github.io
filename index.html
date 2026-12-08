@@ -12,6 +12,14 @@
 <link rel="preload" as="image" href="img/vice/logo.webp">
 <link rel="preload" as="image" href="img/vice/joia.webp">
 <link rel="preload" as="image" href="img/vice/apertado.webp">
+<link rel="preload" as="image" href="img/fx/moeda_1.webp">
+<link rel="preload" as="image" href="img/fx/moeda_2.webp">
+<link rel="preload" as="image" href="img/fx/moeda_3.webp">
+<link rel="preload" as="image" href="img/fx/brilho_1.webp">
+<link rel="preload" as="image" href="img/fx/brilho_2.webp">
+<link rel="preload" as="image" href="img/fx/brilho_3.webp">
+<link rel="preload" as="image" href="img/fx/brilho_4.webp">
+<link rel="preload" as="image" href="img/fx/combo.webp">
 <!-- KAT4BET 2027 · © 2026 Vinicius Amorim -->
 <style>
 :root{
@@ -33,7 +41,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .chao{position:fixed;left:0;right:0;bottom:0;height:21%;z-index:0;background:linear-gradient(#3a0f45,#1a0726);
   background-image:linear-gradient(#ff2f8e44 1px,transparent 1px),linear-gradient(90deg,#ff2f8e44 1px,transparent 1px);background-size:100% 18px,40px 100%}
 .grana{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.grana i{position:absolute;top:-30px;width:18px;height:10px;border-radius:2px;background:linear-gradient(#8ae89a,#3a9a4a);box-shadow:0 0 0 1px #1a0726;animation:cai var(--d) linear infinite;animation-delay:var(--dl);opacity:.85}
+.grana i{position:absolute;top:-50px;width:var(--w,34px);height:var(--w,34px);background:var(--img) center/contain no-repeat;animation:cai var(--d) linear infinite;animation-delay:var(--dl);opacity:.9;filter:drop-shadow(0 2px 2px #0006)}
 @keyframes cai{to{transform:translateY(112vh) rotate(720deg)}}
 
 /* ---------- telas ---------- */
@@ -136,7 +144,8 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .seletor-jogos::-webkit-scrollbar{display:none}
 .seletor-jogos button{flex:0 0 auto;font:900 13px var(--fc);padding:8px 11px;border-radius:10px;background:#1d0830ee;border:2px solid #8a3a9a;color:#ffc8de;white-space:nowrap}
 .seletor-jogos button.on{background:linear-gradient(90deg,var(--rosa),var(--laranja));border-color:var(--roxo);color:#fff;box-shadow:3px 3px 0 var(--roxo)}
-.selo{display:inline-block;font:900 11px var(--fc);letter-spacing:1px;text-transform:uppercase;padding:4px 8px;border-radius:4px;border:2px solid var(--roxo)}
+.selo{display:inline-flex;align-items:center;gap:5px;font:900 11px var(--fc);letter-spacing:1px;text-transform:uppercase;padding:4px 8px;border-radius:4px;border:2px solid var(--roxo)}
+.selo img{width:20px;height:20px;object-fit:contain;filter:drop-shadow(0 1px 0 #0006)}
 .selo.frio{background:#9fb6dd;color:var(--roxo)}
 .selo.morno{background:var(--ciano);color:var(--roxo)}
 .selo.fogo{background:linear-gradient(90deg,var(--rosa),var(--laranja));color:#fff}
@@ -158,9 +167,15 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .flutua{position:absolute;pointer-events:none;font-family:var(--fd);font-size:28px;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo);animation:voa .8s ease-out forwards;z-index:3}
 .flutua.grande{font-size:40px;color:#fff;text-shadow:3px 3px 0 var(--rosa),6px 6px 0 var(--roxo)}
 @keyframes voa{to{transform:translateY(-90px) scale(1.25);opacity:0}}
-.moeda-bonus{position:absolute;width:56px;height:56px;border-radius:50%;z-index:4;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#d9930f);border:3px solid var(--roxo);box-shadow:0 0 18px var(--amarelo);font-family:var(--fd);font-size:22px;color:var(--roxo);display:grid;place-items:center;animation:gira 1.4s linear forwards}
-@keyframes gira{0%{transform:scale(0) rotate(0)}15%{transform:scale(1.1)}85%{transform:scale(1) rotate(300deg);opacity:1}100%{transform:scale(.4) rotate(360deg);opacity:0}}
-.combo{position:absolute;top:6px;right:6px;font-family:var(--fd);font-size:30px;color:#fff;text-shadow:3px 3px 0 var(--rosa),5px 5px 0 var(--roxo);transform:rotate(8deg);opacity:0;transition:opacity .2s}
+.moeda-bonus{position:absolute;width:64px;height:68px;z-index:4;background:url(img/fx/moeda_1.webp) center/contain no-repeat;filter:drop-shadow(0 0 12px var(--amarelo));font-family:var(--fd);font-size:20px;color:#fff;text-shadow:2px 2px 0 var(--roxo);display:flex;align-items:flex-end;justify-content:center;padding-bottom:0;animation:surge 1.4s ease-out forwards,roda .45s steps(1) infinite}
+.moeda-bonus span{transform:translateY(16px)}
+@keyframes surge{0%{transform:scale(0)}15%{transform:scale(1.15)}25%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(.6)}}
+@keyframes roda{0%{background-image:url(img/fx/moeda_1.webp)}25%{background-image:url(img/fx/moeda_2.webp)}50%{background-image:url(img/fx/moeda_3.webp)}75%{background-image:url(img/fx/moeda_2.webp)}}
+.brilho{position:absolute;width:var(--t,90px);height:var(--t,90px);margin:calc(var(--t,90px)/-2) 0 0 calc(var(--t,90px)/-2);pointer-events:none;z-index:3;background:url(img/fx/brilho_1.webp) center/contain no-repeat;animation:estoura .36s steps(1) forwards}
+@keyframes estoura{0%{background-image:url(img/fx/brilho_1.webp)}25%{background-image:url(img/fx/brilho_2.webp)}50%{background-image:url(img/fx/brilho_3.webp)}75%{background-image:url(img/fx/brilho_4.webp);opacity:1}100%{background-image:url(img/fx/brilho_4.webp);opacity:0}}
+.combo{position:absolute;top:0;right:0;display:flex;flex-direction:column;align-items:center;transform:rotate(8deg);opacity:0;transition:opacity .2s;pointer-events:none}
+.combo img{width:130px}
+.combo b{font-family:var(--fd);font-weight:400;font-size:34px;line-height:1;margin-top:-8px;color:var(--amarelo);text-shadow:3px 3px 0 var(--rosa),5px 5px 0 var(--roxo)}
 .combo.on{opacity:1;animation:treme2 .3s}
 @keyframes treme2{50%{transform:rotate(8deg) scale(1.2)}}
 .barra-tempo{width:100%;height:14px;border-radius:99px;background:var(--roxo);border:3px solid var(--roxo);overflow:hidden;margin-top:8px;box-shadow:0 0 0 2px var(--rosa)}
@@ -290,7 +305,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     <div class="barra-tempo"><i id="barraTempo"></i></div>
     <div class="arena" id="arena">
       <button class="tigre-bt" id="tigre" aria-label="Tocar no tigrinho"></button>
-      <div class="combo" id="combo">COMBO x2!</div>
+      <div class="combo" id="combo"><img src="img/fx/combo.webp" alt="COMBO"><b id="comboX">x2</b></div>
       <div class="chamada" id="chamada">TOQUE PRA COMEÇAR!</div>
     </div>
   </div>
@@ -375,7 +390,7 @@ function proximaTela(){
 }
 
 /* grana caindo */
-(()=>{const g=$("grana");for(let i=0;i<18;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"%";e.style.setProperty("--d",(7+Math.random()*7)+"s");e.style.setProperty("--dl",(-Math.random()*14)+"s");g.appendChild(e)}})();
+(()=>{const g=$("grana");for(let i=0;i<18;i++){const e=document.createElement("i");e.style.setProperty("--img",`url(img/fx/nota_${i%3+1}.webp)`);e.style.setProperty("--w",(26+Math.random()*18)+"px");e.style.left=Math.random()*100+"%";e.style.setProperty("--d",(7+Math.random()*7)+"s");e.style.setProperty("--dl",(-Math.random()*14)+"s");g.appendChild(e)}})();
 
 /* sons simples */
 let AC;function som(f=600,t=.06,tipo="square",vol=.05){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=tipo;o.frequency.value=f;g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
@@ -471,7 +486,7 @@ function selo(p){return p>=600?["bencao","Abençoado pela Banca"]:p>=350?["fogo"
 function aura(){return D.aura||0}
 function montaFarm(){
   $("quem2").textContent="🐯 "+(D.nick||"");
-  const t=aura();const [c,tx]=selo(t);$("farmSelo").className="selo "+c;$("farmSelo").textContent=tx;
+  const t=aura();const [c,tx]=selo(t);$("farmSelo").className="selo "+c;$("farmSelo").innerHTML=`<img src="img/fx/selo_${c}.webp" alt="">${tx}`;
   $("ptsTotal").textContent=fmt(t);$("ptsSessao").textContent="0";$("tempo").textContent=CONFIG.SEGUNDOS_FARM;
   $("barraTempo").style.transform="scaleX(1)";$("chamada").textContent="TOQUE PRA COMEÇAR!";
 }
@@ -486,6 +501,7 @@ function tick(){
   if(Date.now()-ultimoToque>450){streak=0;$("combo").classList.remove("on")}
   if(rest<=0)return termina();raf=requestAnimationFrame(tick);
 }
+function brilho(x,y,t){const b=document.createElement("span");b.className="brilho";b.style.left=x+"px";b.style.top=y+"px";b.style.setProperty("--t",t+"px");$("arena").appendChild(b);setTimeout(()=>b.remove(),380)}
 function flutua(txt,x,y,grande){const f=document.createElement("span");f.className="flutua"+(grande?" grande":"");f.textContent=txt;f.style.left=x+"px";f.style.top=y+"px";$("arena").appendChild(f);setTimeout(()=>f.remove(),800)}
 function toque(e){
   if(!rodando){if(podeComecar&&!$("ranking").classList.contains("on"))comeca();else return}
@@ -497,13 +513,14 @@ function toque(e){
   ptsSessao+=v;$("ptsSessao").textContent=fmt(ptsSessao);
   const r=$("arena").getBoundingClientRect();const x=(e.clientX||r.left+r.width/2)-r.left-14,y=(e.clientY||r.top+r.height/2)-r.top-30;
   flutua("+"+v,x+(Math.random()*30-15),y,sorte);
-  if(mult>1){$("combo").textContent=`COMBO x${mult}!`;$("combo").classList.add("on")}
+  if(sorte||mult>=3||Math.random()<.35)brilho(x+14,y+30,sorte?140:mult>=3?100:60);
+  if(mult>1){$("comboX").textContent="x"+mult;$("combo").classList.add("on")}
   som(sorte?1200:420+mult*90,.035);if(sorte)vibra(25);
 }
 function agendaBonus(){clearTimeout(bonusTimer);if(!rodando)return;bonusTimer=setTimeout(()=>{if(!rodando)return;
-  const m=document.createElement("button");m.className="moeda-bonus";m.textContent="+50";const a=$("arena");
+  const m=document.createElement("button");m.className="moeda-bonus";m.innerHTML="<span>+50</span>";const a=$("arena");
   m.style.left=(10+Math.random()*(a.clientWidth-80))+"px";m.style.top=(10+Math.random()*(a.clientHeight-90))+"px";
-  m.onpointerdown=ev=>{ev.stopPropagation();ptsSessao+=50;$("ptsSessao").textContent=fmt(ptsSessao);flutua("+50",parseFloat(m.style.left),parseFloat(m.style.top),true);som(1400,.15,"triangle",.08);vibra(40);m.remove()};
+  m.onpointerdown=ev=>{ev.stopPropagation();ptsSessao+=50;$("ptsSessao").textContent=fmt(ptsSessao);flutua("+50",parseFloat(m.style.left),parseFloat(m.style.top),true);brilho(parseFloat(m.style.left)+32,parseFloat(m.style.top)+34,130);som(1400,.15,"triangle",.08);vibra(40);m.remove()};
   a.appendChild(m);setTimeout(()=>m.remove(),1400);agendaBonus()},1800+Math.random()*2500)}
 
 /* trava os botões por um tempo pra ninguém clicar sem querer */
