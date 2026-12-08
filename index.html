@@ -96,6 +96,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .modal .card{max-width:380px;animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pop{from{transform:scale(.7)}}
 .pin{letter-spacing:14px;text-align:center;font-size:28px}
+.link{display:block;margin:10px auto 0;font:900 13px var(--fc);color:var(--ciano);text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- 2 · jogos ---------- */
 .topo{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:460px;margin-bottom:6px}
@@ -212,10 +213,22 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     <p class="rot">Nickname</p>
     <input class="campo" id="nick" maxlength="16" autocomplete="off" placeholder="Ex.: TigrãoDaVirada">
     <p class="rot">PIN (4 números)</p>
-    <input class="campo pin" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    <input class="campo pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
     <p class="erro" id="erroLogin"></p>
     <button class="bt" id="btLogin">ENTRAR</button>
     <p class="mini">Guarde o PIN: ele protege o seu nick.</p>
+    <button class="link" id="btEsqueci">Esqueci meu PIN</button>
+  </div>
+</div>
+
+<!-- esqueci o PIN -->
+<div class="modal" id="esqueci">
+  <div class="card" style="text-align:center">
+    <img src="img/vice/ceo.webp" alt="" style="width:190px;margin:0 auto">
+    <h2 class="titulo" style="margin-top:6px">Esqueceu o PIN?</h2>
+    <p class="sub" style="margin-top:10px;line-height:1.45">Fala com <b>A Banca</b>! Ela libera o seu nick pra você criar um PIN novo.</p>
+    <p class="mini" style="margin-top:8px">Por segurança, o PIN não pode ser recuperado pelo site.</p>
+    <button class="bt" id="btVoltaLogin" style="margin-top:16px;font-size:21px">VOLTAR</button>
   </div>
 </div>
 
@@ -375,6 +388,8 @@ $("btLogin").onclick=async()=>{
   if(D.nick&&D.nick.toLowerCase()!==nick.toLowerCase()){D={introVista:1}}
   D.nick=nick;D.pinHash=h;salva();fecha("login");som(880,.1);proximaTela();
 };
+$("btEsqueci").onclick=()=>{fecha("login");abre("esqueci")};
+$("btVoltaLogin").onclick=()=>{fecha("esqueci");abre("login")};
 ["nick","pin"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("btLogin").click()}));
 
 /* =========================================================
