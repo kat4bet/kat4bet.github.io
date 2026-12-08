@@ -424,7 +424,19 @@ $("btLogin").onclick=async()=>{
   const h=await hashPin(nick,pin);
   if(D.nick&&D.nick.toLowerCase()===nick.toLowerCase()&&D.pinHash&&D.pinHash!==h)return $("erroLogin").textContent="PIN errado pra esse nick.";
   if(D.nick&&D.nick.toLowerCase()!==nick.toLowerCase()){D={introVista:1}}
-  D.nome=nome;D.nick=nick;D.pinHash=h;salva();fecha("login");som(880,.1);proximaTela();
+  if(CONFIG.API_URL){
+    $("btLogin").disabled=true;$("erroLogin").textContent="Conferindo com a Banca…";
+    const r=await api("login",{nome,nick,pin:h});
+    $("btLogin").disabled=false;
+    if(!r)return $("erroLogin").textContent="Sem conexão com a Banca. Tenta de novo.";
+    if(!r.ok)return $("erroLogin").textContent=r.erro;
+    // traz os jogos e a aura da planilha (serve pra trocar de celular)
+    if(r.jogos&&r.jogos.length>=(D.jogos||[]).length)D.jogos=r.jogos;
+    if(r.aura!=null)D.aura=Math.max(D.aura||0,r.aura)||undefined;
+    D.nick=r.nick||nick;
+  }
+  $("erroLogin").textContent="";
+  D.nome=nome;D.nick=D.nick||nick;D.pinHash=h;salva();fecha("login");som(880,.1);proximaTela();
 };
 $("btEsqueci").onclick=()=>{fecha("login");abre("esqueci")};
 $("btVoltaLogin").onclick=()=>{fecha("esqueci");abre("login")};
