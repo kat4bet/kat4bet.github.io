@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#2b0b4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KAT4BET">
 <title>KAT4BET 2027</title>
 <meta name="description" content="A Banca apresenta: KAT4BET 2027 — o bolão da Mega da Virada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -226,6 +233,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     <div class="ano" id="ano">2027</div>
     <img class="intro-tigre" id="introTigre" src="img/vice/joia.webp" alt="">
     <button class="bt" id="btEntrar">FAÇA SEUS JOGOS</button>
+    <button class="link" id="btInstalar" style="display:none;margin-top:14px">📲 Salvar o app na tela inicial</button>
   </div>
 </section>
 
@@ -243,6 +251,15 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     <button class="bt" id="btLogin">ENTRAR</button>
     <p class="mini">Guarde o PIN: ele protege o seu nick.</p>
     <button class="link" id="btEsqueci">Esqueci meu PIN</button>
+  </div>
+</div>
+
+<!-- como instalar no iPhone -->
+<div class="modal" id="dicaIos">
+  <div class="card" style="text-align:center">
+    <h2 class="titulo">Salvar na tela inicial</h2>
+    <p class="sub" style="margin-top:12px;line-height:1.6;text-align:left">1. Toque em <b>Compartilhar</b> (o quadrado com a seta ⬆️) na barra do Safari.<br>2. Escolha <b>Adicionar à Tela de Início</b>.<br>3. Toque em <b>Adicionar</b>. Pronto: o tigrinho vira app! 🐯</p>
+    <button class="bt" id="btFechaIos" style="margin-top:16px;font-size:21px">ENTENDI</button>
   </div>
 </div>
 
@@ -593,6 +610,22 @@ function mostraRanking(antes){
   $("resFim").style.display="none";$("resRank").style.display="";
   $("btDeNovo").disabled=true;setTimeout(()=>$("btDeNovo").disabled=false,1000);
 }
+
+/* =========================================================
+   APP NA TELA INICIAL
+   ========================================================= */
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+const instalado=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const ehIos=/iphone|ipad|ipod/i.test(navigator.userAgent);
+let pedidoInstalar=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedidoInstalar=e;if(!instalado)$("btInstalar").style.display="block"});
+if(ehIos&&!instalado)$("btInstalar").style.display="block";
+$("btInstalar").onclick=async()=>{
+  if(pedidoInstalar){pedidoInstalar.prompt();const r=await pedidoInstalar.userChoice;if(r.outcome==="accepted")$("btInstalar").style.display="none";pedidoInstalar=null}
+  else abre("dicaIos");
+};
+$("btFechaIos").onclick=()=>fecha("dicaIos");
+window.addEventListener("appinstalled",()=>$("btInstalar").style.display="none");
 
 /* =========================================================
    CONEXÃO COM A PLANILHA (liga quando CONFIG.API_URL tiver o endereço)
