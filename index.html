@@ -146,7 +146,8 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .placar b{font-family:var(--fd);font-weight:400;font-size:24px;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo)}
 .arena{position:relative;width:100%;height:min(46vh,340px);display:grid;place-items:center;margin-top:6px}
 .tigre-bt{width:min(300px,78vw);height:100%;background:url(img/vice/abraco.webp) center/contain no-repeat;filter:drop-shadow(0 8px 14px #0009);transition:transform .06s}
-.tigre-bt.apertado{background-image:url(img/vice/amassado.webp);transform:scale(.93)}
+.tigre-bt{transform-origin:50% 100%}
+.tigre-bt.apertado{transform:scale(1.07,.88)}
 .tigre-bt.parado{filter:drop-shadow(0 8px 14px #0009) grayscale(.5) brightness(.8)}
 .chamada{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-family:var(--fd);font-size:22px;letter-spacing:1px;color:#fff;text-shadow:2px 2px 0 var(--roxo),0 0 12px var(--rosa);pointer-events:none;animation:pulsa 1s ease-in-out infinite}
 @keyframes pulsa{50%{transform:scale(1.08)}}
@@ -250,14 +251,13 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
   <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><span class="quem" id="quem2"></span></div>
   <div class="coluna">
     <h2 class="titulo">Farm de sorte</h2>
-    <p class="sub">Escolha o jogo e toque no tigrinho!</p>
-    <div class="seletor-jogos" id="seletorJogos" style="margin-top:8px"></div>
-    <div class="card" style="padding:10px">
-      <div class="info-jogo"><div class="escolhidas" id="farmBolas"></div><span class="selo frio" id="farmSelo">Frio</span></div>
+    <p class="sub">Toque no tigrinho e farme sorte pros seus 6 jogos!</p>
+    <div class="card" style="padding:10px;margin-top:8px">
+      <div class="info-jogo"><span class="sub" style="margin:0;text-align:left">Sua sorte na Banca</span><span class="selo frio" id="farmSelo">Frio</span></div>
     </div>
     <div class="placar">
       <div><small>Sessão</small><b id="ptsSessao">0</b></div>
-      <div><small>Este jogo</small><b id="ptsJogo">0</b></div>
+      <div><small>Total</small><b id="ptsTotal">0</b></div>
       <div><small>Tempo</small><b id="tempo">15</b></div>
     </div>
     <div class="barra-tempo"><i id="barraTempo"></i></div>
@@ -417,28 +417,27 @@ $("btProximo").onclick=()=>{fecha("carimbo");if(D.jogos.length>=CONFIG.JOGOS_POR
 /* =========================================================
    3 · FARM DE SORTE
    ========================================================= */
-let jogoAtivo=0,rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer;
-function selo(p){return p>=3000?["bencao","Abençoado pela Banca"]:p>=1500?["fogo","Pegando fogo"]:p>=500?["morno","Morno"]:["frio","Frio"]}
+let rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer;
+function selo(p){return p>=8000?["bencao","Abençoado pela Banca"]:p>=4000?["fogo","Pegando fogo"]:p>=1500?["morno","Morno"]:["frio","Frio"]}
 function energiaHoje(){D.energia=D.energia||{};return CONFIG.SESSOES_POR_DIA-(D.energia[hoje()]||0)}
-function total(){return (D.jogos||[]).reduce((s,j)=>s+(j.pts||0),0)}
+function total(){if(D.pts==null)D.pts=(D.jogos||[]).reduce((s,j)=>s+(j.pts||0),0);return D.pts}
 function montaFarm(){
   $("quem2").textContent="🐯 "+(D.nick||"");
-  const s=$("seletorJogos");s.innerHTML="";
-  D.jogos.forEach((j,i)=>{const b=document.createElement("button");b.textContent=`Jogo ${i+1} · ${fmt(j.pts||0)}`;b.className=i===jogoAtivo?"on":"";b.onclick=()=>{if(rodando)return;jogoAtivo=i;montaFarm()};s.appendChild(b)});
-  const j=D.jogos[jogoAtivo];bolas($("farmBolas"),j.nums);
-  const [c,t]=selo(j.pts||0);$("farmSelo").className="selo "+c;$("farmSelo").textContent=t;
-  $("ptsJogo").textContent=fmt(j.pts||0);$("ptsSessao").textContent="0";$("tempo").textContent=CONFIG.SEGUNDOS_FARM;
+  const t=total();const [c,tx]=selo(t);$("farmSelo").className="selo "+c;$("farmSelo").textContent=tx;
+  $("ptsTotal").textContent=fmt(t);$("ptsSessao").textContent="0";$("tempo").textContent=CONFIG.SEGUNDOS_FARM;
   $("barraTempo").style.transform="scaleX(1)";
+  atualizaEnergia();
+}
+function atualizaEnergia(){
   const e=energiaHoje();
   $("energia").innerHTML=e>0?`Energia de hoje: <b>${"⚡".repeat(e)}</b> (${e} de ${CONFIG.SESSOES_POR_DIA})`:`Sem energia hoje 😴 Volta amanhã pra farmar mais!`;
-  $("tigre").classList.toggle("parado",e<=0);
-  $("chamada").textContent=e>0?"TOQUE PRA COMEÇAR!":"ENERGIA ACABOU";
+  $("tigre").classList.toggle("parado",e<=0&&!rodando);
+  if(!rodando)$("chamada").textContent=e>0?"TOQUE PRA COMEÇAR!":"ENERGIA ACABOU";
 }
 function comeca(){
   if(energiaHoje()<=0)return;
   rodando=true;ptsSessao=0;streak=0;toquesSeg=[];D.energia[hoje()]=(D.energia[hoje()]||0)+1;salva();
-  fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="TOCA! TOCA! TOCA!";
-  document.querySelectorAll("#seletorJogos button").forEach(b=>b.disabled=true);
+  fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="TOCA! TOCA! TOCA!";atualizaEnergia();
   tick();agendaBonus();
 }
 function tick(){
@@ -469,8 +468,8 @@ function agendaBonus(){clearTimeout(bonusTimer);if(!rodando)return;bonusTimer=se
 async function termina(){
   rodando=false;clearTimeout(bonusTimer);cancelAnimationFrame(raf);$("combo").classList.remove("on");
   const antes=posicao();
-  D.jogos[jogoAtivo].pts=(D.jogos[jogoAtivo].pts||0)+ptsSessao;salva();
-  enviaFarm(jogoAtivo,ptsSessao);
+  D.pts=total()+ptsSessao;salva();
+  enviaFarm(ptsSessao);
   som(220,.3,"sawtooth",.07);vibra([40,60,40]);
   await mostraRanking(antes);
 }
@@ -510,7 +509,7 @@ async function api(acao,dados){
   catch(e){return null}
 }
 function enviaParaBanca(){api("jogo",{jogo:D.jogos[D.jogos.length-1],indice:D.jogos.length})}
-function enviaFarm(i,pts){api("farm",{indice:i+1,pts})}
+function enviaFarm(pts){api("farm",{pts})}
 async function pegaRanking(){const r=await api("ranking",{});if(r&&r.ranking){D.rankingRemoto=r.ranking;salva()}}
 </script>
 </body>
