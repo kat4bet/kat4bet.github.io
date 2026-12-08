@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/vice/logo.webp">
+<link rel="preload" as="image" href="img/vice/joia.webp">
+<link rel="preload" as="image" href="img/vice/apertado.webp">
 <!-- KAT4BET 2027 · © 2026 Vinicius Amorim -->
 <style>
 :root{
@@ -145,9 +147,9 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .placar small{display:block;font:900 10px var(--fc);letter-spacing:1.5px;color:var(--txt2);text-transform:uppercase}
 .placar b{font-family:var(--fd);font-weight:400;font-size:24px;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo)}
 .arena{position:relative;width:100%;height:min(46vh,340px);display:grid;place-items:center;margin-top:6px}
-.tigre-bt{width:min(300px,78vw);height:100%;background:url(img/vice/abraco.webp) center/contain no-repeat;filter:drop-shadow(0 8px 14px #0009);transition:transform .06s}
+.tigre-bt{width:min(300px,78vw);height:100%;background:url(img/vice/joia.webp) center bottom/contain no-repeat;filter:drop-shadow(0 8px 14px #0009);transition:transform .06s}
 .tigre-bt{transform-origin:50% 100%}
-.tigre-bt.apertado{transform:scale(1.07,.88)}
+.tigre-bt.apertado{background-image:url(img/vice/apertado.webp);transform:scale(1.03,.95)}
 .tigre-bt.parado{filter:drop-shadow(0 8px 14px #0009) grayscale(.5) brightness(.8)}
 .chamada{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-family:var(--fd);font-size:22px;letter-spacing:1px;color:#fff;text-shadow:2px 2px 0 var(--roxo),0 0 12px var(--rosa);pointer-events:none;animation:pulsa 1s ease-in-out infinite}
 @keyframes pulsa{50%{transform:scale(1.08)}}
