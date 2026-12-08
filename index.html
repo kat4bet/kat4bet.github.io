@@ -160,6 +160,8 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .seletor-jogos button{flex:0 0 auto;font:900 13px var(--fc);padding:8px 11px;border-radius:10px;background:#1d0830ee;border:2px solid #8a3a9a;color:#ffc8de;white-space:nowrap}
 .seletor-jogos button.on{background:linear-gradient(90deg,var(--rosa),var(--laranja));border-color:var(--roxo);color:#fff;box-shadow:3px 3px 0 var(--roxo)}
 .selo{display:inline-flex;align-items:center;gap:5px;font:900 11px var(--fc);letter-spacing:1px;text-transform:uppercase;padding:4px 8px;border-radius:4px;border:2px solid var(--roxo)}
+.selo.subiu-nivel{animation:nivel .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes nivel{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-4deg)}100%{transform:scale(1)}}
 .selo img{width:20px;height:20px;object-fit:contain;filter:drop-shadow(0 1px 0 #0006)}
 .selo.frio{background:#9fb6dd;color:var(--roxo)}
 .selo.morno{background:var(--ciano);color:var(--roxo)}
@@ -523,16 +525,23 @@ $("btProximo").onclick=()=>{fecha("carimbo");if(D.jogos.length>=CONFIG.JOGOS_POR
    3 · FARM DE SORTE
    ========================================================= */
 let rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
-function selo(p){return p>=600?["bencao","Abençoado pela Banca"]:p>=350?["fogo","Pegando fogo"]:p>=150?["morno","Morno"]:["frio","Frio"]}
+function selo(p){return p>1000?["bencao","Abençoado pela Banca"]:p>=500?["fogo","Pegando fogo"]:p>=200?["morno","Morno"]:["frio","Frio"]}
+let seloAtual="";
+function atualizaSelo(p){
+  const [c,tx]=selo(p);if(c===seloAtual)return;
+  const sobe=seloAtual&&["frio","morno","fogo","bencao"].indexOf(c)>["frio","morno","fogo","bencao"].indexOf(seloAtual);
+  seloAtual=c;const el=$("farmSelo");el.className="selo "+c;el.innerHTML=`<img src="img/fx/selo_${c}.webp" alt="">${tx}`;
+  if(sobe&&rodando){el.classList.remove("subiu-nivel");void el.offsetWidth;el.classList.add("subiu-nivel");som(1320,.18,"triangle",.08);vibra([20,30,40])}
+}
 function aura(){return D.aura||0}
 function montaFarm(){
   $("quem2").textContent="🐯 "+(D.nick||"");
-  const t=aura();const [c,tx]=selo(t);$("farmSelo").className="selo "+c;$("farmSelo").innerHTML=`<img src="img/fx/selo_${c}.webp" alt="">${tx}`;
+  const t=aura();seloAtual="";atualizaSelo(t);
   $("ptsTotal").textContent=fmt(t);$("ptsSessao").textContent="0";$("tempo").textContent=CONFIG.SEGUNDOS_FARM;
   $("barraTempo").style.transform="scaleX(1)";$("chamada").textContent="TOQUE PRA COMEÇAR!";
 }
 function comeca(){
-  rodando=true;ptsSessao=0;streak=0;toquesSeg=[];
+  rodando=true;ptsSessao=0;streak=0;toquesSeg=[];seloAtual="";atualizaSelo(0);
   fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="TOCA! TOCA! TOCA!";
   tick();agendaBonus();
 }
@@ -551,7 +560,7 @@ function toque(e){
   streak=agora-ultimoToque<450?streak+1:1;ultimoToque=agora;
   const mult=streak>=40?4:streak>=25?3:streak>=10?2:1;
   const sorte=Math.random()<.04;const v=(sorte?10:1)*mult;
-  ptsSessao+=v;$("ptsSessao").textContent=fmt(ptsSessao);
+  ptsSessao+=v;$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);
   const r=$("arena").getBoundingClientRect();const x=(e.clientX||r.left+r.width/2)-r.left-14,y=(e.clientY||r.top+r.height/2)-r.top-30;
   flutua("+"+v,x+(Math.random()*30-15),y,sorte);
   if(sorte||mult>=3||Math.random()<.35)brilho(x+14,y+30,sorte?140:mult>=3?100:60);
@@ -561,7 +570,7 @@ function toque(e){
 function agendaBonus(){clearTimeout(bonusTimer);if(!rodando)return;bonusTimer=setTimeout(()=>{if(!rodando)return;
   const m=document.createElement("button");m.className="moeda-bonus";m.innerHTML="<span>+50</span>";const a=$("arena");
   m.style.left=(10+Math.random()*(a.clientWidth-80))+"px";m.style.top=(10+Math.random()*(a.clientHeight-90))+"px";
-  m.onpointerdown=ev=>{ev.stopPropagation();ptsSessao+=50;$("ptsSessao").textContent=fmt(ptsSessao);flutua("+50",parseFloat(m.style.left),parseFloat(m.style.top),true);brilho(parseFloat(m.style.left)+32,parseFloat(m.style.top)+34,130);som(1400,.15,"triangle",.08);vibra(40);m.remove()};
+  m.onpointerdown=ev=>{ev.stopPropagation();ptsSessao+=50;$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);flutua("+50",parseFloat(m.style.left),parseFloat(m.style.top),true);brilho(parseFloat(m.style.left)+32,parseFloat(m.style.top)+34,130);som(1400,.15,"triangle",.08);vibra(40);m.remove()};
   a.appendChild(m);setTimeout(()=>m.remove(),1400);agendaBonus()},1800+Math.random()*2500)}
 
 /* trava os botões por um tempo pra ninguém clicar sem querer */
