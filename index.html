@@ -186,6 +186,14 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .lista .v{color:var(--amarelo)}
 .lista li.eu{background:#3cf0e01f;border:2px solid var(--ciano)}
 .aviso-rank{font-size:12px;color:var(--txt2);text-align:center;margin-top:10px;line-height:1.4}
+.meu{display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:10px;background:#2a0d40cc;border:2px solid #8a3a9a}
+.meu+.meu{margin-top:7px}
+.meu .n{font-family:var(--fd);font-size:18px;color:var(--amarelo);width:30px;text-shadow:2px 2px 0 var(--roxo)}
+.meu .escolhidas{padding:0;min-height:0;gap:4px;flex:1;justify-content:flex-start}
+.meu .bola{width:31px;height:31px;font-size:12px;border-width:2px}
+.meu .tag{font:900 9px var(--fc);letter-spacing:.5px;padding:4px 6px;border-radius:4px;border:2px solid var(--roxo);text-transform:uppercase;white-space:nowrap}
+.meu .tag.m{background:var(--ciano);color:var(--roxo)}
+.meu .tag.a{background:var(--lilas);color:#fff}
 .zoeira{font-size:11px;color:#fff;opacity:.6;text-align:center;margin-top:14px;text-shadow:0 1px 2px #000}
 </style>
 </head>
@@ -305,7 +313,18 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
       <ol class="lista" id="listaRank"></ol>
       <p class="aviso-rank" id="avisoRank"></p>
       <button class="bt" id="btDeNovo" style="margin-top:14px;font-size:21px" disabled>FARMAR DE NOVO</button>
+      <button class="bt2" id="btMeusJogos" style="margin-top:10px">MEUS JOGOS ENVIADOS</button>
     </div>
+  </div>
+</div>
+
+<!-- meus jogos enviados -->
+<div class="modal" id="meusJogos">
+  <div class="card" style="text-align:center;max-height:92vh;overflow-y:auto">
+    <h2 class="titulo">Meus jogos enviados</h2>
+    <p class="sub" style="margin-top:4px">Registrados na Banca ✅</p>
+    <div id="listaMeus" style="margin-top:12px"></div>
+    <button class="bt" id="btFechaMeus" style="margin-top:14px;font-size:21px">VOLTAR</button>
   </div>
 </div>
 
@@ -512,6 +531,14 @@ $("btAura").onclick=async()=>{
   await pegaRanking();mostraRanking(antes);
 };
 $("btDeNovo").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
+$("btMeusJogos").onclick=()=>{
+  const l=$("listaMeus");l.innerHTML="";
+  (D.jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="meu";
+    d.innerHTML=`<span class="n">${i+1}</span><div class="escolhidas"></div><span class="tag ${j.origem==="aleatorio"?"a":"m"}">${j.origem==="aleatorio"?"🎲 Aleatório":"✎ Manual"}</span>`;
+    bolas(d.querySelector(".escolhidas"),j.nums);l.appendChild(d)});
+  abre("meusJogos");
+};
+$("btFechaMeus").onclick=()=>fecha("meusJogos");
 function bloqueiaInicio(){podeComecar=false;setTimeout(()=>podeComecar=true,400)}
 
 /* ranking */
