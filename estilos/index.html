@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>KAT4BET · Estilos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&family=Limelight&family=Josefin+Sans:wght@400;600;700&family=Abril+Fatface&family=Lato:wght@400;700;900&family=Shrikhand&family=Bungee&family=Exo+2:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- KAT4BET · amostras de estilo · © 2026 Vinicius Amorim -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:var(--fc);background:var(--bg);color:var(--txt);transition:background .4s;overflow-x:hidden}
+
+/* ---------- seletor ---------- */
+.seletor{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:10px;background:#000c;backdrop-filter:blur(6px);scrollbar-width:none}
+.seletor::-webkit-scrollbar{display:none}
+.seletor button{flex:0 0 auto;border:1px solid #fff3;background:#ffffff10;color:#fff;font:700 13px/1 system-ui,sans-serif;padding:9px 12px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.seletor button.on{background:#fff;color:#111}
+
+/* ---------- palco ---------- */
+.palco{position:relative;max-width:440px;margin:0 auto;padding:22px 16px 60px;min-height:calc(100vh - 52px)}
+.fundo{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--fundo)}
+.fundo::after{content:"";position:absolute;inset:0;background:var(--textura);opacity:var(--textura-op,1)}
+.particulas{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.particulas i{position:absolute;top:-30px;width:var(--s);height:var(--s);background:var(--part);border-radius:var(--part-r);opacity:.85;animation:cai var(--d) linear infinite;animation-delay:var(--dl);box-shadow:var(--part-sh)}
+@keyframes cai{to{transform:translateY(110vh) rotate(540deg)}}
+
+.rotulo{font:600 11px/1.3 system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--txt2);opacity:.75;margin:26px 0 10px;text-align:center}
+.nome-estilo{text-align:center;font:700 12px/1.4 system-ui,sans-serif;letter-spacing:1px;color:var(--txt2);margin-bottom:6px}
+.desc{text-align:center;font:400 13px/1.5 system-ui,sans-serif;color:var(--txt2);opacity:.85;max-width:340px;margin:0 auto 4px}
+
+/* ---------- logo ---------- */
+.logo{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px}
+.medalhao{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:54px;background:var(--med-bg);border:var(--med-borda);box-shadow:var(--med-sh)}
+.marca{font-family:var(--fd);font-size:58px;line-height:.95;letter-spacing:var(--marca-ls,1px);color:var(--marca-cor);background:var(--marca-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:var(--marca-fill,currentColor);filter:var(--marca-filtro);text-shadow:var(--marca-sh);transform:var(--marca-tf,none)}
+.faixa{font-family:var(--fd2,var(--fd));font-size:15px;letter-spacing:var(--faixa-ls,2px);padding:7px 16px;border-radius:var(--faixa-r);background:var(--faixa-bg);color:var(--faixa-cor);border:var(--faixa-borda);box-shadow:var(--faixa-sh)}
+
+/* ---------- títulos ---------- */
+.titulo{font-family:var(--fd);font-size:30px;text-align:center;color:var(--tit-cor);background:var(--tit-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:var(--tit-fill,currentColor);filter:var(--tit-filtro);letter-spacing:var(--tit-ls,0)}
+
+/* ---------- card ---------- */
+.card{position:relative;background:var(--card-bg);border:var(--card-borda);border-radius:var(--raio);box-shadow:var(--card-sh);padding:16px;margin-top:12px}
+.card::before{content:"";position:absolute;inset:var(--orn-in,5px);border:var(--orn,none);border-radius:calc(var(--raio) - 4px);pointer-events:none}
+.card h3{font-family:var(--fd2,var(--fd));font-size:19px;color:var(--acc);margin-bottom:6px;letter-spacing:var(--h3-ls,0)}
+.card p{font-size:15px;color:var(--txt);opacity:.9;font-weight:600;line-height:1.4}
+
+/* ---------- bolinhas ---------- */
+.bolas{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.bola{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:var(--bola-font);color:var(--bola-cor);background:var(--bola-bg);border:var(--bola-borda);box-shadow:var(--bola-sh);transition:transform .15s}
+.bola.off{background:var(--bola-off-bg);color:var(--bola-off-cor);border:var(--bola-off-borda);box-shadow:none}
+.bola:active{transform:scale(.9)}
+
+/* ---------- botões ---------- */
+.bt{display:block;width:100%;border:0;cursor:pointer;margin-top:12px;font-family:var(--fd);font-size:24px;letter-spacing:var(--bt-ls,1px);padding:15px 10px;border-radius:var(--bt-r);color:var(--bt-cor);background:var(--bt-bg);border:var(--bt-borda);box-shadow:var(--bt-sh);text-shadow:var(--bt-tsh);transition:transform .08s,filter .2s}
+.bt:active{transform:translateY(3px) scale(.99);filter:brightness(1.1)}
+.bt2{display:block;width:100%;cursor:pointer;margin-top:10px;font-family:var(--fd2,var(--fd));font-size:17px;letter-spacing:var(--bt-ls,1px);padding:12px 10px;border-radius:var(--bt-r);color:var(--bt2-cor);background:var(--bt2-bg);border:var(--bt2-borda);box-shadow:var(--bt2-sh)}
+
+/* ---------- etiquetas ---------- */
+.tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tag{font:var(--tag-font);letter-spacing:1px;padding:6px 12px;border-radius:var(--tag-r);text-transform:uppercase}
+.tag.man{background:var(--man-bg);color:var(--man-cor);border:var(--man-borda)}
+.tag.ale{background:var(--ale-bg);color:var(--ale-cor);border:var(--ale-borda)}
+.tag.fogo{background:var(--fogo-bg);color:var(--fogo-cor);border:var(--fogo-borda)}
+.tag.ben{background:var(--ben-bg);color:var(--ben-cor);border:var(--ben-borda);box-shadow:var(--ben-sh)}
+
+/* ---------- barra ---------- */
+.pts{font-family:var(--fd);font-size:40px;text-align:center;color:var(--acc);text-shadow:var(--pts-sh)}
+.barra{height:22px;border-radius:99px;background:var(--barra-bg);border:var(--barra-borda);overflow:hidden;margin-top:6px}
+.barra i{display:block;height:100%;width:72%;background:var(--barra-fill);border-radius:inherit;box-shadow:var(--barra-sh);animation:enche 2.4s ease-in-out infinite alternate}
+@keyframes enche{from{width:18%}to{width:86%}}
+
+/* ---------- ranking ---------- */
+.rank{list-style:none;margin-top:4px}
+.rank li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:calc(var(--raio) - 6px);font-weight:800;font-size:15px}
+.rank li+li{margin-top:6px}
+.rank .pos{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:900 14px/1 system-ui,sans-serif;background:var(--pos-bg);color:var(--pos-cor)}
+.rank li:nth-child(1) .pos{background:var(--ouro)}
+.rank li:nth-child(2) .pos{background:var(--prata)}
+.rank li:nth-child(3) .pos{background:var(--bronze)}
+.rank .n{flex:1}
+.rank .v{color:var(--acc)}
+.rank li.eu{background:var(--eu-bg);border:var(--eu-borda)}
+.rank li.eu .pos{background:var(--acc);color:var(--pos-cor)}
+
+/* ---------- toque ---------- */
+.toque{display:grid;place-items:center;margin-top:8px;position:relative;height:150px}
+.toque button{width:132px;height:132px;border-radius:50%;font-size:72px;cursor:pointer;background:var(--med-bg);border:var(--med-borda);box-shadow:var(--med-sh);transition:transform .07s}
+.toque button:active{transform:scale(.88)}
+.flutua{position:absolute;pointer-events:none;font-family:var(--fd);font-size:26px;color:var(--acc);text-shadow:var(--pts-sh);animation:sobe .8s ease-out forwards}
+@keyframes sobe{to{transform:translateY(-70px) scale(1.3);opacity:0}}
+
+.rodape{text-align:center;font:400 12px/1.5 system-ui,sans-serif;color:var(--txt2);opacity:.6;margin-top:30px}
+
+/* =========================================================
+   A · VERDE & DOURADO (original)
+   ========================================================= */
+[data-tema="verde"]{
+ --bg:#04140b;--fundo:radial-gradient(120% 70% at 50% 0%,#145a30 0%,#0a2a17 45%,#030b06 100%);
+ --textura:radial-gradient(#ffd75a22 1px,transparent 1.5px) 0 0/22px 22px;
+ --txt:#fff6dc;--txt2:#e9d9a8;--acc:#ffd34d;
+ --fd:"Lilita One",sans-serif;--fc:"Nunito",sans-serif;
+ --med-bg:radial-gradient(circle at 35% 30%,#ffe58a,#e0a019 60%,#8a5600);--med-borda:3px solid #fff2b0;--med-sh:0 0 0 4px #1a3d24,0 0 30px #ffc93c88;
+ --marca-grad:linear-gradient(#fff3b0,#ffd34d 45%,#e09a12 55%,#ffcf3a);--marca-fill:transparent;--marca-filtro:drop-shadow(0 3px 0 #7a4a00) drop-shadow(0 0 14px #ffb80066);
+ --faixa-bg:linear-gradient(#1b5a33,#0d3a20);--faixa-cor:#ffe28a;--faixa-borda:2px solid #e6b230;--faixa-r:10px;--faixa-sh:0 4px 0 #061a0e;
+ --tit-grad:linear-gradient(#fff3b0,#ffc52e);--tit-fill:transparent;--tit-filtro:drop-shadow(0 2px 0 #6b4200);
+ --raio:18px;--card-bg:linear-gradient(#0f3a22ee,#08241500);--card-borda:2px solid #e2ac2f;--card-sh:0 0 0 1px #00000080,0 0 24px #ffc23a30,inset 0 0 30px #00000060;
+ --bola-font:900 17px/1 "Nunito",sans-serif;--bola-cor:#3a2400;--bola-bg:radial-gradient(circle at 35% 30%,#fff6c4,#ffd23f 45%,#d9930f);--bola-borda:2px solid #fff0a0;--bola-sh:0 3px 0 #7a4a00,0 0 12px #ffc83c80;
+ --bola-off-bg:#0c2c19;--bola-off-cor:#e9f3e3;--bola-off-borda:2px solid #2f6a43;
+ --bt-r:16px;--bt-cor:#3a2000;--bt-bg:linear-gradient(#fff2a0,#ffcf33 40%,#e79a0f);--bt-borda:2px solid #fff6c0;--bt-sh:0 5px 0 #8a5300,0 8px 20px #000a,0 0 24px #ffc23a55;--bt-tsh:0 1px 0 #fff6;
+ --bt2-cor:#ffe28a;--bt2-bg:#0b2a17;--bt2-borda:2px solid #e2ac2f;--bt2-sh:0 4px 0 #04110a;
+ --tag-font:900 12px/1 "Nunito",sans-serif;--tag-r:99px;
+ --man-bg:#fff1b8;--man-cor:#5a3a00;--man-borda:2px solid #e2ac2f;
+ --ale-bg:#7d2fd0;--ale-cor:#fff;--ale-borda:2px solid #c9a0ff;
+ --fogo-bg:linear-gradient(#ff7a1a,#c41a0f);--fogo-cor:#fff;--fogo-borda:2px solid #ffc06a;
+ --ben-bg:linear-gradient(#fff6c0,#ffcf33);--ben-cor:#4a2c00;--ben-borda:2px solid #fff;--ben-sh:0 0 14px #ffd34d;
+ --pts-sh:0 3px 0 #6b4200,0 0 18px #ffbf3a88;
+ --barra-bg:#06180d;--barra-borda:2px solid #e2ac2f;--barra-fill:linear-gradient(90deg,#ffe36a,#ffb21f,#ff5a1a);--barra-sh:0 0 12px #ffa83a;
+ --pos-bg:#1d4a2c;--pos-cor:#2a1a00;--ouro:#ffd34d;--prata:#d9dde3;--bronze:#d08a4a;
+ --eu-bg:#1e6b3a88;--eu-borda:2px solid #5fe08a;
+ --part:linear-gradient(#ffe68a,#d99a10);--part-r:2px;--part-sh:0 0 6px #ffd34d;
+}
+
+/* =========================================================
+   B · ART DÉCO LUXO
+   ========================================================= */
+[data-tema="deco"]{
+ --bg:#07110c;--fundo:linear-gradient(#0b1a13,#050a07);
+ --textura:repeating-linear-gradient(45deg,#c9a24a12 0 1px,transparent 1px 26px),repeating-linear-gradient(-45deg,#c9a24a12 0 1px,transparent 1px 26px),radial-gradient(60% 40% at 50% 0%,#1d4a33aa,transparent);
+ --txt:#f3e7c6;--txt2:#cdb889;--acc:#e8c66a;
+ --fd:"Limelight",serif;--fd2:"Josefin Sans",sans-serif;--fc:"Josefin Sans",sans-serif;
+ --med-bg:radial-gradient(circle,#13261c 55%,#0a140f);--med-borda:2px solid #d8b45a;--med-sh:0 0 0 6px #0b1610,0 0 0 8px #d8b45a,0 0 26px #d8b45a44;
+ --marca-grad:linear-gradient(180deg,#fbeec2,#d6ae52 50%,#9c7428 52%,#e8c66a);--marca-fill:transparent;--marca-ls:6px;--marca-filtro:drop-shadow(0 2px 0 #000);
+ --faixa-bg:transparent;--faixa-cor:#e8c66a;--faixa-borda:none;--faixa-r:0;--faixa-sh:inset 0 1px 0 #d8b45a,inset 0 -1px 0 #d8b45a;--faixa-ls:6px;
+ --tit-grad:linear-gradient(#fbeec2,#c9a24a);--tit-fill:transparent;--tit-ls:3px;
+ --raio:4px;--card-bg:linear-gradient(#0e1e16,#09140e);--card-borda:1px solid #d8b45a;--card-sh:0 0 0 4px #07110c,0 0 0 5px #d8b45a66,0 12px 30px #000c;--orn:1px solid #d8b45a55;--orn-in:6px;--h3-ls:3px;
+ --bola-font:700 17px/1 "Josefin Sans",sans-serif;--bola-cor:#1a1206;--bola-bg:linear-gradient(135deg,#fbeec2,#d6ae52 50%,#a87e2c);--bola-borda:1px solid #fff2c8;--bola-sh:0 0 0 3px #0a140f,0 0 0 4px #d8b45a;
+ --bola-off-bg:#0c1a12;--bola-off-cor:#cdb889;--bola-off-borda:1px solid #d8b45a66;
+ --bt-r:2px;--bt-cor:#1a1206;--bt-bg:linear-gradient(90deg,#a87e2c,#fbeec2 30%,#d6ae52 50%,#fbeec2 70%,#a87e2c);--bt-borda:1px solid #fff2c8;--bt-sh:0 0 0 4px #07110c,0 0 0 5px #d8b45a,0 10px 24px #000b;--bt-tsh:none;--bt-ls:4px;
+ --bt2-cor:#e8c66a;--bt2-bg:transparent;--bt2-borda:1px solid #d8b45a;--bt2-sh:none;
+ --tag-font:700 11px/1 "Josefin Sans",sans-serif;--tag-r:0;
+ --man-bg:transparent;--man-cor:#e8c66a;--man-borda:1px solid #d8b45a;
+ --ale-bg:transparent;--ale-cor:#b9a4ff;--ale-borda:1px solid #8f78e0;
+ --fogo-bg:#5a1410;--fogo-cor:#ffd7a0;--fogo-borda:1px solid #d8b45a;
+ --ben-bg:linear-gradient(90deg,#a87e2c,#fbeec2,#a87e2c);--ben-cor:#1a1206;--ben-borda:1px solid #fff;--ben-sh:0 0 12px #d8b45a88;
+ --pts-sh:0 2px 0 #000;
+ --barra-bg:#06100b;--barra-borda:1px solid #d8b45a;--barra-fill:repeating-linear-gradient(90deg,#fbeec2 0 10px,#c9a24a 10px 20px);--barra-sh:none;
+ --pos-bg:#13261c;--pos-cor:#1a1206;--ouro:#e8c66a;--prata:#cfd3d6;--bronze:#b98250;
+ --eu-bg:#d8b45a1a;--eu-borda:1px solid #d8b45a;
+ --part:#e8c66a;--part-r:0;--part-sh:none;
+}
+
+/* =========================================================
+   C · CASSINO CLÁSSICO
+   ========================================================= */
+[data-tema="cassino"]{
+ --bg:#1a0306;--fundo:radial-gradient(90% 60% at 50% 10%,#7a0b14,#3a0409 55%,#120103);
+ --textura:repeating-radial-gradient(circle at 50% 50%,#ffffff05 0 2px,transparent 2px 6px);
+ --txt:#fff1dc;--txt2:#f1c9a0;--acc:#ffcc4d;
+ --fd:"Abril Fatface",serif;--fc:"Lato",sans-serif;
+ --med-bg:radial-gradient(circle,#1a6b3a 50%,#0e3d21);--med-borda:6px dashed #fff;--med-sh:0 0 0 5px #b8101c,0 6px 16px #000a;
+ --marca-cor:#ffd75a;--marca-sh:0 3px 0 #7a0a10,0 6px 0 #2a0204,0 0 22px #ffcc4d88;
+ --faixa-bg:#0e5a2e;--faixa-cor:#fff;--faixa-borda:3px double #ffcc4d;--faixa-r:4px;--faixa-sh:0 4px 0 #062612;
+ --tit-cor:#ffd75a;--tit-filtro:drop-shadow(0 2px 0 #5a0008);
+ --raio:14px;--card-bg:radial-gradient(120% 100% at 50% 0%,#15703c,#0b4022);--card-borda:4px solid #c8952e;--card-sh:inset 0 0 0 2px #ffe08a,inset 0 0 40px #0008,0 10px 24px #000c;
+ --bola-font:900 16px/1 "Lato",sans-serif;--bola-cor:#fff;--bola-bg:radial-gradient(circle,#c3121e 48%,#fff 49% 56%,#c3121e 57%);--bola-borda:3px dashed #fff;--bola-sh:0 3px 0 #4a0006;
+ --bola-off-bg:#0b4022;--bola-off-cor:#e8ffe8;--bola-off-borda:2px solid #2f8a52;
+ --bt-r:12px;--bt-cor:#fff;--bt-bg:linear-gradient(#ff3b3b,#c3121e 50%,#8a0a12);--bt-borda:3px solid #ffcc4d;--bt-sh:0 5px 0 #4a0006,0 10px 20px #000a;--bt-tsh:0 2px 0 #4a0006;
+ --bt2-cor:#ffcc4d;--bt2-bg:#2a0306;--bt2-borda:2px solid #ffcc4d;--bt2-sh:0 4px 0 #0a0001;
+ --tag-font:900 12px/1 "Lato",sans-serif;--tag-r:4px;
+ --man-bg:#fff;--man-cor:#111;--man-borda:2px solid #111;
+ --ale-bg:#111;--ale-cor:#fff;--ale-borda:2px solid #fff;
+ --fogo-bg:#c3121e;--fogo-cor:#fff;--fogo-borda:2px solid #ffcc4d;
+ --ben-bg:#ffcc4d;--ben-cor:#3a0006;--ben-borda:2px solid #fff;--ben-sh:0 0 14px #ffcc4d;
+ --pts-sh:0 3px 0 #5a0008;
+ --barra-bg:#2a0306;--barra-borda:2px solid #ffcc4d;--barra-fill:linear-gradient(90deg,#ffcc4d,#ff6a1a,#c3121e);--barra-sh:0 0 10px #ff6a1a;
+ --pos-bg:#0b4022;--pos-cor:#2a0006;--ouro:#ffcc4d;--prata:#e6e6e6;--bronze:#d08a4a;
+ --eu-bg:#ffcc4d22;--eu-borda:2px solid #ffcc4d;
+ --part:radial-gradient(circle,#fff 30%,#c3121e 32%);--part-r:50%;--part-sh:0 0 0 2px #fff;
+}
+
+/* =========================================================
+   D · RETRÔ BRASUCA (anos 70)
+   ========================================================= */
+[data-tema="retro"]{
+ --bg:#f3dfb2;--fundo:radial-gradient(120% 80% at 50% 0%,#ffe9b8,#f1cf8c 60%,#d9a85c);
+ --textura:repeating-conic-gradient(from 0deg at 50% -10%,#ff8a2a14 0 6deg,transparent 6deg 12deg),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+ --txt:#3b1d0c;--txt2:#7a4421;--acc:#d9411e;
+ --fd:"Shrikhand",cursive;--fd2:"Nunito",sans-serif;--fc:"Nunito",sans-serif;
+ --med-bg:radial-gradient(circle,#ffd25a 50%,#f08a1e);--med-borda:4px solid #3b1d0c;--med-sh:6px 6px 0 #3b1d0c;
+ --marca-cor:#e8421c;--marca-sh:3px 3px 0 #ffd25a,6px 6px 0 #3b1d0c;--marca-tf:rotate(-4deg);
+ --faixa-bg:#1f6b4a;--faixa-cor:#ffe9b8;--faixa-borda:3px solid #3b1d0c;--faixa-r:99px;--faixa-sh:4px 4px 0 #3b1d0c;
+ --tit-cor:#e8421c;--tit-filtro:drop-shadow(3px 3px 0 #3b1d0c);
+ --raio:16px;--card-bg:#fff4dc;--card-borda:3px solid #3b1d0c;--card-sh:6px 6px 0 #3b1d0c;
+ --bola-font:900 17px/1 "Nunito",sans-serif;--bola-cor:#3b1d0c;--bola-bg:#ffc83a;--bola-borda:3px solid #3b1d0c;--bola-sh:3px 3px 0 #3b1d0c;
+ --bola-off-bg:#fff4dc;--bola-off-cor:#7a4421;--bola-off-borda:2px solid #c99a5c;
+ --bt-r:99px;--bt-cor:#fff4dc;--bt-bg:linear-gradient(#f05a28,#d33a16);--bt-borda:3px solid #3b1d0c;--bt-sh:5px 5px 0 #3b1d0c;--bt-tsh:2px 2px 0 #3b1d0c;
+ --bt2-cor:#3b1d0c;--bt2-bg:#ffc83a;--bt2-borda:3px solid #3b1d0c;--bt2-sh:4px 4px 0 #3b1d0c;
+ --tag-font:900 12px/1 "Nunito",sans-serif;--tag-r:99px;
+ --man-bg:#ffe9b8;--man-cor:#3b1d0c;--man-borda:2px solid #3b1d0c;
+ --ale-bg:#1f6b4a;--ale-cor:#ffe9b8;--ale-borda:2px solid #3b1d0c;
+ --fogo-bg:#e8421c;--fogo-cor:#fff4dc;--fogo-borda:2px solid #3b1d0c;
+ --ben-bg:#ffc83a;--ben-cor:#3b1d0c;--ben-borda:2px solid #3b1d0c;--ben-sh:3px 3px 0 #3b1d0c;
+ --pts-sh:3px 3px 0 #3b1d0c;
+ --barra-bg:#fff4dc;--barra-borda:3px solid #3b1d0c;--barra-fill:repeating-linear-gradient(90deg,#e8421c 0 14px,#f08a1e 14px 28px,#ffc83a 28px 42px);--barra-sh:none;
+ --pos-bg:#ffe9b8;--pos-cor:#3b1d0c;--ouro:#ffc83a;--prata:#d9d2c4;--bronze:#d9894a;
+ --eu-bg:#1f6b4a22;--eu-borda:2px dashed #1f6b4a;
+ --part:#e8421c;--part-r:50% 0;--part-sh:none;
+}
+
+/* =========================================================
+   E · NEON URBANO
+   ========================================================= */
+[data-tema="neon"]{
+ --bg:#07031a;--fundo:linear-gradient(#0d0630,#05021a 60%,#12052e);
+ --textura:linear-gradient(#ff3df20d 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,#3df2ff0d 1px,transparent 1px) 0 0/32px 100%,radial-gradient(70% 40% at 50% 100%,#ff3df233,transparent);
+ --txt:#f1ecff;--txt2:#b9aef0;--acc:#ffe14d;
+ --fd:"Bungee",sans-serif;--fd2:"Exo 2",sans-serif;--fc:"Exo 2",sans-serif;
+ --med-bg:radial-gradient(circle,#1a0b4a,#0a0420);--med-borda:3px solid #3df2ff;--med-sh:0 0 12px #3df2ff,0 0 30px #3df2ff88,inset 0 0 18px #3df2ff66;
+ --marca-cor:#fff;--marca-sh:0 0 4px #fff,0 0 12px #ff3df2,0 0 26px #ff3df2,0 0 44px #a020ff;
+ --faixa-bg:transparent;--faixa-cor:#3df2ff;--faixa-borda:2px solid #3df2ff;--faixa-r:8px;--faixa-sh:0 0 10px #3df2ff,inset 0 0 10px #3df2ff66;
+ --tit-cor:#3df2ff;--tit-filtro:drop-shadow(0 0 8px #3df2ff);
+ --raio:14px;--card-bg:#0e0730cc;--card-borda:2px solid #a24dff;--card-sh:0 0 14px #a24dff88,inset 0 0 20px #a24dff33;
+ --bola-font:700 16px/1 "Exo 2",sans-serif;--bola-cor:#fff;--bola-bg:#160840;--bola-borda:2px solid #ff3df2;--bola-sh:0 0 10px #ff3df2,inset 0 0 10px #ff3df266;
+ --bola-off-bg:#0b0526;--bola-off-cor:#8f86c9;--bola-off-borda:1px solid #3a2a7a;
+ --bt-r:12px;--bt-cor:#fff;--bt-bg:linear-gradient(90deg,#ff3df2,#a020ff);--bt-borda:2px solid #ffb8fa;--bt-sh:0 0 16px #ff3df2,0 0 34px #a020ff88;--bt-tsh:0 0 8px #fff;
+ --bt2-cor:#3df2ff;--bt2-bg:transparent;--bt2-borda:2px solid #3df2ff;--bt2-sh:0 0 10px #3df2ff66;
+ --tag-font:700 12px/1 "Exo 2",sans-serif;--tag-r:6px;
+ --man-bg:transparent;--man-cor:#3df2ff;--man-borda:2px solid #3df2ff;
+ --ale-bg:transparent;--ale-cor:#ff3df2;--ale-borda:2px solid #ff3df2;
+ --fogo-bg:transparent;--fogo-cor:#ff8a3d;--fogo-borda:2px solid #ff8a3d;
+ --ben-bg:#ffe14d;--ben-cor:#1a0b4a;--ben-borda:2px solid #fff;--ben-sh:0 0 16px #ffe14d;
+ --pts-sh:0 0 10px #ffe14d,0 0 24px #ffb000;
+ --barra-bg:#0b0526;--barra-borda:2px solid #3df2ff;--barra-fill:linear-gradient(90deg,#3df2ff,#a020ff,#ff3df2);--barra-sh:0 0 14px #ff3df2;
+ --pos-bg:#1a0b4a;--pos-cor:#0a0420;--ouro:#ffe14d;--prata:#cfd8ff;--bronze:#ff9a5a;
+ --eu-bg:#3df2ff14;--eu-borda:2px solid #3df2ff;
+ --part:#3df2ff;--part-r:50%;--part-sh:0 0 8px #3df2ff;
+}
+</style>
+</head>
+<body data-tema="verde">
+<div class="fundo"></div>
+<div class="particulas" id="part"></div>
+
+<nav class="seletor" id="sel">
+  <button data-t="verde">A · Verde &amp; Dourado</button>
+  <button data-t="deco">B · Art Déco</button>
+  <button data-t="cassino">C · Cassino</button>
+  <button data-t="retro">D · Retrô Brasuca</button>
+  <button data-t="neon">E · Neon Urbano</button>
+</nav>
+
+<main class="palco">
+  <p class="nome-estilo" id="nome">A · VERDE &amp; DOURADO</p>
+  <p class="desc" id="desc"></p>
+
+  <div class="logo">
+    <div class="medalhao">🐯</div>
+    <div class="marca">KAT4BET</div>
+    <div class="faixa">BOLÃO DA VIRADA</div>
+  </div>
+
+  <p class="rotulo">Título</p>
+  <h2 class="titulo">A Banca agradece</h2>
+
+  <p class="rotulo">Card</p>
+  <div class="card">
+    <h3>Cartão da Banca</h3>
+    <p>Texto de exemplo pra ver a leitura do corpo neste estilo. 31/12 · 22h</p>
+  </div>
+
+  <p class="rotulo">Dezenas</p>
+  <div class="bolas" id="bolas"></div>
+
+  <p class="rotulo">Botões</p>
+  <button class="bt">BOTÃO PRINCIPAL</button>
+  <button class="bt2">Botão secundário</button>
+
+  <p class="rotulo">Etiquetas</p>
+  <div class="tags">
+    <span class="tag man">✎ Manual</span>
+    <span class="tag ale">🎲 Aleatório</span>
+    <span class="tag fogo">🔥 Pegando fogo</span>
+    <span class="tag ben">👑 Abençoado</span>
+  </div>
+
+  <p class="rotulo">Toque (teste)</p>
+  <div class="toque" id="toque"><button aria-label="tocar">🐯</button></div>
+
+  <p class="rotulo">Pontos e barra</p>
+  <div class="pts" id="pts">1.240</div>
+  <div class="barra"><i></i></div>
+
+  <p class="rotulo">Lista</p>
+  <div class="card">
+    <ol class="rank">
+      <li><span class="pos">1</span><span class="n">Exemplo A</span><span class="v">2.310</span></li>
+      <li><span class="pos">2</span><span class="n">Exemplo B</span><span class="v">2.080</span></li>
+      <li><span class="pos">3</span><span class="n">Exemplo C</span><span class="v">1.920</span></li>
+      <li class="eu"><span class="pos">4</span><span class="n">Você</span><span class="v">1.560</span></li>
+    </ol>
+  </div>
+
+  <p class="rodape">Amostra de estilo · o tigrinho 🐯 é só um marcador até chegar a arte final</p>
+</main>
+
+<script>
+const temas={
+ verde:["A · VERDE & DOURADO","Réveillon e ostentação: verde da Virada, ouro brilhante e confete."],
+ deco:["B · ART DÉCO LUXO","Elegante estilo Gatsby: linhas finas douradas, geometria e sobriedade."],
+ cassino:["C · CASSINO CLÁSSICO","Tapete verde, fichas vermelhas e letreiro de cassino antigo."],
+ retro:["D · RETRÔ BRASUCA","Anos 70: papel envelhecido, cores quentes e contorno grosso."],
+ neon:["E · NEON URBANO","Noite na cidade: LED rosa e ciano sobre fundo escuro."]
+};
+const sel=document.getElementById('sel'),body=document.body;
+function aplica(t){
+  if(!temas[t])t='verde';
+  body.dataset.tema=t;
+  document.getElementById('nome').textContent=temas[t][0];
+  document.getElementById('desc').textContent=temas[t][1];
+  sel.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  const u=new URL(location);u.searchParams.set('tema',t);history.replaceState(null,'',u);
+}
+sel.addEventListener('click',e=>{const b=e.target.closest('button');if(b)aplica(b.dataset.t)});
+aplica(new URLSearchParams(location.search).get('tema')||'verde');
+
+// dezenas de exemplo (as douradas são as "marcadas")
+const bolas=document.getElementById('bolas');
+[7,13,22,31,40,58,4,19,45,60].forEach((n,i)=>{const b=document.createElement('button');b.className='bola'+(i>5?' off':'');b.textContent=String(n).padStart(2,'0');b.onclick=()=>b.classList.toggle('off');bolas.appendChild(b)});
+
+// partículas
+const part=document.getElementById('part');
+for(let i=0;i<22;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.setProperty('--s',(5+Math.random()*7)+'px');p.style.setProperty('--d',(6+Math.random()*8)+'s');p.style.setProperty('--dl',(-Math.random()*14)+'s');part.appendChild(p)}
+
+// teste de toque
+let pts=1240;const elP=document.getElementById('pts'),toque=document.getElementById('toque');
+toque.querySelector('button').addEventListener('pointerdown',e=>{
+  const v=Math.random()<.15?5:1;pts+=v;elP.textContent=pts.toLocaleString('pt-BR');
+  const f=document.createElement('span');f.className='flutua';f.textContent='+'+v;
+  const r=toque.getBoundingClientRect();f.style.left=(e.clientX-r.left-10)+'px';f.style.top=(e.clientY-r.top-20)+'px';
+  toque.appendChild(f);setTimeout(()=>f.remove(),800);
+  if(navigator.vibrate)navigator.vibrate(8);
+});
+</script>
+</body>
+</html>
