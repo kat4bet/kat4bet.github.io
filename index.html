@@ -218,6 +218,23 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .lista .v{color:var(--amarelo)}
 .lista li.eu{background:#3cf0e01f;border:2px solid var(--ciano)}
 .aviso-rank{font-size:12px;color:var(--txt2);text-align:center;margin-top:10px;line-height:1.4}
+.bilhetes{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%;margin-top:8px}
+.bilhete{position:relative;min-width:0;overflow:hidden;border-radius:8px;padding:5px 2px 4px;text-align:center;background:#1d0830ee;border:2px solid #8a3a9a;transition:border-color .3s,box-shadow .3s}
+.bilhete b{display:block;font-family:var(--fd);font-weight:400;font-size:15px;color:#fff;line-height:1}
+.bilhete img{width:22px;height:22px;object-fit:contain;margin:3px auto 0;display:block}
+.bilhete small{display:block;font:900 7px var(--fc);letter-spacing:0;overflow:hidden;text-overflow:ellipsis;color:var(--txt2);margin-top:2px;white-space:nowrap}
+.bilhete.frio{border-color:#9fb6dd}
+.bilhete.morno{border-color:var(--ciano);box-shadow:0 0 8px #3cf0e055}
+.bilhete.fogo{border-color:var(--laranja);box-shadow:0 0 10px #ff8a3d88}
+.bilhete.bencao{border-color:var(--amarelo);box-shadow:0 0 14px #ffd23f;background:linear-gradient(#3a1a10ee,#1d0830ee)}
+.bilhete.bencao::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(110deg,transparent 30%,#fff6 50%,transparent 70%);background-size:250% 100%;animation:reluz 2.2s linear infinite}
+@keyframes reluz{from{background-position:150% 0}to{background-position:-100% 0}}
+.bilhete.recebe{animation:recebe .25s}
+@keyframes recebe{50%{transform:translateY(-4px) scale(1.08);filter:brightness(1.5)}}
+.meu .bencao-tag{display:inline-flex;align-items:center;gap:3px;font:900 9px var(--fc);text-transform:uppercase;padding:3px 6px;border-radius:4px;border:2px solid var(--roxo);white-space:nowrap}
+.meu .bencao-tag img{width:14px;height:14px}
+.meu.bencao{border-color:var(--amarelo);box-shadow:0 0 12px #ffd23f88}
+.meu-lado{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .meu{display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:10px;background:#2a0d40cc;border:2px solid #8a3a9a}
 .meu+.meu{margin-top:7px}
 .meu .n{font-family:var(--fd);font-size:18px;color:var(--amarelo);width:30px;text-shadow:2px 2px 0 var(--roxo)}
@@ -326,6 +343,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     <div class="card" style="padding:10px;margin-top:8px">
       <div class="info-jogo"><span class="sub" style="margin:0;text-align:left">Sua sorte na Banca</span><span class="selo frio" id="farmSelo">Frio</span></div>
     </div>
+    <div class="bilhetes" id="bilhetes"></div>
     <div class="placar">
       <div><small>Sessão</small><b id="ptsSessao">0</b></div>
       <div><small>Sua aura</small><b id="ptsTotal">0</b></div>
@@ -526,17 +544,22 @@ $("btProximo").onclick=()=>{fecha("carimbo");if(D.jogos.length>=CONFIG.JOGOS_POR
    ========================================================= */
 let rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
 function selo(p){return p>1000?["bencao","Abençoado pela Banca"]:p>=500?["fogo","Pegando fogo"]:p>=200?["morno","Morno"]:["frio","Frio"]}
-let seloAtual="";
+let seloAtual="",bilheteVez=0;
+const NOME_SELO={frio:"Frio",morno:"Morno",fogo:"Fogo",bencao:"Abençoado"};
+function montaBilhetes(){const b=$("bilhetes");b.innerHTML="";(D.jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="bilhete";d.innerHTML=`<b>J${i+1}</b><img alt=""><small></small>`;b.appendChild(d)})}
+function pintaBilhetes(c){document.querySelectorAll(".bilhete").forEach(b=>{b.className="bilhete "+c;b.querySelector("img").src=`img/fx/selo_${c}.webp`;b.querySelector("small").textContent=NOME_SELO[c]})}
+function bilheteRecebe(){const bs=document.querySelectorAll(".bilhete");if(!bs.length)return;const b=bs[bilheteVez++%bs.length];b.classList.remove("recebe");void b.offsetWidth;b.classList.add("recebe")}
 function atualizaSelo(p){
   const [c,tx]=selo(p);if(c===seloAtual)return;
   const sobe=seloAtual&&["frio","morno","fogo","bencao"].indexOf(c)>["frio","morno","fogo","bencao"].indexOf(seloAtual);
   seloAtual=c;const el=$("farmSelo");el.className="selo "+c;el.innerHTML=`<img src="img/fx/selo_${c}.webp" alt="">${tx}`;
-  if(sobe&&rodando){el.classList.remove("subiu-nivel");void el.offsetWidth;el.classList.add("subiu-nivel");som(1320,.18,"triangle",.08);vibra([20,30,40])}
+  pintaBilhetes(c);
+  if(sobe&&rodando){document.querySelectorAll(".bilhete").forEach((b,i)=>setTimeout(()=>{b.classList.remove("recebe");void b.offsetWidth;b.classList.add("recebe")},i*60));el.classList.remove("subiu-nivel");void el.offsetWidth;el.classList.add("subiu-nivel");som(1320,.18,"triangle",.08);vibra([20,30,40])}
 }
 function aura(){return D.aura||0}
 function montaFarm(){
   $("quem2").textContent="🐯 "+(D.nick||"");
-  const t=aura();seloAtual="";atualizaSelo(t);
+  montaBilhetes();const t=aura();seloAtual="";atualizaSelo(t);
   $("ptsTotal").textContent=fmt(t);$("ptsSessao").textContent="0";$("tempo").textContent=CONFIG.SEGUNDOS_FARM;
   $("barraTempo").style.transform="scaleX(1)";$("chamada").textContent="TOQUE PRA COMEÇAR!";
 }
@@ -560,7 +583,7 @@ function toque(e){
   streak=agora-ultimoToque<450?streak+1:1;ultimoToque=agora;
   const mult=streak>=40?4:streak>=25?3:streak>=10?2:1;
   const sorte=Math.random()<.04;const v=(sorte?10:1)*mult;
-  ptsSessao+=v;$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);
+  ptsSessao+=v;$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);bilheteRecebe();
   const r=$("arena").getBoundingClientRect();const x=(e.clientX||r.left+r.width/2)-r.left-14,y=(e.clientY||r.top+r.height/2)-r.top-30;
   flutua("+"+v,x+(Math.random()*30-15),y,sorte);
   if(sorte||mult>=3||Math.random()<.35)brilho(x+14,y+30,sorte?140:mult>=3?100:60);
@@ -602,9 +625,10 @@ $("btAura").onclick=async()=>{
 };
 $("btDeNovo").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
 $("btMeusJogos").onclick=()=>{
-  const l=$("listaMeus");l.innerHTML="";
-  (D.jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="meu";
-    d.innerHTML=`<span class="n">${i+1}</span><div class="escolhidas"></div><span class="tag ${j.origem==="aleatorio"?"a":"m"}">${j.origem==="aleatorio"?"🎲 Aleatório":"✎ Manual"}</span>`;
+  const l=$("listaMeus");l.innerHTML="";const [c,tx]=selo(aura());
+  const cor={frio:"background:#9fb6dd;color:#1a0726",morno:"background:#3cf0e0;color:#1a0726",fogo:"background:linear-gradient(90deg,#ff2f8e,#ff8a3d);color:#fff",bencao:"background:#ffd23f;color:#1a0726"}[c];
+  (D.jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="meu"+(c==="bencao"?" bencao":"");
+    d.innerHTML=`<span class="n">${i+1}</span><div class="escolhidas"></div><div class="meu-lado"><span class="tag ${j.origem==="aleatorio"?"a":"m"}">${j.origem==="aleatorio"?"🎲 Aleatório":"✎ Manual"}</span><span class="bencao-tag" style="${cor}"><img src="img/fx/selo_${c}.webp" alt="">${NOME_SELO[c]}</span></div>`;
     bolas(d.querySelector(".escolhidas"),j.nums);l.appendChild(d)});
   abre("meusJogos");
 };
