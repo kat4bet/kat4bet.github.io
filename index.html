@@ -145,6 +145,15 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .tigre-dados.chacoalha{animation:chacoalha .18s linear infinite}
 @keyframes chacoalha{0%,100%{rotate:0deg}25%{rotate:-4deg;translate:-3px 0}75%{rotate:4deg;translate:3px 0}}
 .tigre-dados.joga{background-image:url(img/vice/dados_b.webp);animation:none}
+.nav-jogo{display:flex;align-items:center;gap:6px}
+.seta{width:30px;height:30px;border-radius:8px;font:900 22px/1 var(--fc);color:#fff;background:#0003;border:2px solid var(--roxo);display:grid;place-items:center;padding-bottom:3px}
+.seta:disabled{opacity:.3}
+.passos i{cursor:pointer}
+.passos i.vendo{outline:3px solid #fff;outline-offset:2px}
+.cartela.so-ver .num{pointer-events:none}
+.cartela.so-ver .num:not(.on){opacity:.55}
+.cartela.so-ver .cartela-topo{background:linear-gradient(90deg,#3cf0e0,#9b3dff)}
+.aviso-ver{text-align:center;font:900 15px var(--fc);color:#fff;background:#1d0830ee;border:2px solid var(--ciano);border-radius:10px;padding:10px;text-shadow:0 1px 2px #000}
 .acoes{width:100%;margin-top:12px;display:flex;flex-direction:column;gap:10px}
 
 /* carimbo */
@@ -308,11 +317,15 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     <h2 class="titulo">Faça seus jogos</h2>
     <div class="passos" id="passos"></div>
     <div class="cartela">
-      <div class="cartela-topo"><b id="nomeJogo">JOGO 1</b><span><span id="qtd">0</span>/6</span></div>
+      <div class="cartela-topo"><div class="nav-jogo"><button class="seta" id="setaAnt" aria-label="Jogo anterior">‹</button><b id="nomeJogo">JOGO 1</b><button class="seta" id="setaProx" aria-label="Próximo jogo">›</button></div><span><span id="qtd">0</span>/6</span></div>
       <div class="grade" id="grade"></div>
       <div class="escolhidas" id="escolhidas"></div>
     </div>
-    <div class="acoes">
+    <div class="acoes" id="acoesVer" style="display:none">
+      <p class="aviso-ver" id="avisoVer">🔒 Jogo enviado: só pra ver</p>
+      <button class="bt" id="btVoltarJogo">VOLTAR AO JOGO</button>
+    </div>
+    <div class="acoes" id="acoesJogo">
       <div class="linha-bts">
         <button class="bt2" id="btAleatorio">🎲 TIGRINHO ESCOLHE</button>
         <button class="bt2" id="btLimpar">LIMPAR</button>
@@ -507,19 +520,45 @@ function atualizaJogo(){
   $("btEnviar").disabled=falta>0||sorteando;$("btEnviar").textContent=falta>0?`ESCOLHA ${falta} DEZENA${falta>1?"S":""}`:"ENVIAR À BANCA";
   bolas($("escolhidas"),sel);
 }
+let vendo=null; // índice de um jogo já enviado que está só sendo visto
+function desenhaPassos(){
+  const i=D.jogos.length,p=$("passos");p.innerHTML="";
+  for(let k=0;k<CONFIG.JOGOS_POR_PESSOA;k++){const e=document.createElement("i");e.textContent=k+1;e.className=(k<i?"feito":k===i?"agora":"")+(vendo===k?" vendo":"");
+    if(k<=i)e.onclick=()=>verJogo(k<i?k:null);p.appendChild(e)}
+  $("setaAnt").disabled=(vendo===null?i:vendo)<=0;
+  $("setaProx").disabled=vendo===null;
+}
+function verJogo(k){
+  if(sorteando)return;
+  vendo=k;const nums=$("grade").querySelectorAll(".num"),car=document.querySelector(".cartela");
+  if(k===null){ // volta ao jogo em andamento, sem perder o que já tinha marcado
+    car.classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
+    nums.forEach(b=>b.classList.toggle("on",sel.has(+b.dataset.n)));
+    $("nomeJogo").textContent=`JOGO ${D.jogos.length+1} DE ${CONFIG.JOGOS_POR_PESSOA}`;atualizaJogo();
+  }else{
+    const j=D.jogos[k];car.classList.add("so-ver");$("acoesJogo").style.display="none";$("acoesVer").style.display="";
+    nums.forEach(b=>b.classList.toggle("on",j.nums.includes(+b.dataset.n)));
+    $("nomeJogo").textContent=`JOGO ${k+1} · ENVIADO`;$("qtd").textContent=6;bolas($("escolhidas"),j.nums);
+    $("avisoVer").textContent=`🔒 Jogo ${k+1} enviado (${j.origem==="aleatorio"?"aleatório":"manual"}): só pra ver`;
+    $("btVoltarJogo").textContent=`VOLTAR AO JOGO ${D.jogos.length+1}`;
+  }
+  desenhaPassos();
+}
+$("setaAnt").onclick=()=>{const atual=vendo===null?D.jogos.length:vendo;if(atual>0)verJogo(atual-1)};
+$("setaProx").onclick=()=>{if(vendo===null)return;verJogo(vendo+1<D.jogos.length?vendo+1:null)};
+$("btVoltarJogo").onclick=()=>verJogo(null);
 function montaJogo(){
-  D.jogos=D.jogos||[];const i=D.jogos.length;
+  D.jogos=D.jogos||[];const i=D.jogos.length;vendo=null;document.querySelector(".cartela").classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
   $("quem1").textContent="🐯 "+(D.nick||"");
   $("nomeJogo").textContent=`JOGO ${i+1} DE ${CONFIG.JOGOS_POR_PESSOA}`;
-  const p=$("passos");p.innerHTML="";for(let k=0;k<CONFIG.JOGOS_POR_PESSOA;k++){const e=document.createElement("i");e.textContent=k+1;e.className=k<i?"feito":k===i?"agora":"";p.appendChild(e)}
-  paraSorteio();sel=new Set();origem="manual";document.querySelectorAll(".num").forEach(b=>b.classList.remove("on"));atualizaJogo();
+  paraSorteio();sel=new Set();origem="manual";document.querySelectorAll(".num").forEach(b=>b.classList.remove("on"));atualizaJogo();desenhaPassos();
 }
 let sorteando=false,roda=null;
 function paraSorteio(){if(roda){clearInterval(roda);roda=null}sorteando=false;$("tigreDados").classList.remove("on","chacoalha","joga")}
 function limpa(){sel.clear();document.querySelectorAll(".num").forEach(b=>b.classList.remove("on","sorteio"));origem="manual";atualizaJogo()}
 $("btLimpar").onclick=()=>{paraSorteio();limpa()};
 $("btAleatorio").onclick=()=>{
-  if(sorteando)return;paraSorteio();limpa();sorteando=true;atualizaJogo();
+  if(sorteando||vendo!==null)return;paraSorteio();limpa();sorteando=true;atualizaJogo();
   const td=$("tigreDados");td.classList.remove("joga");td.classList.add("on","chacoalha");
   const pool=[...Array(60)].map((_,i)=>i+1);const alvo=[];
   while(alvo.length<CONFIG.DEZENAS_POR_JOGO){alvo.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
