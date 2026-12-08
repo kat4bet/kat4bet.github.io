@@ -495,6 +495,7 @@ $("btVoltaLogin").onclick=()=>{fecha("esqueci");abre("login")};
 let sel=new Set(),origem="manual";
 (()=>{const g=$("grade");for(let n=1;n<=60;n++){const b=document.createElement("button");b.className="num";b.textContent=dz(n);b.dataset.n=n;b.onclick=()=>marca(n,b);g.appendChild(b)}})();
 function marca(n,b){
+  if(sorteando)return;
   if(sel.has(n)){sel.delete(n);b.classList.remove("on")}
   else if(sel.size<CONFIG.DEZENAS_POR_JOGO){sel.add(n);b.classList.add("on");som(500+n*8,.04)}
   else{b.classList.remove("treme");void b.offsetWidth;b.classList.add("treme");vibra(30);return}
@@ -503,7 +504,7 @@ function marca(n,b){
 function bolas(el,nums,total=6){el.innerHTML="";const o=[...nums].sort((a,b)=>a-b);for(let i=0;i<total;i++){const s=document.createElement("span");s.className="bola"+(o[i]?"":" vazia");s.textContent=o[i]?dz(o[i]):"·";el.appendChild(s)}}
 function atualizaJogo(){
   const falta=CONFIG.DEZENAS_POR_JOGO-sel.size;$("qtd").textContent=sel.size;
-  $("btEnviar").disabled=falta>0;$("btEnviar").textContent=falta>0?`ESCOLHA ${falta} DEZENA${falta>1?"S":""}`:"ENVIAR À BANCA";
+  $("btEnviar").disabled=falta>0||sorteando;$("btEnviar").textContent=falta>0?`ESCOLHA ${falta} DEZENA${falta>1?"S":""}`:"ENVIAR À BANCA";
   bolas($("escolhidas"),sel);
 }
 function montaJogo(){
@@ -511,24 +512,28 @@ function montaJogo(){
   $("quem1").textContent="🐯 "+(D.nick||"");
   $("nomeJogo").textContent=`JOGO ${i+1} DE ${CONFIG.JOGOS_POR_PESSOA}`;
   const p=$("passos");p.innerHTML="";for(let k=0;k<CONFIG.JOGOS_POR_PESSOA;k++){const e=document.createElement("i");e.textContent=k+1;e.className=k<i?"feito":k===i?"agora":"";p.appendChild(e)}
-  sel=new Set();origem="manual";document.querySelectorAll(".num").forEach(b=>b.classList.remove("on"));atualizaJogo();
+  paraSorteio();sel=new Set();origem="manual";document.querySelectorAll(".num").forEach(b=>b.classList.remove("on"));atualizaJogo();
 }
-$("btLimpar").onclick=()=>{sel.clear();document.querySelectorAll(".num").forEach(b=>b.classList.remove("on"));atualizaJogo()};
-let sorteando=false;
+let sorteando=false,roda=null;
+function paraSorteio(){if(roda){clearInterval(roda);roda=null}sorteando=false;$("tigreDados").classList.remove("on","chacoalha","joga")}
+function limpa(){sel.clear();document.querySelectorAll(".num").forEach(b=>b.classList.remove("on","sorteio"));origem="manual";atualizaJogo()}
+$("btLimpar").onclick=()=>{paraSorteio();limpa()};
 $("btAleatorio").onclick=()=>{
-  if(sorteando)return;sorteando=true;$("btLimpar").click();
+  if(sorteando)return;paraSorteio();limpa();sorteando=true;atualizaJogo();
   const td=$("tigreDados");td.classList.remove("joga");td.classList.add("on","chacoalha");
   const pool=[...Array(60)].map((_,i)=>i+1);const alvo=[];
   while(alvo.length<CONFIG.DEZENAS_POR_JOGO){alvo.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
   const nums=[...document.querySelectorAll(".num")];let k=0;
-  const roda=setInterval(()=>{
+  roda=setInterval(()=>{
+    if(!sorteando){clearInterval(roda);roda=null;return}
     const r=nums[Math.floor(Math.random()*60)];r.classList.remove("sorteio");void r.offsetWidth;r.classList.add("sorteio");som(300+Math.random()*600,.03);
     if(++k%5===0){const n=alvo[k/5-1];sel.add(n);nums[n-1].classList.add("on");vibra(15);atualizaJogo();
-      if(sel.size===CONFIG.DEZENAS_POR_JOGO){clearInterval(roda);origem="aleatorio";sorteando=false;som(990,.12);
+      if(sel.size===CONFIG.DEZENAS_POR_JOGO){clearInterval(roda);roda=null;origem="aleatorio";sorteando=false;atualizaJogo();som(990,.12);
         td.classList.remove("chacoalha");td.classList.add("joga");vibra([20,30,20]);setTimeout(()=>td.classList.remove("on"),900)}}
   },60);
 };
 $("btEnviar").onclick=()=>{
+  if(sorteando)return;
   if(sel.size!==CONFIG.DEZENAS_POR_JOGO)return;
   const nums=[...sel].sort((a,b)=>a-b);
   D.jogos.push({nums,origem,em:new Date().toISOString(),pts:0});salva();
