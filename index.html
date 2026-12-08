@@ -218,7 +218,9 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 <div class="modal" id="login">
   <div class="card">
     <h2 class="titulo">Quem é você na Banca?</h2>
-    <p class="rot">Nickname</p>
+    <p class="rot">Nome <small style="letter-spacing:0;text-transform:none;opacity:.8">(só a Banca vê)</small></p>
+    <input class="campo" id="nome" maxlength="40" autocomplete="name" placeholder="Ex.: João da Silva">
+    <p class="rot">Nickname <small style="letter-spacing:0;text-transform:none;opacity:.8">(aparece no ranking)</small></p>
     <input class="campo" id="nick" maxlength="16" autocomplete="off" placeholder="Ex.: TigrãoDaVirada">
     <p class="rot">PIN (4 números)</p>
     <input class="campo pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
@@ -367,7 +369,7 @@ function vai(id){document.querySelectorAll(".tela").forEach(t=>t.classList.toggl
 function abre(id){$(id).classList.add("on")}
 function fecha(id){$(id).classList.remove("on")}
 function proximaTela(){
-  if(!D.nick){abre("login");setTimeout(()=>$("nick").focus(),300);return}
+  if(!D.nick||!D.nome){abre("login");if(D.nick)$("nick").value=D.nick;setTimeout(()=>$("nome").focus(),300);return}
   const feitos=(D.jogos||[]).length;
   vai(feitos>=CONFIG.JOGOS_POR_PESSOA?"farm":"jogos");
 }
@@ -400,17 +402,18 @@ if(D.introVista){pulaIntro()}else{intro();D.introVista=1;salva()}
 /* login */
 $("pin").addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,4));
 $("btLogin").onclick=async()=>{
-  const nick=$("nick").value.trim().replace(/\s+/g," "),pin=$("pin").value;
+  const nome=$("nome").value.trim().replace(/\s+/g," "),nick=$("nick").value.trim().replace(/\s+/g," "),pin=$("pin").value;
+  if(nome.length<3)return $("erroLogin").textContent="Coloque seu nome pra Banca saber quem é você.";
   if(nick.length<3)return $("erroLogin").textContent="O nick precisa ter pelo menos 3 letras.";
   if(!/^\d{4}$/.test(pin))return $("erroLogin").textContent="O PIN tem que ter 4 números.";
   const h=await hashPin(nick,pin);
   if(D.nick&&D.nick.toLowerCase()===nick.toLowerCase()&&D.pinHash&&D.pinHash!==h)return $("erroLogin").textContent="PIN errado pra esse nick.";
   if(D.nick&&D.nick.toLowerCase()!==nick.toLowerCase()){D={introVista:1}}
-  D.nick=nick;D.pinHash=h;salva();fecha("login");som(880,.1);proximaTela();
+  D.nome=nome;D.nick=nick;D.pinHash=h;salva();fecha("login");som(880,.1);proximaTela();
 };
 $("btEsqueci").onclick=()=>{fecha("login");abre("esqueci")};
 $("btVoltaLogin").onclick=()=>{fecha("esqueci");abre("login")};
-["nick","pin"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("btLogin").click()}));
+["nome","nick","pin"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("btLogin").click()}));
 
 /* =========================================================
    2 · FAÇA SEUS JOGOS
@@ -567,7 +570,7 @@ function mostraRanking(antes){
    ========================================================= */
 async function api(acao,dados){
   if(!CONFIG.API_URL)return null;
-  try{const r=await fetch(CONFIG.API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({acao,nick:D.nick,pin:D.pinHash,...dados})});return await r.json()}
+  try{const r=await fetch(CONFIG.API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({acao,nome:D.nome,nick:D.nick,pin:D.pinHash,...dados})});return await r.json()}
   catch(e){return null}
 }
 function enviaParaBanca(){api("jogo",{jogo:D.jogos[D.jogos.length-1],indice:D.jogos.length})}
