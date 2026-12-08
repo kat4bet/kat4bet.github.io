@@ -1,7 +1,8 @@
 // KAT4BET 2027 — guarda o app no celular pra abrir rápido
-const V = "kat4bet-v1";
+const V = "kat4bet-v2";
 const PRE = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png",
-  "img/vice/logo.webp", "img/vice/joia.webp", "img/vice/apertado.webp", "img/vice/carimbo.webp", "img/vice/ceo.webp",
+  "img/vice/logo.webp", "img/vice/joia.webp", "img/vice/apertado.webp", "img/vice/carimbo.webp", "img/vice/ceo.webp", "img/vice/dados_a.webp", "img/vice/dados_b.webp",
+  "img/fundo/ceu.webp", "img/fundo/cidade.webp", "img/fundo/chao.webp", "img/fundo/coqueiros.webp",
   "img/fx/moeda_1.webp", "img/fx/moeda_2.webp", "img/fx/moeda_3.webp", "img/fx/nota_1.webp", "img/fx/nota_2.webp", "img/fx/nota_3.webp",
   "img/fx/brilho_1.webp", "img/fx/brilho_2.webp", "img/fx/brilho_3.webp", "img/fx/brilho_4.webp", "img/fx/combo.webp",
   "img/fx/selo_frio.webp", "img/fx/selo_morno.webp", "img/fx/selo_fogo.webp", "img/fx/selo_bencao.webp"];

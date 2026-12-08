@@ -16,9 +16,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/fundo/ceu.webp">
 <link rel="preload" as="image" href="img/vice/logo.webp">
 <link rel="preload" as="image" href="img/vice/joia.webp">
 <link rel="preload" as="image" href="img/vice/apertado.webp">
+<link rel="preload" as="image" href="img/vice/dados_a.webp">
+<link rel="preload" as="image" href="img/vice/dados_b.webp">
 <link rel="preload" as="image" href="img/fx/moeda_1.webp">
 <link rel="preload" as="image" href="img/fx/moeda_2.webp">
 <link rel="preload" as="image" href="img/fx/moeda_3.webp">
@@ -40,13 +43,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 img{display:block;-webkit-user-drag:none;pointer-events:none}
 
 /* ---------- cenário ---------- */
-.ceu{position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,#2b0b4a 0%,#7a1f6b 32%,#e8467c 55%,#ff8a3d 70%,#ffc35a 79%,#3a0f45 79.3%,#1a0726 100%)}
-.sol{position:fixed;left:50%;top:79%;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;z-index:0;
-  background:repeating-linear-gradient(180deg,#ffe08a 0 12px,#ffb14d 12px 14px);
-  -webkit-mask:linear-gradient(#000 50%,transparent 50%);mask:linear-gradient(#000 50%,transparent 50%);filter:drop-shadow(0 0 30px #ffb14d)}
-.coqueiros{position:fixed;left:0;right:0;bottom:21%;height:230px;z-index:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='220' viewBox='0 0 440 220'%3E%3Cg fill='%23240a2e'%3E%3Cpath d='M70 220 C72 170 78 120 92 80 L97 82 C86 120 82 170 84 220Z'/%3E%3Cpath d='M94 80 C70 60 40 62 18 78 C44 70 66 74 92 86Z'/%3E%3Cpath d='M94 80 C80 52 56 40 30 42 C56 50 74 64 90 86Z'/%3E%3Cpath d='M94 80 C104 50 128 38 154 42 C128 52 112 64 98 86Z'/%3E%3Cpath d='M94 80 C122 64 150 66 172 82 C146 74 124 78 98 88Z'/%3E%3Cpath d='M94 80 C92 56 98 36 112 22 C104 40 102 60 98 84Z'/%3E%3Cpath d='M350 220 C348 180 342 140 330 110 L335 108 C346 140 352 180 362 220Z'/%3E%3Cpath d='M332 110 C312 92 288 92 270 104 C292 98 310 102 330 114Z'/%3E%3Cpath d='M332 110 C322 88 302 78 282 80 C302 88 318 98 330 114Z'/%3E%3Cpath d='M332 110 C342 86 362 78 384 82 C362 90 348 100 336 116Z'/%3E%3Cpath d='M332 110 C354 98 376 100 394 112 C374 106 356 108 336 118Z'/%3E%3C/g%3E%3C/svg%3E") bottom center/440px auto repeat-x}
-.chao{position:fixed;left:0;right:0;bottom:0;height:21%;z-index:0;background:linear-gradient(#3a0f45,#1a0726);
-  background-image:linear-gradient(#ff2f8e44 1px,transparent 1px),linear-gradient(90deg,#ff2f8e44 1px,transparent 1px);background-size:100% 18px,40px 100%}
+.cena{position:fixed;inset:-1.5% -3%;z-index:0;background:center bottom/cover no-repeat;pointer-events:none}
+.cena.ceu{background-image:url(img/fundo/ceu.webp);background-color:#42007a}
+.cena.cidade{background-image:url(img/fundo/cidade.webp)}
+.cena.chao{background-image:url(img/fundo/chao.webp)}
+.cena.coqueiros{background-image:url(img/fundo/coqueiros.webp);transform-origin:50% 100%;animation:balanca 7s ease-in-out infinite}
+@keyframes balanca{0%,100%{transform:skewX(0deg)}50%{transform:skewX(-1.2deg)}}
+.cena.escurece{background:linear-gradient(#0000 40%,#1a072655 100%)}
 .grana{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .grana i{position:absolute;top:-50px;width:var(--w,34px);height:var(--w,34px);background:var(--img) center/contain no-repeat;animation:cai var(--d) linear infinite;animation-delay:var(--dl);opacity:.9;filter:drop-shadow(0 2px 2px #0006)}
 @keyframes cai{to{transform:translateY(112vh) rotate(720deg)}}
@@ -137,6 +140,11 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .escolhidas{display:flex;gap:6px;justify-content:center;padding:0 8px 10px;min-height:46px}
 .bola{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 15px/1 var(--fc);color:var(--roxo);background:linear-gradient(#ffe08a,#ff9a3d 55%,#ff5fa8);border:3px solid var(--roxo);box-shadow:2px 2px 0 var(--roxo)}
 .bola.vazia{background:#f6e3ea;border:2px dashed #e7a3bf;box-shadow:none;color:transparent}
+.tigre-dados{position:fixed;right:-10px;bottom:0;width:min(230px,58vw);aspect-ratio:1;z-index:15;pointer-events:none;background:url(img/vice/dados_a.webp) center bottom/contain no-repeat;transform:translateY(110%);transition:transform .35s cubic-bezier(.2,1.3,.4,1);filter:drop-shadow(0 6px 12px #000a)}
+.tigre-dados.on{transform:none}
+.tigre-dados.chacoalha{animation:chacoalha .18s linear infinite}
+@keyframes chacoalha{0%,100%{rotate:0deg}25%{rotate:-4deg;translate:-3px 0}75%{rotate:4deg;translate:3px 0}}
+.tigre-dados.joga{background-image:url(img/vice/dados_b.webp);animation:none}
 .acoes{width:100%;margin-top:12px;display:flex;flex-direction:column;gap:10px}
 
 /* carimbo */
@@ -220,7 +228,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 </style>
 </head>
 <body>
-<div class="ceu"></div><div class="sol"></div><div class="coqueiros"></div><div class="chao"></div>
+<div class="cena ceu"></div><div class="cena cidade"></div><div class="cena chao"></div><div class="cena coqueiros"></div><div class="cena escurece"></div>
 <div class="grana" id="grana"></div>
 <div class="flash" id="flash"></div>
 
@@ -294,6 +302,8 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     </div>
   </div>
 </section>
+
+<div class="tigre-dados" id="tigreDados"></div>
 
 <!-- carimbo -->
 <div class="modal" id="carimbo">
@@ -397,7 +407,7 @@ const dz=n=>String(n).padStart(2,"0");
    NAVEGAÇÃO
    ========================================================= */
 const $=id=>document.getElementById(id);
-function vai(id){document.querySelectorAll(".tela").forEach(t=>t.classList.toggle("on",t.id===id));if(id==="jogos")montaJogo();if(id==="farm")montaFarm()}
+function vai(id){$("tigreDados").classList.remove("on");document.querySelectorAll(".tela").forEach(t=>t.classList.toggle("on",t.id===id));if(id==="jogos")montaJogo();if(id==="farm")montaFarm()}
 function abre(id){$(id).classList.add("on")}
 function fecha(id){$(id).classList.remove("on")}
 function proximaTela(){
@@ -487,13 +497,15 @@ $("btLimpar").onclick=()=>{sel.clear();document.querySelectorAll(".num").forEach
 let sorteando=false;
 $("btAleatorio").onclick=()=>{
   if(sorteando)return;sorteando=true;$("btLimpar").click();
+  const td=$("tigreDados");td.classList.remove("joga");td.classList.add("on","chacoalha");
   const pool=[...Array(60)].map((_,i)=>i+1);const alvo=[];
   while(alvo.length<CONFIG.DEZENAS_POR_JOGO){alvo.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
   const nums=[...document.querySelectorAll(".num")];let k=0;
   const roda=setInterval(()=>{
     const r=nums[Math.floor(Math.random()*60)];r.classList.remove("sorteio");void r.offsetWidth;r.classList.add("sorteio");som(300+Math.random()*600,.03);
     if(++k%5===0){const n=alvo[k/5-1];sel.add(n);nums[n-1].classList.add("on");vibra(15);atualizaJogo();
-      if(sel.size===CONFIG.DEZENAS_POR_JOGO){clearInterval(roda);origem="aleatorio";sorteando=false;som(990,.12)}}
+      if(sel.size===CONFIG.DEZENAS_POR_JOGO){clearInterval(roda);origem="aleatorio";sorteando=false;som(990,.12);
+        td.classList.remove("chacoalha");td.classList.add("joga");vibra([20,30,20]);setTimeout(()=>td.classList.remove("on"),900)}}
   },60);
 };
 $("btEnviar").onclick=()=>{
