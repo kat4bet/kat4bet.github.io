@@ -238,6 +238,23 @@ body{font-family:var(--fc);background:var(--bg);color:var(--txt);transition:back
  --eu-bg:#3df2ff14;--eu-borda:2px solid #3df2ff;
  --part:#3df2ff;--part-r:50%;--part-sh:0 0 8px #3df2ff;
 }
+
+/* ---------- artes do retrô ---------- */
+.so-retro{display:none}
+[data-tema="retro"] .so-retro{display:block}
+[data-tema="retro"] .nao-retro{display:none}
+.logo-img{width:290px;max-width:88%;filter:drop-shadow(4px 5px 0 #3b1d0c55);animation:balanca 3s ease-in-out infinite}
+@keyframes balanca{50%{transform:rotate(-2deg) scale(1.03)}}
+.tigre-joia{width:210px;margin:-6px auto 0;filter:drop-shadow(5px 6px 0 #3b1d0c40)}
+[data-tema="retro"] .toque{height:260px}
+.toque .tigre-toque{display:none;width:250px;height:250px;border:0;border-radius:0;background:url(../img/abraco.webp) center/contain no-repeat;box-shadow:none;font-size:0;filter:drop-shadow(5px 6px 0 #3b1d0c40)}
+[data-tema="retro"] .toque .tigre-toque{display:block}
+[data-tema="retro"] .toque .tigre-emoji{display:none}
+.toque .tigre-toque.apertado{background-image:url(../img/amassado.webp);transform:scale(.94)}
+.galeria{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.galeria figure{background:#fff4dc;border:3px solid #3b1d0c;border-radius:16px;box-shadow:5px 5px 0 #3b1d0c;padding:10px;text-align:center}
+.galeria img{width:100%;height:150px;object-fit:contain}
+.galeria figcaption{font:900 12px/1.2 "Nunito",sans-serif;color:#7a4421;margin-top:6px;text-transform:uppercase;letter-spacing:1px}
 </style>
 </head>
 <body data-tema="verde">
@@ -257,8 +274,10 @@ body{font-family:var(--fc);background:var(--bg);color:var(--txt);transition:back
   <p class="desc" id="desc"></p>
 
   <div class="logo">
-    <div class="medalhao">🐯</div>
-    <div class="marca">KAT4BET</div>
+    <div class="medalhao nao-retro">🐯</div>
+    <div class="marca nao-retro">KAT4BET</div>
+    <img class="logo-img so-retro" src="../img/logo.webp" alt="KAT4BET">
+    <img class="tigre-joia so-retro" src="../img/joia.webp" alt="">
     <div class="faixa">BOLÃO DA VIRADA</div>
   </div>
 
@@ -287,7 +306,7 @@ body{font-family:var(--fc);background:var(--bg);color:var(--txt);transition:back
   </div>
 
   <p class="rotulo">Toque (teste)</p>
-  <div class="toque" id="toque"><button aria-label="tocar">🐯</button></div>
+  <div class="toque" id="toque"><button class="tigre-emoji" aria-label="tocar">🐯</button><button class="tigre-toque" aria-label="tocar"></button></div>
 
   <p class="rotulo">Pontos e barra</p>
   <div class="pts" id="pts">1.240</div>
@@ -303,7 +322,15 @@ body{font-family:var(--fc);background:var(--bg);color:var(--txt);transition:back
     </ol>
   </div>
 
-  <p class="rodape">Amostra de estilo · o tigrinho 🐯 é só um marcador até chegar a arte final</p>
+  <div class="so-retro">
+    <p class="rotulo">Artes do tigrinho</p>
+    <div class="galeria">
+      <figure><img src="../img/carimbo.webp" alt=""><figcaption>Registrado na Banca</figcaption></figure>
+      <figure><img src="../img/ceo.webp" alt=""><figcaption>Dono da Banca</figcaption></figure>
+    </div>
+  </div>
+
+  <p class="rodape">Amostra de estilo · no retrô, as artes já são as finais</p>
 </main>
 
 <script>
@@ -336,13 +363,18 @@ for(let i=0;i<22;i++){const p=document.createElement('i');p.style.left=Math.rand
 
 // teste de toque
 let pts=1240;const elP=document.getElementById('pts'),toque=document.getElementById('toque');
-toque.querySelector('button').addEventListener('pointerdown',e=>{
+const tt=toque.querySelector('.tigre-toque');
+const solta=()=>tt.classList.remove('apertado');
+tt.addEventListener('pointerdown',()=>tt.classList.add('apertado'));
+['pointerup','pointerleave','pointercancel'].forEach(ev=>tt.addEventListener(ev,solta));
+toque.querySelectorAll('button').forEach(bt=>bt.addEventListener('pointerdown',e=>{
   const v=Math.random()<.15?5:1;pts+=v;elP.textContent=pts.toLocaleString('pt-BR');
   const f=document.createElement('span');f.className='flutua';f.textContent='+'+v;
   const r=toque.getBoundingClientRect();f.style.left=(e.clientX-r.left-10)+'px';f.style.top=(e.clientY-r.top-20)+'px';
   toque.appendChild(f);setTimeout(()=>f.remove(),800);
   if(navigator.vibrate)navigator.vibrate(8);
-});
+}));
+['abraco','amassado'].forEach(n=>{const i=new Image();i.src='../img/'+n+'.webp'});
 </script>
 </body>
 </html>
