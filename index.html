@@ -608,7 +608,7 @@ function termina(){
   som(220,.3,"sawtooth",.07);vibra([40,60,40]);
   $("ganho").textContent="+"+fmt(ptsSessao)+" de aura";
   const r=aura();
-  $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua aura atual (${fmt(r)}).`:"Sua primeira aura! Manda pra Banca 👇"):`Sua aura na Banca: <b>${fmt(r)}</b>. Essa não supera, mas pode enviar se quiser.`;
+  $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua aura atual (${fmt(r)}).`:"Sua primeira aura! Manda pra Banca 👇"):`Sua aura na Banca: <b>${fmt(r)}</b>`;
   $("resFim").style.display="";$("resRank").style.display="none";
   abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS);
 }
