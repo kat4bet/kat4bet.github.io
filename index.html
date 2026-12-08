@@ -56,6 +56,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .bt:disabled{filter:grayscale(.75) brightness(.8);cursor:not-allowed}
 .bt2{display:block;width:100%;font-family:var(--fd);font-size:18px;letter-spacing:1.5px;color:var(--ciano);padding:11px 8px;border-radius:12px;background:var(--roxo);border:3px solid var(--ciano);box-shadow:4px 4px 0 #0a0210,0 0 12px #3cf0e055}
 .bt2:active{transform:translate(2px,2px)}
+.bt2:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed}
 .linha-bts{display:flex;gap:10px;width:100%}
 .linha-bts>*{flex:1}
 .campo{width:100%;font:800 20px var(--fc);color:var(--roxo);background:#fff1f7;border:3px solid var(--roxo);border-radius:10px;padding:12px 14px;outline:none;box-shadow:inset 0 3px 0 #0002;user-select:text;-webkit-user-select:text}
@@ -163,8 +164,9 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 @keyframes treme2{50%{transform:rotate(8deg) scale(1.2)}}
 .barra-tempo{width:100%;height:14px;border-radius:99px;background:var(--roxo);border:3px solid var(--roxo);overflow:hidden;margin-top:8px;box-shadow:0 0 0 2px var(--rosa)}
 .barra-tempo i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--lilas),var(--rosa),var(--laranja),var(--amarelo));transform-origin:left;border-radius:inherit}
-.energia{font:900 13px var(--fc);color:#fff;text-shadow:0 1px 2px #000;margin-top:8px;text-align:center}
-.energia b{color:var(--amarelo)}
+.trava{height:6px;border-radius:99px;background:#ffffff22;overflow:hidden;margin-top:12px}
+.trava i{display:block;height:100%;width:100%;background:var(--ciano);transform-origin:left;transform:scaleX(0)}
+.trava i.anda{transition:transform var(--t,2s) linear;transform:scaleX(1)}
 
 /* ranking */
 .ganho{font-family:var(--fd);font-size:52px;line-height:1;color:var(--amarelo);text-shadow:3px 3px 0 var(--rosa),6px 6px 0 var(--roxo);transform:skewX(-8deg)}
@@ -259,7 +261,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     </div>
     <div class="placar">
       <div><small>Sessão</small><b id="ptsSessao">0</b></div>
-      <div><small>Total</small><b id="ptsTotal">0</b></div>
+      <div><small>Sua aura</small><b id="ptsTotal">0</b></div>
       <div><small>Tempo</small><b id="tempo">15</b></div>
     </div>
     <div class="barra-tempo"><i id="barraTempo"></i></div>
@@ -268,21 +270,28 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
       <div class="combo" id="combo">COMBO x2!</div>
       <div class="chamada" id="chamada">TOQUE PRA COMEÇAR!</div>
     </div>
-    <p class="energia" id="energia"></p>
   </div>
 </section>
 
-<!-- ranking -->
+<!-- resultado + ranking -->
 <div class="modal" id="ranking">
   <div class="card" style="text-align:center">
-    <h2 class="titulo">Fim do farm!</h2>
-    <div class="ganho" id="ganho">+0</div>
-    <div class="posicao"><span class="sub" style="margin:0">Sua posição</span><b id="minhaPos">1º</b><span class="subiu" id="subiu">▲ 0</span></div>
-    <ol class="lista" id="listaRank"></ol>
-    <p class="aviso-rank" id="avisoRank"></p>
-    <div class="linha-bts" style="margin-top:14px">
-      <button class="bt2" id="btFechaRank">VOLTAR</button>
-      <button class="bt" id="btDeNovo" style="font-size:20px">FARMAR DE NOVO</button>
+    <div id="resFim">
+      <h2 class="titulo">Fim do farm!</h2>
+      <div class="ganho" id="ganho">+0</div>
+      <p class="sub" id="recorde" style="margin-top:8px"></p>
+      <div class="trava"><i id="travaBarra"></i></div>
+      <div class="linha-bts" style="margin-top:12px">
+        <button class="bt2" id="btTentar" disabled>TENTAR NOVAMENTE</button>
+        <button class="bt" id="btAura" disabled style="font-size:20px">ENVIAR AURA ✨</button>
+      </div>
+    </div>
+    <div id="resRank" style="display:none">
+      <h2 class="titulo">Ranking da Banca</h2>
+      <div class="posicao"><span class="sub" style="margin:0">Sua posição</span><b id="minhaPos">1º</b><span class="subiu" id="subiu">▲ 0</span></div>
+      <ol class="lista" id="listaRank"></ol>
+      <p class="aviso-rank" id="avisoRank"></p>
+      <button class="bt" id="btDeNovo" style="margin-top:14px;font-size:21px" disabled>FARMAR DE NOVO</button>
     </div>
     <p class="zoeira">Sorte farmada é zoeira: na Mega todo jogo tem a mesma chance 😎</p>
   </div>
@@ -297,7 +306,7 @@ const CONFIG={
   JOGOS_POR_PESSOA:6,
   DEZENAS_POR_JOGO:6,
   SEGUNDOS_FARM:15,
-  SESSOES_POR_DIA:5,
+  TRAVA_FIM_MS:2000,     // tempo antes de liberar os botões no fim do farm
   MAX_TOQUES_SEG:14      // trava contra autoclicker
 };
 
@@ -305,7 +314,7 @@ const CONFIG={
    DADOS (neste aparelho; a planilha entra depois)
    ========================================================= */
 const CHAVE="kat4bet2027";
-let D=carrega();
+let D=carrega();delete D.energia;
 function carrega(){try{return JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){return{}}}
 function salva(){try{localStorage.setItem(CHAVE,JSON.stringify(D))}catch(e){}}
 async function hashPin(nick,pin){
@@ -419,27 +428,18 @@ $("btProximo").onclick=()=>{fecha("carimbo");if(D.jogos.length>=CONFIG.JOGOS_POR
 /* =========================================================
    3 · FARM DE SORTE
    ========================================================= */
-let rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer;
-function selo(p){return p>=8000?["bencao","Abençoado pela Banca"]:p>=4000?["fogo","Pegando fogo"]:p>=1500?["morno","Morno"]:["frio","Frio"]}
-function energiaHoje(){D.energia=D.energia||{};return CONFIG.SESSOES_POR_DIA-(D.energia[hoje()]||0)}
-function total(){if(D.pts==null)D.pts=(D.jogos||[]).reduce((s,j)=>s+(j.pts||0),0);return D.pts}
+let rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
+function selo(p){return p>=600?["bencao","Abençoado pela Banca"]:p>=350?["fogo","Pegando fogo"]:p>=150?["morno","Morno"]:["frio","Frio"]}
+function aura(){return D.aura||0}
 function montaFarm(){
   $("quem2").textContent="🐯 "+(D.nick||"");
-  const t=total();const [c,tx]=selo(t);$("farmSelo").className="selo "+c;$("farmSelo").textContent=tx;
+  const t=aura();const [c,tx]=selo(t);$("farmSelo").className="selo "+c;$("farmSelo").textContent=tx;
   $("ptsTotal").textContent=fmt(t);$("ptsSessao").textContent="0";$("tempo").textContent=CONFIG.SEGUNDOS_FARM;
-  $("barraTempo").style.transform="scaleX(1)";
-  atualizaEnergia();
-}
-function atualizaEnergia(){
-  const e=energiaHoje();
-  $("energia").innerHTML=e>0?`Energia de hoje: <b>${"⚡".repeat(e)}</b> (${e} de ${CONFIG.SESSOES_POR_DIA})`:`Sem energia hoje 😴 Volta amanhã pra farmar mais!`;
-  $("tigre").classList.toggle("parado",e<=0&&!rodando);
-  if(!rodando)$("chamada").textContent=e>0?"TOQUE PRA COMEÇAR!":"ENERGIA ACABOU";
+  $("barraTempo").style.transform="scaleX(1)";$("chamada").textContent="TOQUE PRA COMEÇAR!";
 }
 function comeca(){
-  if(energiaHoje()<=0)return;
-  rodando=true;ptsSessao=0;streak=0;toquesSeg=[];D.energia[hoje()]=(D.energia[hoje()]||0)+1;salva();
-  fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="TOCA! TOCA! TOCA!";atualizaEnergia();
+  rodando=true;ptsSessao=0;streak=0;toquesSeg=[];
+  fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="TOCA! TOCA! TOCA!";
   tick();agendaBonus();
 }
 function tick(){
@@ -450,7 +450,7 @@ function tick(){
 }
 function flutua(txt,x,y,grande){const f=document.createElement("span");f.className="flutua"+(grande?" grande":"");f.textContent=txt;f.style.left=x+"px";f.style.top=y+"px";$("arena").appendChild(f);setTimeout(()=>f.remove(),800)}
 function toque(e){
-  if(!rodando){if(energiaHoje()>0&&!$("ranking").classList.contains("on"))comeca();else return}
+  if(!rodando){if(podeComecar&&!$("ranking").classList.contains("on"))comeca();else return}
   const agora=Date.now();toquesSeg=toquesSeg.filter(t=>agora-t<1000);
   if(toquesSeg.length>=CONFIG.MAX_TOQUES_SEG)return;toquesSeg.push(agora);
   streak=agora-ultimoToque<450?streak+1:1;ultimoToque=agora;
@@ -467,40 +467,57 @@ function agendaBonus(){clearTimeout(bonusTimer);if(!rodando)return;bonusTimer=se
   m.style.left=(10+Math.random()*(a.clientWidth-80))+"px";m.style.top=(10+Math.random()*(a.clientHeight-90))+"px";
   m.onpointerdown=ev=>{ev.stopPropagation();ptsSessao+=50;$("ptsSessao").textContent=fmt(ptsSessao);flutua("+50",parseFloat(m.style.left),parseFloat(m.style.top),true);som(1400,.15,"triangle",.08);vibra(40);m.remove()};
   a.appendChild(m);setTimeout(()=>m.remove(),1400);agendaBonus()},1800+Math.random()*2500)}
-async function termina(){
+
+/* trava os botões por um tempo pra ninguém clicar sem querer */
+function trava(botoes,ms){
+  botoes.forEach(b=>b.disabled=true);
+  const barra=$("travaBarra");barra.classList.remove("anda");void barra.offsetWidth;barra.style.setProperty("--t",ms+"ms");barra.classList.add("anda");
+  setTimeout(()=>botoes.forEach(b=>b.disabled=false),ms);
+}
+function termina(){
   rodando=false;clearTimeout(bonusTimer);cancelAnimationFrame(raf);$("combo").classList.remove("on");
-  const antes=posicao();
-  D.pts=total()+ptsSessao;salva();
-  enviaFarm(ptsSessao);
+  document.querySelectorAll(".moeda-bonus").forEach(m=>m.remove());
   som(220,.3,"sawtooth",.07);vibra([40,60,40]);
-  await mostraRanking(antes);
+  $("ganho").textContent="+"+fmt(ptsSessao)+" de aura";
+  const r=aura();
+  $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua aura atual (${fmt(r)}).`:"Sua primeira aura! Manda pra Banca 👇"):`Sua aura na Banca: <b>${fmt(r)}</b>. Essa não supera, mas pode enviar se quiser.`;
+  $("resFim").style.display="";$("resRank").style.display="none";
+  abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS);
 }
 const tg=$("tigre");
 tg.addEventListener("pointerdown",e=>{e.preventDefault();tg.classList.add("apertado");toque(e)});
 ["pointerup","pointerleave","pointercancel"].forEach(ev=>tg.addEventListener(ev,()=>tg.classList.remove("apertado")));
 
+$("btTentar").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
+$("btAura").onclick=async()=>{
+  const antes=posicao();
+  D.aura=Math.max(aura(),ptsSessao);salva();   // no ranking vale a maior aura enviada
+  enviaFarm(ptsSessao);som(990,.15,"triangle",.08);vibra(30);
+  await pegaRanking();mostraRanking(antes);
+};
+$("btDeNovo").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
+function bloqueiaInicio(){podeComecar=false;setTimeout(()=>podeComecar=true,400)}
+
 /* ranking */
 function listaRanking(){
   // sem planilha ligada: só aparece quem jogou neste aparelho
   const r=(D.rankingRemoto||[]).filter(p=>p.nick.toLowerCase()!==(D.nick||"").toLowerCase());
-  r.push({nick:D.nick,pts:total()});
+  if(D.aura!=null)r.push({nick:D.nick,pts:aura()});
   return r.sort((a,b)=>b.pts-a.pts);
 }
-function posicao(){const l=listaRanking();return l.findIndex(p=>p.nick===D.nick)+1}
-async function mostraRanking(antes){
-  await pegaRanking();
+function posicao(){const l=listaRanking();const i=l.findIndex(p=>p.nick===D.nick);return i<0?l.length+1:i+1}
+function mostraRanking(antes){
   const l=listaRanking(),pos=l.findIndex(p=>p.nick===D.nick)+1;
-  $("ganho").textContent="+"+fmt(ptsSessao)+" pts";$("minhaPos").textContent=pos+"º";
+  $("minhaPos").textContent=pos+"º";
   const d=antes-pos;$("subiu").textContent=d>0?`▲ subiu ${d}`:"= manteve";$("subiu").className="subiu"+(d>0?"":" igual");
   const ol=$("listaRank");ol.innerHTML="";
   const mostrar=l.slice(0,5);if(pos>5)mostrar.push(l[pos-1]);
   mostrar.forEach(p=>{const i=l.indexOf(p)+1;const li=document.createElement("li");if(p.nick===D.nick)li.className="eu";
     li.innerHTML=`<span class="p">${i}</span><span class="n"></span><span class="v">${fmt(p.pts)}</span>`;li.querySelector(".n").textContent=p.nick+(p.nick===D.nick?" (você)":"");ol.appendChild(li)});
-  $("avisoRank").textContent=CONFIG.API_URL?"":"Ranking da Banca em breve: por enquanto só aparece quem jogou neste aparelho.";
-  abre("ranking");
+  $("avisoRank").textContent=CONFIG.API_URL?"Vale a maior aura que você já enviou.":"Vale a maior aura enviada. Por enquanto só aparece quem jogou neste aparelho.";
+  $("resFim").style.display="none";$("resRank").style.display="";
+  $("btDeNovo").disabled=true;setTimeout(()=>$("btDeNovo").disabled=false,1000);
 }
-$("btFechaRank").onclick=()=>{fecha("ranking");montaFarm()};
-$("btDeNovo").onclick=()=>{fecha("ranking");montaFarm()};
 
 /* =========================================================
    CONEXÃO COM A PLANILHA (liga quando CONFIG.API_URL tiver o endereço)
