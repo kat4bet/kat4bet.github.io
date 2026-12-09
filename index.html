@@ -420,7 +420,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
    CONFIGURAÇÃO
    ========================================================= */
 const CONFIG={
-  API_URL:"",            // endereço do Apps Script da planilha (vazio = só neste aparelho)
+  API_URL:"https://script.google.com/macros/s/AKfycbySbLb6qnKZyKK-laBdLSqlC2jHVRVayPTY0l_Jk0-mdR1YHzQaGnGZTRzgvWGL9vKl/exec",            // endereço do Apps Script da planilha (vazio = só neste aparelho)
   JOGOS_POR_PESSOA:6,
   DEZENAS_POR_JOGO:6,
   SEGUNDOS_FARM:15,
@@ -739,8 +739,25 @@ async function api(acao,dados){
   try{const r=await fetch(CONFIG.API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({acao,nome:D.nome,nick:D.nick,pin:D.pinHash,...dados})});return await r.json()}
   catch(e){return null}
 }
-function enviaParaBanca(){api("jogo",{jogo:D.jogos[D.jogos.length-1],indice:D.jogos.length})}
-function enviaFarm(pts){api("farm",{pts})}
+/* sincroniza: confere o que a planilha já tem e manda só o que falta (se a internet falhar, tenta de novo depois) */
+let sincronizando=false;
+async function sincroniza(){
+  if(!CONFIG.API_URL||!D.nick||!D.pinHash||sincronizando)return;
+  sincronizando=true;
+  try{
+    const r=await api("login",{});
+    if(!r||!r.ok)return;
+    const naPlanilha=(r.jogos||[]).length,locais=D.jogos||[];
+    for(let k=naPlanilha;k<locais.length&&k<CONFIG.JOGOS_POR_PESSOA;k++){
+      const e=await api("jogo",{jogo:locais[k],indice:k+1});if(!e||!e.ok)break;
+    }
+    if((D.aura||0)>(r.aura||0))await api("farm",{pts:D.aura});
+  }finally{sincronizando=false}
+}
+function enviaParaBanca(){sincroniza()}
+function enviaFarm(pts){api("farm",{pts}).then(r=>{if(!r||!r.ok)setTimeout(sincroniza,3000)})}
+window.addEventListener("online",sincroniza);
+setTimeout(sincroniza,1500);
 async function pegaRanking(){const r=await api("ranking",{});if(r&&r.ranking){D.rankingRemoto=r.ranking;salva()}}
 </script>
 </body>
