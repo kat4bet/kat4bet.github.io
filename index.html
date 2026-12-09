@@ -117,6 +117,8 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .modal .card{max-width:380px;animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pop{from{transform:scale(.7)}}
 .pin{letter-spacing:14px;text-align:center;font-size:28px}
+.aviso-spam{margin-top:10px;padding:10px 12px;border-radius:10px;background:#ffd23f;color:#1a0726;font:700 13px/1.4 var(--fc);text-align:left;border:2px solid var(--roxo);box-shadow:3px 3px 0 var(--roxo);animation:pulsaSpam 1.6s ease-in-out 3}
+@keyframes pulsaSpam{50%{transform:scale(1.03)}}
 .dica-rot{letter-spacing:0;text-transform:none;opacity:.8}
 .link{display:block;margin:10px auto 0;font:900 13px var(--fc);color:var(--ciano);text-decoration:underline;text-underline-offset:3px}
 
@@ -315,6 +317,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
       </div>
       <div id="cad2" style="display:none">
         <p class="sub" id="cadEnviado" style="text-align:left;margin-top:8px"></p>
+        <div class="aviso-spam">📬 <b>Não chegou?</b> Olhe a caixa de <b>SPAM</b> e <b>Promoções</b>. O e-mail vem de <b>KAT4BET 2027</b>. Se estiver no spam, marque "Não é spam".</div>
         <p class="rot">Código do e-mail</p>
         <input class="campo pin" id="codigoCad" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000">
         <p class="rot">Nickname <small class="dica-rot">(aparece no ranking)</small></p>
@@ -352,6 +355,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     </div>
     <div id="esq2" style="display:none">
       <p class="sub" id="esqEnviado" style="margin-top:8px"></p>
+      <div class="aviso-spam">📬 <b>Não chegou?</b> Olhe a caixa de <b>SPAM</b> e <b>Promoções</b>. O e-mail vem de <b>KAT4BET 2027</b>. Se estiver no spam, marque "Não é spam".</div>
       <p class="rot">Código do e-mail</p>
       <input class="campo pin" id="codigoEsq" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000">
       <p class="rot">Novo PIN (4 números)</p>
@@ -567,7 +571,7 @@ async function codigoCadastro(){
   const r=await pede($("btCodigoCad"),"erroCad1","codigo",{email,motivo:"cadastro"},"Enviando código…");
   if(!r)return;
   $("cad1").style.display="none";$("cad2").style.display="";
-  $("cadEnviado").innerHTML=`Mandamos um código de 6 números pra <b></b>. Olhe também o spam.`;$("cadEnviado").querySelector("b").textContent=email;
+  $("cadEnviado").innerHTML=`Mandamos um código de 6 números pra <b></b>.`;$("cadEnviado").querySelector("b").textContent=email;
   setTimeout(()=>$("codigoCad").focus(),200);
 }
 $("btCodigoCad").onclick=codigoCadastro;
@@ -590,7 +594,7 @@ $("btCodigoEsq").onclick=async()=>{
   const r=await pede($("btCodigoEsq"),"erroEsq1","codigo",{email,motivo:"pin"},"Enviando código…");
   if(!r)return;
   $("esq1").style.display="none";$("esq2").style.display="";
-  $("esqEnviado").innerHTML=`Código enviado pra <b></b>. Olhe também o spam.`;$("esqEnviado").querySelector("b").textContent=email;
+  $("esqEnviado").innerHTML=`Código enviado pra <b></b>.`;$("esqEnviado").querySelector("b").textContent=email;
 };
 $("btSalvarPin").onclick=async()=>{
   const email=$("emailEsq").value.trim().toLowerCase(),codigo=$("codigoEsq").value,pin=$("pinEsq").value;
