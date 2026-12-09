@@ -13,9 +13,9 @@ const DEZENAS = 6;
 
 /* ---------- abas ---------- */
 const ABAS = {
-  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior aura', 'Aura enviada em'],
+  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6'],
   Jogos: ['Enviado em', 'Nick', 'Nome', 'Jogo nº', 'Origem', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'Dezenas'],
-  Auras: ['Enviada em', 'Nick', 'Nome', 'Aura']
+  Auras: ['Enviada em', 'Nick', 'Nome', 'Sorte']
 };
 
 function aba(nome) {
@@ -26,6 +26,8 @@ function aba(nome) {
     sh.appendRow(ABAS[nome]);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, ABAS[nome].length).setFontWeight('bold').setBackground('#2a0d40').setFontColor('#ffd23f');
+  } else if (sh.getLastColumn() < ABAS[nome].length) { // planilha antiga: acrescenta as colunas novas
+    sh.getRange(1, 1, 1, ABAS[nome].length).setValues([ABAS[nome]]).setFontWeight('bold').setBackground('#2a0d40').setFontColor('#ffd23f');
   }
   return sh;
 }
@@ -100,8 +102,10 @@ function doPost(e) {
       const ja = jogosDo(a.nick);
       if (ja.length >= JOGOS_POR_PESSOA) return resposta({ ok: false, erro: 'Você já enviou os 6 jogos.' });
       const j = acharJogador(a.nick);
+      const texto = unicos.map(n => String(n).padStart(2, '0')).join(' ');
       aba('Jogos').appendRow([new Date(), a.nick, j.dados[1], ja.length + 1, p.jogo.origem === 'aleatorio' ? 'Aleatório' : 'Manual']
-        .concat(unicos).concat([unicos.map(n => String(n).padStart(2, '0')).join(' ')]));
+        .concat(unicos).concat([texto]));
+      aba('Jogadores').getRange(j.linha, 6 + ja.length + 1).setValue(texto); // Jogo 1..6 na linha do jogador
       return resposta({ ok: true, indice: ja.length + 1 });
     }
 
