@@ -669,6 +669,7 @@ function termina(){
   const r=aura();
   $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua sorte atual (${fmt(r)} 🍀).`:"Sua primeira sorte 🍀! Manda pra Banca 👇"):`Sua melhor sorte: <b>${fmt(r)} 🍀</b>`;
   $("resFim").style.display="";$("resRank").style.display="none";
+  $("btAura").textContent="ENVIAR SORTE 🍀";
   abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS);
 }
 const tg=$("tigre");
@@ -677,6 +678,7 @@ tg.addEventListener("pointerdown",e=>{e.preventDefault();tg.classList.add("apert
 
 $("btTentar").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
 $("btAura").onclick=async()=>{
+  if($("btAura").disabled)return;$("btAura").disabled=true;$("btTentar").disabled=true;$("btAura").textContent="ENVIANDO…";
   const antes=posicao();
   D.aura=Math.max(aura(),ptsSessao);salva();   // no ranking vale a maior aura enviada
   enviaFarm(ptsSessao);som(990,.15,"triangle",.08);vibra(30);

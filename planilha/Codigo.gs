@@ -13,20 +13,21 @@ const DEZENAS = 6;
 
 /* ---------- abas ---------- */
 const ABAS = {
-  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6'],
+  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6'],
   Jogos: ['Enviado em', 'Nick', 'Nome', 'Jogo nº', 'Origem', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'Dezenas'],
-  Auras: ['Enviada em', 'Nick', 'Nome', 'Sorte']
+  Sortes: ['Enviada em', 'Nick', 'Nome', 'Sorte 🍀']
 };
 
 function aba(nome) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(nome);
+  if (!sh && nome === 'Sortes' && ss.getSheetByName('Auras')) { sh = ss.getSheetByName('Auras').setName('Sortes'); } // nome antigo
   if (!sh) {
     sh = ss.insertSheet(nome);
     sh.appendRow(ABAS[nome]);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, ABAS[nome].length).setFontWeight('bold').setBackground('#2a0d40').setFontColor('#ffd23f');
-  } else if (sh.getLastColumn() < ABAS[nome].length) { // planilha antiga: acrescenta as colunas novas
+  } else if (sh.getRange(1, 1, 1, ABAS[nome].length).getValues()[0].join('|') !== ABAS[nome].join('|')) { // cabeçalho antigo: atualiza
     sh.getRange(1, 1, 1, ABAS[nome].length).setValues([ABAS[nome]]).setFontWeight('bold').setBackground('#2a0d40').setFontColor('#ffd23f');
   }
   return sh;
@@ -112,7 +113,7 @@ function doPost(e) {
     if (p.acao === 'farm') {
       const pts = Math.max(0, Math.min(5000, Math.round(Number(p.pts) || 0))); // trava valores absurdos
       const j = acharJogador(a.nick);
-      aba('Auras').appendRow([new Date(), a.nick, j.dados[1], pts]);
+      aba('Sortes').appendRow([new Date(), a.nick, j.dados[1], pts]);
       if (pts > (Number(j.dados[4]) || 0)) {
         aba('Jogadores').getRange(j.linha, 5, 1, 2).setValues([[pts, new Date()]]);
       }
