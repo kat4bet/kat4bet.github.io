@@ -469,11 +469,12 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 
 <!-- ============ 2 · FAÇA SEUS JOGOS ============ -->
 <section class="tela" id="jogos">
+  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><span class="quem" id="quem1"></span></div>
   <div class="coluna">
-    <h2 class="titulo" id="tituloJogos" style="display:none"></h2>
+    <h2 class="titulo" id="tituloJogos">Faça seus jogos</h2>
     <div class="passos" id="passos"></div>
     <div class="cartela">
-      <div class="cartela-topo"><div class="nav-jogo"><button class="seta" id="setaAnt" aria-label="Jogo anterior">‹</button><b id="nomeJogo">JOGO 1</b><button class="seta" id="setaProx" aria-label="Próximo jogo">›</button></div><button class="seta" id="btLimpar" aria-label="Limpar" title="Limpar">🧹</button></div>
+      <div class="cartela-topo"><div class="nav-jogo"><button class="seta" id="setaAnt" aria-label="Jogo anterior">‹</button><b id="nomeJogo">JOGO 1</b><button class="seta" id="setaProx" aria-label="Próximo jogo">›</button></div><span><span id="qtd">0</span>/6</span></div>
       <div class="grade" id="grade"></div>
       <div class="escolhidas" id="escolhidas"></div>
     </div>
@@ -482,7 +483,10 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
       <button class="bt" id="btVoltarJogo">VOLTAR AO JOGO</button>
     </div>
     <div class="acoes" id="acoesJogo">
-      <button class="bt2" id="btAleatorio">🎲 TIGRINHO ESCOLHE</button>
+      <div class="linha-bts">
+        <button class="bt2" id="btAleatorio">🎲 TIGRINHO ESCOLHE</button>
+        <button class="bt2" id="btLimpar">LIMPAR</button>
+      </div>
       <button class="bt" id="btEnviar" disabled>ESCOLHA 6 DEZENAS</button>
     </div>
     <button class="link" id="btSairCota" style="display:none">‹ Terminar depois</button>
@@ -800,7 +804,7 @@ function marca(n,b){
 }
 function bolas(el,nums,total=6){el.innerHTML="";const o=[...nums].sort((a,b)=>a-b);for(let i=0;i<total;i++){const s=document.createElement("span");s.className="bola"+(o[i]?"":" vazia");s.textContent=o[i]?dz(o[i]):"·";el.appendChild(s)}}
 function atualizaJogo(){
-  const falta=CONFIG.DEZENAS_POR_JOGO-sel.size;
+  const falta=CONFIG.DEZENAS_POR_JOGO-sel.size;$("qtd").textContent=sel.size;
   $("btEnviar").disabled=falta>0||sorteando;$("btEnviar").textContent=falta>0?`ESCOLHA ${falta} DEZENA${falta>1?"S":""}`:"ENVIAR À BANCA";
   bolas($("escolhidas"),sel);
 }
@@ -822,7 +826,7 @@ function verJogo(k){
   }else{
     const j=C().jogos[k];car.classList.add("so-ver");$("acoesJogo").style.display="none";$("acoesVer").style.display="";
     nums.forEach(b=>b.classList.toggle("on",j.nums.includes(+b.dataset.n)));
-    $("nomeJogo").textContent=`JOGO ${k+1} · ENVIADO`;bolas($("escolhidas"),j.nums);
+    $("nomeJogo").textContent=`JOGO ${k+1} · ENVIADO`;$("qtd").textContent=6;bolas($("escolhidas"),j.nums);
     $("avisoVer").textContent=`🔒 Jogo ${k+1} enviado (${j.origem==="aleatorio"?"aleatório":"manual"}): só pra ver`;
     $("btVoltarJogo").textContent=`VOLTAR AO JOGO ${C().jogos.length+1}`;
   }
@@ -834,7 +838,7 @@ $("btVoltarJogo").onclick=()=>verJogo(null);
 $("btSairCota").onclick=()=>{paraSorteio();cotaAtual=null;vai("meus")};
 function montaJogo(){
   const c=C();c.jogos=c.jogos||[];const i=c.jogos.length;vendo=null;document.querySelector(".cartela").classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
-  $("tituloJogos").textContent=cotaAtual==null?"":"Jogos de "+C().nome;$("tituloJogos").style.display=cotaAtual==null?"none":"";$("btSairCota").style.display=cotaAtual==null?"none":"";
+  $("quem1").textContent="🐯 "+(D.nick||"");$("tituloJogos").textContent=cotaAtual==null?"Faça seus jogos":"Jogos de "+C().nome;$("btSairCota").style.display=cotaAtual==null?"none":"";
   $("nomeJogo").textContent=`JOGO ${i+1} DE ${CONFIG.JOGOS_POR_PESSOA}`;
   paraSorteio();sel=new Set();origem="manual";document.querySelectorAll(".num").forEach(b=>b.classList.remove("on"));atualizaJogo();desenhaPassos();
 }
