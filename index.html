@@ -124,6 +124,13 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:#0a0210cc;padding:18px}
 .modal.on{display:grid;animation:entra .25s}
 .modal .card{max-width:380px;animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+.explica-tempo{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px}
+.explica-tempo b{font-family:var(--fd);font-weight:400;font-size:64px;line-height:1;color:var(--amarelo);text-shadow:3px 3px 0 var(--rosa),6px 6px 0 var(--roxo)}
+.explica-tempo span{font:900 15px/1.15 var(--fc);color:#fff;text-transform:uppercase;letter-spacing:1px;text-align:left}
+.explica-lista{list-style:none;margin:10px 0 16px;padding:0;display:flex;flex-direction:column;gap:8px}
+.explica-lista li{display:flex;gap:10px;align-items:flex-start;font:700 14px/1.35 var(--fc);color:#fff}
+.explica-lista li i{flex:0 0 26px;font-style:normal;font-size:20px;line-height:1;text-align:center}
+.explica-lista b{color:var(--amarelo)}
 @keyframes pop{from{transform:scale(.7)}}
 .pin{letter-spacing:14px;text-align:center;font-size:28px}
 .aviso-spam{margin-top:10px;padding:10px 12px;border-radius:10px;background:#ffd23f;color:#1a0726;font:700 13px/1.4 var(--fc);text-align:left;border:2px solid var(--roxo);box-shadow:3px 3px 0 var(--roxo);animation:pulsaSpam 1.6s ease-in-out 3}
@@ -467,6 +474,22 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
   </div>
 </section>
 
+<!-- explicação antes do farm -->
+<div class="modal" id="explicaFarm">
+  <div class="card">
+    <h2 class="titulo">Farm de sorte</h2>
+    <div class="explica-tempo"><b id="explicaSeg">15</b><span>segundos<br>pra farmar</span></div>
+    <p class="sub">Toque no tigrinho <b style="color:var(--amarelo)">o mais rápido que conseguir!</b></p>
+    <ul class="explica-lista">
+      <li><i>👆</i><span>O tempo começa no <b>primeiro toque</b>. Cada toque vale sorte.</span></li>
+      <li><i>🔥</i><span>Sem parar, você ativa <b>combos de x2 até x4</b>.</span></li>
+      <li><i>🪙</i><span>Pegue as <b>moedas +50</b> que aparecem na tela.</span></li>
+      <li><i>🏆</i><span>Tente quantas vezes quiser e envie sua melhor aura pro <b>ranking</b>.</span></li>
+    </ul>
+    <button class="bt" id="btExplicaOk">ENTENDI, BORA!</button>
+  </div>
+</div>
+
 <!-- pagamento da cota -->
 <div class="modal" id="pagamento">
   <div class="card" style="text-align:center;max-height:94vh;overflow-y:auto">
@@ -562,7 +585,7 @@ const dz=n=>String(n).padStart(2,"0");
    NAVEGAÇÃO
    ========================================================= */
 const $=id=>document.getElementById(id);
-function vai(id){$("tigreDados").classList.remove("on");document.querySelectorAll(".tela").forEach(t=>t.classList.toggle("on",t.id===id));if(id==="jogos")montaJogo();if(id==="farm")montaFarm()}
+function vai(id){$("tigreDados").classList.remove("on");document.querySelectorAll(".tela").forEach(t=>t.classList.toggle("on",t.id===id));if(id==="jogos")montaJogo();if(id==="farm"){montaFarm();$("explicaSeg").textContent=CONFIG.SEGUNDOS_FARM;abre("explicaFarm")}}
 function abre(id){$(id).classList.add("on")}
 function fecha(id){$(id).classList.remove("on")}
 function proximaTela(){
@@ -794,7 +817,7 @@ function tick(){
 function brilho(x,y,t){const b=document.createElement("span");b.className="brilho";b.style.left=x+"px";b.style.top=y+"px";b.style.setProperty("--t",t+"px");$("arena").appendChild(b);setTimeout(()=>b.remove(),380)}
 function flutua(txt,x,y,grande){const f=document.createElement("span");f.className="flutua"+(grande?" grande":"");f.textContent=txt;f.style.left=x+"px";f.style.top=y+"px";$("arena").appendChild(f);setTimeout(()=>f.remove(),800)}
 function toque(e){
-  if(!rodando){if(podeComecar&&!$("ranking").classList.contains("on"))comeca();else return}
+  if(!rodando){if(podeComecar&&!$("ranking").classList.contains("on")&&!$("explicaFarm").classList.contains("on"))comeca();else return}
   const agora=Date.now();toquesSeg=toquesSeg.filter(t=>agora-t<1000);
   if(toquesSeg.length>=CONFIG.MAX_TOQUES_SEG)return;toquesSeg.push(agora);
   streak=agora-ultimoToque<450?streak+1:1;ultimoToque=agora;
@@ -852,6 +875,7 @@ $("btAura").onclick=async()=>{
   som(990,.15,"triangle",.08);vibra(30);
   await pegaRanking();mostraRanking(antes);
 };
+$("btExplicaOk").onclick=()=>{som(660,.08);fecha("explicaFarm")};
 $("btDeNovo").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
 $("btMeusJogos").onclick=()=>{
   const l=$("listaMeus");l.innerHTML="";const [c,tx]=selo(aura());
