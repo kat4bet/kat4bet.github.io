@@ -4,6 +4,7 @@
  * Depois: Implantar > Nova implantação > App da Web
  *   Executar como: Eu  |  Quem pode acessar: Qualquer pessoa
  * Copie a URL que termina em /exec e mande pro Claude.
+ * Ao atualizar: Implantar > Gerenciar implantações > lápis > Nova versão.
  *
  * © 2026 Vinicius Amorim
  */
@@ -13,7 +14,7 @@ const DEZENAS = 6;
 
 /* ---------- abas ---------- */
 const ABAS = {
-  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6'],
+  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6', 'E-mail'],
   Jogos: ['Enviado em', 'Nick', 'Nome', 'Jogo nº', 'Origem', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'Dezenas'],
   Sortes: ['Enviada em', 'Nick', 'Nome', 'Sorte 🍀']
 };
@@ -58,6 +59,84 @@ function resposta(obj) {
 function limpaNick(n) { return String(n || '').trim().replace(/\s+/g, ' ').slice(0, 16); }
 function chave(n) { return limpaNick(n).toLowerCase(); }
 
+const COL_EMAIL = 13; // coluna M da aba Jogadores
+function limpaEmail(e) { return String(e || '').trim().toLowerCase().slice(0, 80); }
+function emailValido(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); }
+
+function acharPorEmail(email) {
+  const dados = aba('Jogadores').getDataRange().getValues();
+  for (let i = 1; i < dados.length; i++) {
+    if (limpaEmail(dados[i][COL_EMAIL - 1]) === email) return { linha: i + 1, dados: dados[i] };
+  }
+  return null;
+}
+
+/** Manda um código de 6 números pro e-mail (vale 10 minutos). motivo: 'cadastro' ou 'pin' */
+function enviaCodigo(p) {
+  const email = limpaEmail(p.email);
+  if (!emailValido(email)) return { ok: false, erro: 'Esse e-mail não parece certo. Confere?' };
+  const cache = CacheService.getScriptCache();
+  if (cache.get('r:' + email)) return { ok: false, erro: 'Espere 1 minuto pra pedir outro código.' };
+  const existe = acharPorEmail(email);
+  if (p.motivo === 'cadastro' && existe) return { ok: false, erro: 'Esse e-mail já tem cadastro (nick ' + existe.dados[0] + '). Se esqueceu o PIN, use "Esqueci meu PIN".' };
+  if (p.motivo === 'pin' && !existe) return { ok: false, erro: 'Não achamos cadastro com esse e-mail.' };
+  if (MailApp.getRemainingDailyQuota() < 1) return { ok: false, erro: 'Limite de e-mails do dia atingido. Tenta amanhã ou fala com a Banca.' };
+  const codigo = String(Math.floor(100000 + Math.random() * 900000));
+  cache.put('c:' + email, codigo, 600); cache.put('t:' + email, '0', 600); cache.put('r:' + email, '1', 60);
+  const titulo = p.motivo === 'pin' ? 'Código pra criar um PIN novo' : 'Seu código de cadastro';
+  MailApp.sendEmail({
+    to: email, name: 'KAT4BET 2027', subject: 'KAT4BET: ' + codigo + ' é o seu código',
+    htmlBody: '<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;background:#2b0b4a;color:#fff;border-radius:14px;padding:24px;text-align:center">' +
+      '<h2 style="color:#ffd23f;margin:0 0 6px">KAT4BET 2027</h2><p style="margin:0 0 16px">' + titulo + '</p>' +
+      '<div style="font-size:36px;letter-spacing:8px;font-weight:bold;background:#fff;color:#2b0b4a;border-radius:10px;padding:12px">' + codigo + '</div>' +
+      '<p style="font-size:13px;opacity:.8;margin-top:16px">Vale por 10 minutos. Se não foi você, ignore este e-mail.</p></div>'
+  });
+  return { ok: true };
+}
+
+/** Confere o código. Retorna null se estiver certo, ou a mensagem de erro. */
+function confereCodigo(email, codigo) {
+  const cache = CacheService.getScriptCache();
+  const certo = cache.get('c:' + email);
+  if (!certo) return 'Código expirado. Peça outro.';
+  const tentativas = Number(cache.get('t:' + email) || 0);
+  if (tentativas >= 5) { cache.remove('c:' + email); return 'Muitas tentativas. Peça outro código.'; }
+  if (String(codigo || '').trim() !== certo) { cache.put('t:' + email, String(tentativas + 1), 600); return 'Código errado.'; }
+  cache.remove('c:' + email);
+  return null;
+}
+
+function cadastra(p) {
+  const email = limpaEmail(p.email), nick = limpaNick(p.nick), nome = String(p.nome || '').trim().slice(0, 40);
+  if (!emailValido(email)) return { ok: false, erro: 'E-mail inválido.' };
+  if (nome.length < 3) return { ok: false, erro: 'Coloque seu nome.' };
+  if (nick.length < 3) return { ok: false, erro: 'O nick precisa ter pelo menos 3 letras.' };
+  if (!p.pin) return { ok: false, erro: 'Crie um PIN de 4 números.' };
+  if (acharPorEmail(email)) return { ok: false, erro: 'Esse e-mail já tem cadastro.' };
+  if (acharJogador(nick)) return { ok: false, erro: 'Esse nick já existe. Escolha outro.' };
+  const erro = confereCodigo(email, p.codigo);
+  if (erro) return { ok: false, erro: erro };
+  aba('Jogadores').appendRow([nick, nome, p.pin, new Date(), 0, '', '', '', '', '', '', '', email]);
+  return { ok: true, nick: nick, nome: nome, jogos: [], aura: 0 };
+}
+
+function novoPin(p) {
+  const email = limpaEmail(p.email);
+  const j = acharPorEmail(email);
+  if (!j) return { ok: false, erro: 'Não achamos cadastro com esse e-mail.' };
+  if (!p.pin) return { ok: false, erro: 'Crie um PIN de 4 números.' };
+  const erro = confereCodigo(email, p.codigo);
+  if (erro) return { ok: false, erro: erro };
+  aba('Jogadores').getRange(j.linha, 3).setValue(p.pin);
+  return Object.assign({ ok: true, nome: j.dados[1] }, dadosDoJogador(j.dados[0]));
+}
+
+function dadosDoJogador(nick) {
+  const j = acharJogador(nick);
+  const jogos = jogosDo(nick).map(l => ({ nums: l.slice(5, 11).map(Number), origem: l[4] === 'Aleatório' ? 'aleatorio' : 'manual' }));
+  return { nick: j.dados[0], jogos: jogos, aura: Number(j.dados[4]) || 0 };
+}
+
 function acharJogador(nick) {
   const sh = aba('Jogadores');
   const dados = sh.getDataRange().getValues();
@@ -67,21 +146,17 @@ function acharJogador(nick) {
   return null;
 }
 
-/** Confere nick + PIN. Cria o jogador se o nick for novo. */
+/** Confere nick + PIN (o cadastro é feito antes, com e-mail). */
 function autentica(p) {
   const nick = limpaNick(p.nick);
   if (nick.length < 3 || !p.pin) return { erro: 'Nick ou PIN inválido.' };
   const j = acharJogador(nick);
-  if (!j) {
-    aba('Jogadores').appendRow([nick, String(p.nome || '').slice(0, 40), p.pin, new Date(), 0, '']);
-    return { ok: true, novo: true, nick: nick };
-  }
+  if (!j) return { erro: 'Nick não encontrado. É sua primeira vez? Crie seu cadastro.' };
   if (!j.dados[2]) { // a Banca apagou o PIN: o próximo login define um novo
     aba('Jogadores').getRange(j.linha, 3).setValue(p.pin);
-    if (p.nome) aba('Jogadores').getRange(j.linha, 2).setValue(String(p.nome).slice(0, 40));
-    return { ok: true, nick: j.dados[0] };
+    return { ok: true, nick: j.dados[0], nome: j.dados[1] };
   }
-  if (j.dados[2] !== p.pin) return { erro: 'Esse nick já existe e o PIN não confere. Esqueceu? Fala com a Banca.' };
+  if (j.dados[2] !== p.pin) return { erro: 'PIN errado. Esqueceu? Toque em "Esqueci meu PIN".' };
   return { ok: true, nick: j.dados[0], nome: j.dados[1] };
 }
 
@@ -97,15 +172,14 @@ function doPost(e) {
   try {
     const p = JSON.parse(e.postData.contents || '{}');
     if (p.acao === 'ranking') return resposta(ranking());
+    if (p.acao === 'codigo') return resposta(enviaCodigo(p));
+    if (p.acao === 'cadastro') return resposta(cadastra(p));
+    if (p.acao === 'novoPin') return resposta(novoPin(p));
 
     const a = autentica(p);
     if (a.erro) return resposta({ ok: false, erro: a.erro });
 
-    if (p.acao === 'login') {
-      const jogos = jogosDo(a.nick).map(l => ({ nums: l.slice(5, 11).map(Number), origem: l[4] === 'Aleatório' ? 'aleatorio' : 'manual' }));
-      const j = acharJogador(a.nick);
-      return resposta({ ok: true, nick: a.nick, novo: !!a.novo, jogos: jogos, aura: Number(j.dados[4]) || 0 });
-    }
+    if (p.acao === 'login') return resposta(Object.assign({ ok: true, nome: a.nome }, dadosDoJogador(a.nick)));
 
     if (p.acao === 'jogo') {
       const nums = (p.jogo && p.jogo.nums || []).map(Number).filter(n => n >= 1 && n <= 60);
@@ -151,6 +225,11 @@ function ranking() {
   const r = dados.filter(l => Number(l[4]) > 0).map(l => ({ nick: l[0], pts: Number(l[4]) }));
   r.sort((x, y) => y.pts - x.pts);
   return { ok: true, ranking: r };
+}
+
+/** Rode uma vez pelo editor pra autorizar o envio de e-mails (manda um teste pra você). */
+function testarEmail() {
+  MailApp.sendEmail(Session.getActiveUser().getEmail(), 'KAT4BET: teste de e-mail', 'Se chegou, o envio de códigos está funcionando. 🐯');
 }
 
 /** Teste rápido pelo navegador: abrir a URL /exec mostra o ranking. */

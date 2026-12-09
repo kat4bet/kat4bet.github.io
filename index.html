@@ -117,6 +117,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .modal .card{max-width:380px;animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pop{from{transform:scale(.7)}}
 .pin{letter-spacing:14px;text-align:center;font-size:28px}
+.dica-rot{letter-spacing:0;text-transform:none;opacity:.8}
 .link{display:block;margin:10px auto 0;font:900 13px var(--fc);color:var(--ciano);text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- 2 · jogos ---------- */
@@ -289,17 +290,43 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 <!-- login -->
 <div class="modal" id="login">
   <div class="card">
-    <h2 class="titulo">Bora jogar?</h2>
-    <p class="rot">Nome <small style="letter-spacing:0;text-transform:none;opacity:.8">(só a Banca vê)</small></p>
-    <input class="campo" id="nome" maxlength="40" autocomplete="name" placeholder="Ex.: João da Silva">
-    <p class="rot">Nickname <small style="letter-spacing:0;text-transform:none;opacity:.8">(aparece no ranking)</small></p>
-    <input class="campo" id="nick" maxlength="16" autocomplete="off" placeholder="Ex.: TigrãoDaVirada">
-    <p class="rot">PIN (4 números)</p>
-    <input class="campo pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
-    <p class="erro" id="erroLogin"></p>
-    <button class="bt" id="btLogin">ENTRAR</button>
-    <p class="mini">Guarde o PIN: ele protege o seu nick.</p>
-    <button class="link" id="btEsqueci">Esqueci meu PIN</button>
+    <!-- entrar -->
+    <div id="modoEntrar">
+      <h2 class="titulo">Bora jogar?</h2>
+      <p class="rot">Nickname</p>
+      <input class="campo" id="nick" maxlength="16" autocomplete="username" placeholder="Seu nick">
+      <p class="rot">PIN (4 números)</p>
+      <input class="campo pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password" placeholder="••••">
+      <p class="erro" id="erroLogin"></p>
+      <button class="bt" id="btLogin">ENTRAR</button>
+      <button class="link" id="btEsqueci">Esqueci meu PIN</button>
+      <button class="bt2" id="btIrCadastro" style="margin-top:14px">PRIMEIRA VEZ? CRIAR CADASTRO</button>
+    </div>
+    <!-- cadastro -->
+    <div id="modoCadastro" style="display:none">
+      <h2 class="titulo">Criar cadastro</h2>
+      <div id="cad1">
+        <p class="rot">Nome <small class="dica-rot">(só a Banca vê)</small></p>
+        <input class="campo" id="nome" maxlength="40" autocomplete="name" placeholder="Ex.: João da Silva">
+        <p class="rot">E-mail <small class="dica-rot">(um cadastro por e-mail)</small></p>
+        <input class="campo" id="email" type="email" inputmode="email" maxlength="80" autocomplete="email" placeholder="voce@email.com">
+        <p class="erro" id="erroCad1"></p>
+        <button class="bt" id="btCodigoCad">ENVIAR CÓDIGO</button>
+      </div>
+      <div id="cad2" style="display:none">
+        <p class="sub" id="cadEnviado" style="text-align:left;margin-top:8px"></p>
+        <p class="rot">Código do e-mail</p>
+        <input class="campo pin" id="codigoCad" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+        <p class="rot">Nickname <small class="dica-rot">(aparece no ranking)</small></p>
+        <input class="campo" id="nickCad" maxlength="16" autocomplete="off" placeholder="Ex.: TigrãoDaVirada">
+        <p class="rot">Crie um PIN (4 números)</p>
+        <input class="campo pin" id="pinCad" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••">
+        <p class="erro" id="erroCad2"></p>
+        <button class="bt" id="btCriar">CRIAR CADASTRO</button>
+        <button class="link" id="btReenviarCad">Não chegou? Reenviar código</button>
+      </div>
+      <button class="link" id="btIrEntrar" style="margin-top:14px">Já tenho cadastro</button>
+    </div>
   </div>
 </div>
 
@@ -315,11 +342,25 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 <!-- esqueci o PIN -->
 <div class="modal" id="esqueci">
   <div class="card" style="text-align:center">
-    <img src="img/vice/ceo.webp" alt="" style="width:190px;margin:0 auto">
+    <img src="img/vice/ceo.webp" alt="" style="width:150px;margin:0 auto">
     <h2 class="titulo" style="margin-top:6px">Esqueceu o PIN?</h2>
-    <p class="sub" style="margin-top:10px;line-height:1.45">Fala com <b>A Banca</b>! Ela libera o seu nick pra você criar um PIN novo.</p>
-    <p class="mini" style="margin-top:8px">Por segurança, o PIN não pode ser recuperado pelo site.</p>
-    <button class="bt" id="btVoltaLogin" style="margin-top:16px;font-size:21px">VOLTAR</button>
+    <div id="esq1">
+      <p class="sub" style="margin-top:8px">Digite o e-mail do seu cadastro. A gente manda um código.</p>
+      <input class="campo" id="emailEsq" type="email" inputmode="email" maxlength="80" autocomplete="email" placeholder="voce@email.com" style="margin-top:10px">
+      <p class="erro" id="erroEsq1"></p>
+      <button class="bt" id="btCodigoEsq" style="font-size:21px">ENVIAR CÓDIGO</button>
+    </div>
+    <div id="esq2" style="display:none">
+      <p class="sub" id="esqEnviado" style="margin-top:8px"></p>
+      <p class="rot">Código do e-mail</p>
+      <input class="campo pin" id="codigoEsq" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+      <p class="rot">Novo PIN (4 números)</p>
+      <input class="campo pin" id="pinEsq" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••">
+      <p class="erro" id="erroEsq2"></p>
+      <button class="bt" id="btSalvarPin" style="font-size:21px">SALVAR E ENTRAR</button>
+    </div>
+    <p class="mini">Sem acesso ao e-mail? Fala com A Banca.</p>
+    <button class="link" id="btVoltaLogin">Voltar</button>
   </div>
 </div>
 
@@ -438,12 +479,13 @@ const CHAVE="kat4bet2027";
 // teste: abrir com ?reset apaga tudo deste aparelho e recomeça da apresentação
 if(new URLSearchParams(location.search).has("reset")){try{localStorage.removeItem(CHAVE)}catch(e){}history.replaceState(null,"",location.pathname)}
 let D=carrega();delete D.energia;
+if(D.nick&&D.hv!==2){const iv=D.introVista;D={introVista:iv}} // login antigo: pede pra entrar de novo
 function carrega(){try{return JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){return{}}}
 function salva(){try{localStorage.setItem(CHAVE,JSON.stringify(D))}catch(e){}}
-async function hashPin(nick,pin){
-  try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(nick.toLowerCase()+"|"+pin+"|kat4bet"));
+async function hashPin(pin){
+  try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kat4bet|"+pin+"|2027"));
       return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-  catch(e){return btoa(nick.toLowerCase()+pin)}
+  catch(e){return btoa("k4b"+pin)}
 }
 const hoje=()=>new Date().toISOString().slice(0,10);
 const fmt=n=>Math.round(n).toLocaleString("pt-BR");
@@ -457,7 +499,7 @@ function vai(id){$("tigreDados").classList.remove("on");document.querySelectorAl
 function abre(id){$(id).classList.add("on")}
 function fecha(id){$(id).classList.remove("on")}
 function proximaTela(){
-  if(!D.nick||!D.nome){abre("login");if(D.nick)$("nick").value=D.nick;setTimeout(()=>$("nome").focus(),300);return}
+  if(!D.nick||!D.pinHash){modoLogin("entrar");abre("login");return}
   const feitos=(D.jogos||[]).length;
   vai(feitos>=CONFIG.JOGOS_POR_PESSOA?"farm":"jogos");
 }
@@ -487,33 +529,78 @@ $("pular").onclick=pulaIntro;
 $("btEntrar").onclick=()=>{som(660,.08);proximaTela()};
 if(D.introVista){pulaIntro()}else{intro();D.introVista=1;salva()}
 
-/* login */
-$("pin").addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,4));
+/* login, cadastro com e-mail e PIN esquecido */
+const soNum=(id,n)=>$(id).addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,n));
+soNum("pin",4);soNum("pinCad",4);soNum("pinEsq",4);soNum("codigoCad",6);soNum("codigoEsq",6);
+const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+function modoLogin(m){$("modoEntrar").style.display=m==="entrar"?"":"none";$("modoCadastro").style.display=m==="cadastro"?"":"none";
+  if(m==="cadastro"){$("cad1").style.display="";$("cad2").style.display="none"}
+  document.querySelectorAll("#login .erro").forEach(e=>e.textContent="")}
+async function pede(btn,erroEl,acao,dados,msg){
+  btn.disabled=true;$(erroEl).textContent=msg||"Conferindo…";
+  const r=await api(acao,dados);btn.disabled=false;
+  if(!r){$(erroEl).textContent="Sem conexão. Tenta de novo.";return null}
+  if(!r.ok){$(erroEl).textContent=r.erro||"Algo deu errado.";return null}
+  $(erroEl).textContent="";return r;
+}
+function entrou(r,pinHash,nome){
+  if(D.nick&&D.nick.toLowerCase()!==(r.nick||"").toLowerCase()){D={introVista:1}}
+  if(r.jogos&&r.jogos.length>=(D.jogos||[]).length)D.jogos=r.jogos;
+  if(r.aura!=null&&r.aura>0)D.aura=Math.max(D.aura||0,r.aura);
+  D.nick=r.nick;D.nome=nome||r.nome||D.nome;D.pinHash=pinHash;D.hv=2;salva();
+  fecha("login");fecha("esqueci");som(880,.1);proximaTela();
+}
 $("btLogin").onclick=async()=>{
-  const nome=$("nome").value.trim().replace(/\s+/g," "),nick=$("nick").value.trim().replace(/\s+/g," "),pin=$("pin").value;
-  if(nome.length<3)return $("erroLogin").textContent="Coloque seu nome pra Banca saber quem é você.";
-  if(nick.length<3)return $("erroLogin").textContent="O nick precisa ter pelo menos 3 letras.";
-  if(!/^\d{4}$/.test(pin))return $("erroLogin").textContent="O PIN tem que ter 4 números.";
-  const h=await hashPin(nick,pin);
-  if(D.nick&&D.nick.toLowerCase()===nick.toLowerCase()&&D.pinHash&&D.pinHash!==h)return $("erroLogin").textContent="PIN errado pra esse nick.";
-  if(D.nick&&D.nick.toLowerCase()!==nick.toLowerCase()){D={introVista:1}}
-  if(CONFIG.API_URL){
-    $("btLogin").disabled=true;$("erroLogin").textContent="Conferindo com a Banca…";
-    const r=await api("login",{nome,nick,pin:h});
-    $("btLogin").disabled=false;
-    if(!r)return $("erroLogin").textContent="Sem conexão com a Banca. Tenta de novo.";
-    if(!r.ok)return $("erroLogin").textContent=r.erro;
-    // traz os jogos e a aura da planilha (serve pra trocar de celular)
-    if(r.jogos&&r.jogos.length>=(D.jogos||[]).length)D.jogos=r.jogos;
-    if(r.aura!=null)D.aura=Math.max(D.aura||0,r.aura)||undefined;
-    D.nick=r.nick||nick;
-  }
-  $("erroLogin").textContent="";
-  D.nome=nome;D.nick=D.nick||nick;D.pinHash=h;salva();fecha("login");som(880,.1);proximaTela();
+  const nick=$("nick").value.trim().replace(/\s+/g," "),pin=$("pin").value;
+  if(nick.length<3)return $("erroLogin").textContent="Digite seu nick.";
+  if(!/^\d{4}$/.test(pin))return $("erroLogin").textContent="O PIN tem 4 números.";
+  const h=await hashPin(pin);
+  const r=await pede($("btLogin"),"erroLogin","login",{nick,pin:h});
+  if(r)entrou(r,h);
 };
-$("btEsqueci").onclick=()=>{fecha("login");abre("esqueci")};
-$("btVoltaLogin").onclick=()=>{fecha("esqueci");abre("login")};
-["nome","nick","pin"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("btLogin").click()}));
+$("btIrCadastro").onclick=()=>modoLogin("cadastro");
+$("btIrEntrar").onclick=()=>modoLogin("entrar");
+async function codigoCadastro(){
+  const nome=$("nome").value.trim().replace(/\s+/g," "),email=$("email").value.trim().toLowerCase();
+  if(nome.length<3)return $("erroCad1").textContent="Coloque seu nome pra Banca saber quem é você.";
+  if(!emailOk(email))return $("erroCad1").textContent="Esse e-mail não parece certo.";
+  const r=await pede($("btCodigoCad"),"erroCad1","codigo",{email,motivo:"cadastro"},"Enviando código…");
+  if(!r)return;
+  $("cad1").style.display="none";$("cad2").style.display="";
+  $("cadEnviado").innerHTML=`Mandamos um código de 6 números pra <b></b>. Olhe também o spam.`;$("cadEnviado").querySelector("b").textContent=email;
+  setTimeout(()=>$("codigoCad").focus(),200);
+}
+$("btCodigoCad").onclick=codigoCadastro;
+$("btReenviarCad").onclick=async()=>{const email=$("email").value.trim().toLowerCase();const r=await pede($("btReenviarCad"),"erroCad2","codigo",{email,motivo:"cadastro"},"Reenviando…");if(r)$("erroCad2").textContent="Código reenviado!"};
+$("btCriar").onclick=async()=>{
+  const nome=$("nome").value.trim().replace(/\s+/g," "),email=$("email").value.trim().toLowerCase();
+  const codigo=$("codigoCad").value,nick=$("nickCad").value.trim().replace(/\s+/g," "),pin=$("pinCad").value;
+  if(!/^\d{6}$/.test(codigo))return $("erroCad2").textContent="O código tem 6 números.";
+  if(nick.length<3)return $("erroCad2").textContent="O nick precisa ter pelo menos 3 letras.";
+  if(!/^\d{4}$/.test(pin))return $("erroCad2").textContent="O PIN tem que ter 4 números.";
+  const h=await hashPin(pin);
+  const r=await pede($("btCriar"),"erroCad2","cadastro",{nome,email,codigo,nick,pin:h},"Criando cadastro…");
+  if(r)entrou(r,h,nome);
+};
+$("btEsqueci").onclick=()=>{fecha("login");$("esq1").style.display="";$("esq2").style.display="none";document.querySelectorAll("#esqueci .erro").forEach(e=>e.textContent="");abre("esqueci")};
+$("btVoltaLogin").onclick=()=>{fecha("esqueci");abre("login");modoLogin("entrar")};
+$("btCodigoEsq").onclick=async()=>{
+  const email=$("emailEsq").value.trim().toLowerCase();
+  if(!emailOk(email))return $("erroEsq1").textContent="Esse e-mail não parece certo.";
+  const r=await pede($("btCodigoEsq"),"erroEsq1","codigo",{email,motivo:"pin"},"Enviando código…");
+  if(!r)return;
+  $("esq1").style.display="none";$("esq2").style.display="";
+  $("esqEnviado").innerHTML=`Código enviado pra <b></b>. Olhe também o spam.`;$("esqEnviado").querySelector("b").textContent=email;
+};
+$("btSalvarPin").onclick=async()=>{
+  const email=$("emailEsq").value.trim().toLowerCase(),codigo=$("codigoEsq").value,pin=$("pinEsq").value;
+  if(!/^\d{6}$/.test(codigo))return $("erroEsq2").textContent="O código tem 6 números.";
+  if(!/^\d{4}$/.test(pin))return $("erroEsq2").textContent="O PIN tem que ter 4 números.";
+  const h=await hashPin(pin);
+  const r=await pede($("btSalvarPin"),"erroEsq2","novoPin",{email,codigo,pin:h},"Salvando…");
+  if(r)entrou(r,h);
+};
+[["nick","btLogin"],["pin","btLogin"],["email","btCodigoCad"],["pinCad","btCriar"],["emailEsq","btCodigoEsq"],["pinEsq","btSalvarPin"]].forEach(([i,b])=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")$(b).click()}));
 
 /* =========================================================
    2 · FAÇA SEUS JOGOS
