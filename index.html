@@ -119,7 +119,6 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .flash{position:fixed;inset:0;background:#fff;z-index:9;pointer-events:none;opacity:0}
 .flash.on{animation:flash .5s}
 @keyframes flash{0%{opacity:.9}100%{opacity:0}}
-.pular{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));z-index:5;font:900 13px var(--fc);color:#fff;opacity:.7;padding:8px 12px;border:2px solid #fff6;border-radius:99px}
 
 /* modal */
 .modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:#0a0210cc;padding:18px}
@@ -307,7 +306,6 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 
 <!-- ============ 1 · APRESENTAÇÃO ============ -->
 <section class="tela on" id="intro">
-  <button class="pular" id="pular">Pular ›</button>
   <div class="coluna">
     <p class="apresenta" id="apresenta">A Banca apresenta:</p>
     <div class="intro-topo">
@@ -594,8 +592,7 @@ function intro(){
   passo(4100,()=>$("btEntrar").classList.add("on"));
 }
 function pulaIntro(){introTimers.forEach(clearTimeout);$("apresenta").style.display="none";$("intro").classList.add("sunset");
-  ["introLogo","ano","premio","introTigre","btEntrar"].forEach(id=>{const e=$(id);e.style.animation="none";e.style.opacity=1;e.style.transform=id==="introLogo"?"rotate(-3deg)":id==="ano"?"rotate(-4deg) skewX(-10deg)":id==="premio"?"rotate(-2deg)":"none";if(id==="ano")e.style.animation="pulsaAno 1.3s ease-in-out infinite"});$("pular").style.display="none"}
-$("pular").onclick=pulaIntro;
+  ["introLogo","ano","premio","introTigre","btEntrar"].forEach(id=>{const e=$(id);e.style.animation="none";e.style.opacity=1;e.style.transform=id==="introLogo"?"rotate(-3deg)":id==="ano"?"rotate(-4deg) skewX(-10deg)":id==="premio"?"rotate(-2deg)":"none";if(id==="ano")e.style.animation="pulsaAno 1.3s ease-in-out infinite"})}
 $("btEntrar").onclick=()=>{som(660,.08);proximaTela()};
 if(D.introVista){pulaIntro()}else{intro();D.introVista=1;salva()}
 
