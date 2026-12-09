@@ -307,7 +307,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 <div class="modal" id="dicaIos">
   <div class="card" style="text-align:center">
     <h2 class="titulo">Salvar na tela inicial</h2>
-    <p class="sub" style="margin-top:12px;line-height:1.6;text-align:left">1. Toque em <b>Compartilhar</b> (o quadrado com a seta ⬆️) na barra do Safari.<br>2. Escolha <b>Adicionar à Tela de Início</b>.<br>3. Toque em <b>Adicionar</b>. Pronto: o tigrinho vira app! 🐯</p>
+    <p class="sub" id="dicaTexto" style="margin-top:12px;line-height:1.6;text-align:left"></p>
     <button class="bt" id="btFechaIos" style="margin-top:16px;font-size:21px">ENTENDI</button>
   </div>
 </div>
@@ -731,10 +731,15 @@ const instalado=matchMedia("(display-mode: standalone)").matches||navigator.stan
 const ehIos=/iphone|ipad|ipod/i.test(navigator.userAgent);
 let pedidoInstalar=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedidoInstalar=e;if(!instalado)$("btInstalar").style.display="block"});
-if(ehIos&&!instalado)$("btInstalar").style.display="block";
+const dentroDeApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|wv\)|; wv/i.test(navigator.userAgent);
+if(!instalado)$("btInstalar").style.display="block"; // sempre visível enquanto não estiver instalado
 $("btInstalar").onclick=async()=>{
-  if(pedidoInstalar){pedidoInstalar.prompt();const r=await pedidoInstalar.userChoice;if(r.outcome==="accepted")$("btInstalar").style.display="none";pedidoInstalar=null}
-  else abre("dicaIos");
+  if(pedidoInstalar){pedidoInstalar.prompt();const r=await pedidoInstalar.userChoice;if(r.outcome==="accepted")$("btInstalar").style.display="none";pedidoInstalar=null;return}
+  $("dicaTexto").innerHTML=ehIos
+    ?'1. Abra este link no <b>Safari</b>.<br>2. Toque em <b>Compartilhar</b> (o quadrado com a seta ⬆️).<br>3. Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>. 🐯'
+    :(dentroDeApp?'Você abriu o link dentro de outro app.<br>1. Toque nos <b>3 pontinhos ⋮</b> e escolha <b>Abrir no Chrome</b>.<br>2. No Chrome, toque nos <b>3 pontinhos ⋮</b> → <b>Adicionar à tela inicial</b> (ou <b>Instalar app</b>). 🐯'
+      :'1. Toque nos <b>3 pontinhos ⋮</b> do navegador (canto de cima).<br>2. Escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.<br>3. Confirme em <b>Adicionar</b>. 🐯<br><small style="opacity:.8">Se essa opção não aparecer, o app já pode estar instalado no seu celular.</small>');
+  abre("dicaIos");
 };
 $("btFechaIos").onclick=()=>fecha("dicaIos");
 window.addEventListener("appinstalled",()=>$("btInstalar").style.display="none");
