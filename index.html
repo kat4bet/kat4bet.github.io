@@ -97,8 +97,9 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .intro-logo.bate{animation:bate .55s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes bate{to{opacity:1;transform:scale(1) rotate(-3deg)}}
 .ano{font-family:var(--fd);font-size:clamp(34px,10.5vw,50px);letter-spacing:1px;white-space:nowrap;line-height:1;margin-top:2px!important;color:var(--amarelo);text-shadow:4px 4px 0 var(--rosa),8px 8px 0 var(--roxo);transform:skewX(-10deg) scale(0);margin-top:-6px}
-.ano.pula{animation:pula .5s cubic-bezier(.2,1.8,.4,1) forwards}
-@keyframes pula{to{transform:skewX(-10deg) scale(1)}}
+.ano.pula{animation:pula .5s cubic-bezier(.2,1.8,.4,1) forwards,pulsaAno 1.3s ease-in-out .5s infinite}
+@keyframes pula{to{transform:rotate(-4deg) skewX(-10deg) scale(1)}}
+@keyframes pulsaAno{0%,100%{transform:rotate(-4deg) skewX(-10deg) scale(1)}50%{transform:rotate(-4deg) skewX(-10deg) scale(1.08);filter:drop-shadow(0 0 10px #ffd23f99)}}
 .intro-tigre{width:min(250px,64vw);margin-top:6px;opacity:0;transform:translateY(80px)}
 .intro-tigre.sobe{animation:sobe .6s ease-out forwards}
 @keyframes sobe{to{opacity:1;transform:none}}
@@ -478,7 +479,7 @@ function intro(){
   passo(3700,()=>$("btEntrar").classList.add("on"));
 }
 function pulaIntro(){introTimers.forEach(clearTimeout);$("apresenta").style.display="none";$("intro").classList.add("sunset");
-  ["introLogo","ano","introTigre","btEntrar"].forEach(id=>{const e=$(id);e.style.animation="none";e.style.opacity=1;e.style.transform=id==="introLogo"?"rotate(-3deg)":id==="ano"?"skewX(-10deg)":"none"});$("pular").style.display="none"}
+  ["introLogo","ano","introTigre","btEntrar"].forEach(id=>{const e=$(id);e.style.animation="none";e.style.opacity=1;e.style.transform=id==="introLogo"?"rotate(-3deg)":id==="ano"?"rotate(-4deg) skewX(-10deg)":"none";if(id==="ano")e.style.animation="pulsaAno 1.3s ease-in-out infinite"});$("pular").style.display="none"}
 $("pular").onclick=pulaIntro;
 $("btEntrar").onclick=()=>{som(660,.08);proximaTela()};
 if(D.introVista){pulaIntro()}else{intro();D.introVista=1;salva()}
