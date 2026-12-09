@@ -159,6 +159,8 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .topo-dir{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:55%}
 .topo-dir .quem{max-width:100%}
 .bt-jogos{font:900 13px var(--fc);color:var(--roxo);background:linear-gradient(90deg,var(--amarelo),var(--laranja));border:2px solid var(--roxo);box-shadow:3px 3px 0 var(--roxo);padding:7px 12px;border-radius:99px;white-space:nowrap}
+.topo-bts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.topo .logo-p{width:min(210px,40vw);flex-shrink:1;min-width:0}
 .bt-jogos:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--roxo)}
 .quem{font:900 13px var(--fc);background:var(--roxo);border:2px solid var(--ciano);color:var(--ciano);padding:6px 10px;border-radius:99px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .passos{display:flex;gap:6px;margin:10px 0 2px}
@@ -451,7 +453,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 
 <!-- ============ 3 · FARM DE SORTE ============ -->
 <section class="tela" id="farm">
-  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><div class="topo-dir"><button class="bt-jogos" id="btVerJogos">📋 Meus jogos</button><span class="quem" id="quem2"></span></div></div>
+  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><div class="topo-dir"><div class="topo-bts"><button class="bt-jogos" id="btVerRank">🏆 Ranking</button><button class="bt-jogos" id="btVerJogos">📋 Meus jogos</button></div><span class="quem" id="quem2"></span></div></div>
   <div class="coluna">
     <h2 class="titulo">Farm de sorte</h2>
     <p class="sub">Toque no tigrinho e farme sorte pros seus 6 jogos!</p>
@@ -901,8 +903,18 @@ function mostraRanking(antes){
     li.innerHTML=`<span class="p">${i}</span><span class="n"></span><span class="v">${fmt(p.pts)}</span>`;li.querySelector(".n").textContent=p.nick+(p.nick===D.nick?" (você)":"");ol.appendChild(li)});
   $("avisoRank").textContent=CONFIG.API_URL?"Vale a maior sorte 🍀 que você já enviou.":"Vale a maior sorte 🍀 enviada.";
   $("resFim").style.display="none";$("resRank").style.display="";
+  $("subiu").style.display="";$("btDeNovo").textContent="FARMAR DE NOVO";
   $("btDeNovo").disabled=true;setTimeout(()=>$("btDeNovo").disabled=false,1000);
 }
+/* botão 🏆 Ranking da tela do farm: só olhar o top sorte */
+function verRanking(){
+  mostraRanking(posicao());
+  $("subiu").style.display="none";$("btDeNovo").textContent="VOLTAR";$("btDeNovo").disabled=false;
+  if(D.aura==null)$("minhaPos").textContent="—";
+  abre("ranking");
+}
+$("btVerRank").onclick=async()=>{if(rodando)return;som(660,.08);verRanking();
+  if(CONFIG.API_URL){await pegaRanking();if($("ranking").classList.contains("on")&&$("btDeNovo").textContent==="VOLTAR")verRanking()}};
 
 /* =========================================================
    PAGAMENTO DA COTA (Pix + comprovante)
