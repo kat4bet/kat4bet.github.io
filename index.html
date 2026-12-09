@@ -364,7 +364,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     <h2 class="titulo">Farm de sorte</h2>
     <p class="sub">Toque no tigrinho e farme sorte pros seus 6 jogos!</p>
     <div class="card" style="padding:10px;margin-top:8px">
-      <div class="info-jogo"><span class="sub" style="margin:0;text-align:left">Sua sorte na Banca</span><span class="selo frio" id="farmSelo">Frio</span></div>
+      <div class="info-jogo"><span class="sub" style="margin:0;text-align:left">Sua sorte</span><span class="selo frio" id="farmSelo">Frio</span></div>
     </div>
     <div class="bilhetes" id="bilhetes"></div>
     <div class="placar">
@@ -395,7 +395,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
       </div>
     </div>
     <div id="resRank" style="display:none">
-      <h2 class="titulo">Ranking da Banca</h2>
+      <h2 class="titulo">Ranking do bolão</h2>
       <div class="posicao"><span class="sub" style="margin:0">Sua posição</span><b id="minhaPos">1º</b><span class="subiu" id="subiu">▲ 0</span></div>
       <ol class="lista" id="listaRank"></ol>
       <p class="aviso-rank" id="avisoRank"></p>
@@ -667,7 +667,7 @@ function termina(){
   som(220,.3,"sawtooth",.07);vibra([40,60,40]);
   $("ganho").textContent="+"+fmt(ptsSessao)+" de aura";
   const r=aura();
-  $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua aura atual (${fmt(r)}).`:"Sua primeira aura! Manda pra Banca 👇"):`Sua aura na Banca: <b>${fmt(r)}</b>`;
+  $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua aura atual (${fmt(r)}).`:"Sua primeira aura! Manda pra Banca 👇"):`Sua melhor aura: <b>${fmt(r)}</b>`;
   $("resFim").style.display="";$("resRank").style.display="none";
   abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS);
 }
