@@ -140,6 +140,10 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 /* ---------- 2 · jogos ---------- */
 .topo{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:460px;margin-bottom:6px}
 .topo .logo-p{width:130px}
+.topo-dir{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:55%}
+.topo-dir .quem{max-width:100%}
+.bt-jogos{font:900 13px var(--fc);color:var(--roxo);background:linear-gradient(90deg,var(--amarelo),var(--laranja));border:2px solid var(--roxo);box-shadow:3px 3px 0 var(--roxo);padding:7px 12px;border-radius:99px;white-space:nowrap}
+.bt-jogos:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--roxo)}
 .quem{font:900 13px var(--fc);background:var(--roxo);border:2px solid var(--ciano);color:var(--ciano);padding:6px 10px;border-radius:99px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .passos{display:flex;gap:6px;margin:10px 0 2px}
 .passos i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:900 13px/1 var(--fc);font-style:normal;background:#2a0d40cc;border:2px solid #8a3a9a;color:#ffc8de}
@@ -422,7 +426,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 
 <!-- ============ 3 · FARM DE SORTE ============ -->
 <section class="tela" id="farm">
-  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><span class="quem" id="quem2"></span></div>
+  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><div class="topo-dir"><button class="bt-jogos" id="btVerJogos">📋 Meus jogos</button><span class="quem" id="quem2"></span></div></div>
   <div class="coluna">
     <h2 class="titulo">Farm de sorte</h2>
     <p class="sub">Toque no tigrinho e farme sorte pros seus 6 jogos!</p>
@@ -840,6 +844,7 @@ $("btMeusJogos").onclick=()=>{
   abre("meusJogos");
 };
 $("btFechaMeus").onclick=()=>fecha("meusJogos");
+$("btVerJogos").onclick=()=>{if(!rodando)$("btMeusJogos").onclick()};
 function bloqueiaInicio(){podeComecar=false;setTimeout(()=>podeComecar=true,400)}
 
 /* ranking */
