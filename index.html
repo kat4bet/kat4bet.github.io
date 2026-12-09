@@ -369,7 +369,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     <div class="bilhetes" id="bilhetes"></div>
     <div class="placar">
       <div><small>Sessão</small><b id="ptsSessao">0</b></div>
-      <div><small>Sua aura</small><b id="ptsTotal">0</b></div>
+      <div><small>Sorte 🍀</small><b id="ptsTotal">0</b></div>
       <div><small>Tempo</small><b id="tempo">15</b></div>
     </div>
     <div class="barra-tempo"><i id="barraTempo"></i></div>
@@ -391,11 +391,11 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
       <div class="trava"><i id="travaBarra"></i></div>
       <div class="linha-bts" style="margin-top:12px">
         <button class="bt2" id="btTentar" disabled>TENTAR NOVAMENTE</button>
-        <button class="bt" id="btAura" disabled style="font-size:20px">ENVIAR AURA ✨</button>
+        <button class="bt" id="btAura" disabled style="font-size:20px">ENVIAR SORTE 🍀</button>
       </div>
     </div>
     <div id="resRank" style="display:none">
-      <h2 class="titulo">Ranking de Aura</h2>
+      <h2 class="titulo">Ranking de Sorte 🍀</h2>
       <div class="posicao"><span class="sub" style="margin:0">Sua posição</span><b id="minhaPos">1º</b><span class="subiu" id="subiu">▲ 0</span></div>
       <ol class="lista" id="listaRank"></ol>
       <p class="aviso-rank" id="avisoRank"></p>
@@ -665,9 +665,9 @@ function termina(){
   rodando=false;clearTimeout(bonusTimer);cancelAnimationFrame(raf);$("combo").classList.remove("on");
   document.querySelectorAll(".moeda-bonus").forEach(m=>m.remove());
   som(220,.3,"sawtooth",.07);vibra([40,60,40]);
-  $("ganho").textContent="+"+fmt(ptsSessao)+" de aura";
+  $("ganho").textContent="+"+fmt(ptsSessao)+" de sorte 🍀";
   const r=aura();
-  $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua aura atual (${fmt(r)}).`:"Sua primeira aura! Manda pra Banca 👇"):`Sua melhor aura: <b>${fmt(r)}</b>`;
+  $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua sorte atual (${fmt(r)} 🍀).`:"Sua primeira sorte 🍀! Manda pra Banca 👇"):`Sua melhor sorte: <b>${fmt(r)} 🍀</b>`;
   $("resFim").style.display="";$("resRank").style.display="none";
   abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS);
 }
@@ -710,7 +710,7 @@ function mostraRanking(antes){
   const mostrar=l.slice(0,5);if(pos>5)mostrar.push(l[pos-1]);
   mostrar.forEach(p=>{const i=l.indexOf(p)+1;const li=document.createElement("li");if(p.nick===D.nick)li.className="eu";
     li.innerHTML=`<span class="p">${i}</span><span class="n"></span><span class="v">${fmt(p.pts)}</span>`;li.querySelector(".n").textContent=p.nick+(p.nick===D.nick?" (você)":"");ol.appendChild(li)});
-  $("avisoRank").textContent=CONFIG.API_URL?"Vale a maior aura que você já enviou.":"Vale a maior aura enviada. Por enquanto só aparece quem jogou neste aparelho.";
+  $("avisoRank").textContent=CONFIG.API_URL?"Vale a maior sorte 🍀 que você já enviou.":"Vale a maior sorte 🍀 enviada.";
   $("resFim").style.display="none";$("resRank").style.display="";
   $("btDeNovo").disabled=true;setTimeout(()=>$("btDeNovo").disabled=false,1000);
 }
