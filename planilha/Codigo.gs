@@ -113,7 +113,14 @@ function doPost(e) {
     if (p.acao === 'farm') {
       const pts = Math.max(0, Math.min(5000, Math.round(Number(p.pts) || 0))); // trava valores absurdos
       const j = acharJogador(a.nick);
-      aba('Sortes').appendRow([new Date(), a.nick, j.dados[1], pts]);
+      // ignora envio repetido (mesmo nick e mesma sorte em menos de 20 segundos)
+      const sh = aba('Sortes'), ult = sh.getLastRow();
+      if (ult > 1) {
+        const ultimas = sh.getRange(Math.max(2, ult - 9), 1, Math.min(10, ult - 1), 4).getValues();
+        const agora = Date.now();
+        if (ultimas.some(l => chave(l[1]) === chave(a.nick) && Number(l[3]) === pts && agora - new Date(l[0]).getTime() < 20000)) return resposta({ ok: true, repetido: true });
+      }
+      sh.appendRow([new Date(), a.nick, j.dados[1], pts]);
       if (pts > (Number(j.dados[4]) || 0)) {
         aba('Jogadores').getRange(j.linha, 5, 1, 2).setValues([[pts, new Date()]]);
       }
