@@ -16,7 +16,8 @@ const DEZENAS = 6;
 const ABAS = {
   Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6', 'E-mail'],
   Jogos: ['Enviado em', 'Nick', 'Nome', 'Jogo nº', 'Origem', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'Dezenas'],
-  Sortes: ['Enviada em', 'Nick', 'Nome', 'Sorte 🍀']
+  Sortes: ['Enviada em', 'Nick', 'Nome', 'Sorte 🍀'],
+  Codigos: ['Pedido em', 'E-mail', 'Nome', 'Motivo', 'Resultado']
 };
 
 function aba(nome) {
@@ -78,6 +79,14 @@ function acharPorEmail(email) {
 
 /** Manda um código de 6 números pro e-mail (vale 10 minutos). motivo: 'cadastro' ou 'pin' */
 function enviaCodigo(p) {
+  const r = enviaCodigoInterno(p);
+  try {
+    aba('Codigos').appendRow([new Date(), seguro(limpaEmail(p.email)), seguro(String(p.nome || '').slice(0, 40)), p.motivo === 'pin' ? 'Esqueci PIN' : 'Cadastro', r.ok ? 'Código enviado' : seguro(r.erro)]);
+  } catch (e) {}
+  return r;
+}
+
+function enviaCodigoInterno(p) {
   const email = limpaEmail(p.email);
   if (!emailValido(email)) return { ok: false, erro: 'Esse e-mail não parece certo. Confere?' };
   const cache = CacheService.getScriptCache();
@@ -92,13 +101,13 @@ function enviaCodigo(p) {
   const codigo = String(Math.floor(100000 + Math.random() * 900000));
   cache.put('c:' + email, codigo, 600); cache.put('t:' + email, '0', 600); cache.put('r:' + email, '1', 60);
   const titulo = p.motivo === 'pin' ? 'Código pra criar um PIN novo' : 'Seu código de cadastro';
-  MailApp.sendEmail({
+  try { MailApp.sendEmail({
     to: email, name: 'KAT4BET 2027', subject: 'KAT4BET: ' + codigo + ' é o seu código',
     htmlBody: '<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;background:#2b0b4a;color:#fff;border-radius:14px;padding:24px;text-align:center">' +
       '<h2 style="color:#ffd23f;margin:0 0 6px">KAT4BET 2027</h2><p style="margin:0 0 16px">' + titulo + '</p>' +
       '<div style="font-size:36px;letter-spacing:8px;font-weight:bold;background:#fff;color:#2b0b4a;border-radius:10px;padding:12px">' + codigo + '</div>' +
       '<p style="font-size:13px;opacity:.8;margin-top:16px">Vale por 10 minutos. Se não foi você, ignore este e-mail.</p></div>'
-  });
+  }); } catch (e) { cache.remove('c:' + email); cache.remove('r:' + email); return { ok: false, erro: 'Não deu pra enviar pra esse e-mail. Confere o endereço?' }; }
   return { ok: true };
 }
 
