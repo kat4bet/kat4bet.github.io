@@ -40,6 +40,17 @@ function prepararPlanilha() {
   if (padrao && padrao.getLastRow() === 0) SpreadsheetApp.getActiveSpreadsheet().deleteSheet(padrao);
 }
 
+/**
+ * ANTES DE ABRIR PRO GRUPO: selecione "limparTestes" e clique em ▶ Executar.
+ * Apaga todos os jogadores, jogos e sortes (mantém os títulos das colunas).
+ */
+function limparTestes() {
+  Object.keys(ABAS).forEach(nome => {
+    const sh = aba(nome);
+    if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
+  });
+}
+
 /* ---------- utilitários ---------- */
 function resposta(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
