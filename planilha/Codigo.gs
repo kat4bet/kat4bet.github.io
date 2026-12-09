@@ -14,8 +14,8 @@ const DEZENAS = 6;
 
 /* ---------- abas ---------- */
 const ABAS = {
-  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6', 'E-mail', 'Pagamento', 'Comprovante', 'Comprovante em'],
-  Jogos: ['Enviado em', 'Nick', 'Nome', 'Jogo nº', 'Origem', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'Dezenas'],
+  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6', 'E-mail', 'Pagamento', 'Comprovante', 'Comprovante em', 'Titular (cota extra)', 'Cota nº'],
+  Jogos: ['Enviado em', 'Nick', 'Nome', 'Jogo nº', 'Origem', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'Dezenas', 'Cota nº'],
   Sortes: ['Enviada em', 'Nick', 'Nome', 'Sorte 🍀'],
   Codigos: ['Pedido em', 'E-mail', 'Nome', 'Motivo', 'Resultado']
 };
@@ -111,6 +111,9 @@ function chave(n) { return limpaNick(n).toLowerCase(); }
 const COL_EMAIL = 13; // coluna M da aba Jogadores
 const COL_PAG = 14;   // N: Pendente / Comprovante enviado / Pago / Recusado
 const PAG_OPCOES = ['Pendente', 'Comprovante enviado', 'Pago', 'Recusado'];
+const COL_TITULAR = 17; // Q: nick do titular (só nas linhas de cota extra)
+const COL_COTA = 18;    // R: número da cota (2, 3, …); a cota do próprio titular é a 1
+const MARCA_EXTRA = '(cota extra: entra pelo titular)'; // vai no lugar do PIN, ninguém faz login nessa linha
 function limpaEmail(e) { return String(e || '').trim().toLowerCase().slice(0, 80); }
 function emailValido(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); }
 
@@ -196,17 +199,44 @@ function novoPin(p) {
 
 function dadosDoJogador(nick) {
   const j = acharJogador(nick);
-  const jogos = jogosDo(nick).map(l => ({ nums: l.slice(5, 11).map(Number), origem: l[4] === 'Aleatório' ? 'aleatorio' : 'manual' }));
-  return { nick: j.dados[0], jogos: jogos, aura: Number(j.dados[4]) || 0, pagamento: String(j.dados[COL_PAG - 1] || 'Pendente') };
+  const cotas = cotasExtras(j.dados[0]).map(c => ({ n: c.n, nome: c.dados[1], jogos: jogosFormatados(j.dados[0], c.n), pagamento: String(c.dados[COL_PAG - 1] || 'Pendente') }));
+  return { nick: j.dados[0], jogos: jogosFormatados(j.dados[0], 1), aura: Number(j.dados[4]) || 0, pagamento: String(j.dados[COL_PAG - 1] || 'Pendente'), cotas: cotas };
 }
 
 function acharJogador(nick) {
   const sh = aba('Jogadores');
   const dados = sh.getDataRange().getValues();
   for (let i = 1; i < dados.length; i++) {
-    if (chave(dados[i][0]) === chave(nick)) return { linha: i + 1, dados: dados[i] };
+    if (!dados[i][COL_TITULAR - 1] && chave(dados[i][0]) === chave(nick)) return { linha: i + 1, dados: dados[i] };
   }
   return null;
+}
+
+/* ---------- cotas extras (pra quem não tem e-mail: pai, mãe, avó…) ---------- */
+function cotasExtras(nick) {
+  const dados = aba('Jogadores').getDataRange().getValues(), r = [];
+  for (let i = 1; i < dados.length; i++) {
+    if (dados[i][COL_TITULAR - 1] && chave(dados[i][COL_TITULAR - 1]) === chave(nick)) r.push({ linha: i + 1, dados: dados[i], n: Number(dados[i][COL_COTA - 1]) });
+  }
+  return r.sort((a, b) => a.n - b.n);
+}
+/** Linha da cota: 1 = a do titular; 2+ = cota extra. */
+function acharCota(nick, n) {
+  n = Number(n) || 1;
+  if (n === 1) { const j = acharJogador(nick); return j && Object.assign(j, { n: 1 }); }
+  return cotasExtras(nick).find(c => c.n === n) || null;
+}
+function jogosFormatados(nick, n) {
+  return jogosDo(nick, n).map(l => ({ nums: l.slice(5, 11).map(Number), origem: l[4] === 'Aleatório' ? 'aleatorio' : 'manual' }));
+}
+function novaCota(a, p) {
+  const nome = String(p.pessoa || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+  if (nome.length < 2) return { ok: false, erro: 'Coloque o nome da pessoa.' };
+  const ex = cotasExtras(a.nick);
+  const n = ex.length ? ex[ex.length - 1].n + 1 : 2;
+  const titular = acharJogador(a.nick);
+  aba('Jogadores').appendRow([seguro(titular.dados[0] + ' #' + n), seguro(nome), MARCA_EXTRA, new Date(), '', '', '', '', '', '', '', '', '', 'Pendente', '', '', seguro(titular.dados[0]), n]);
+  return { ok: true, cota: { n: n, nome: nome, jogos: [], pagamento: 'Pendente' } };
 }
 
 /** Confere nick + PIN. 5 PINs errados seguidos bloqueiam o nick por 15 minutos. */
@@ -231,9 +261,10 @@ function autentica(p) {
   return { ok: true, nick: j.dados[0], nome: j.dados[1] };
 }
 
-function jogosDo(nick) {
+function jogosDo(nick, n) {
+  n = Number(n) || 1;
   const dados = aba('Jogos').getDataRange().getValues();
-  return dados.slice(1).filter(l => chave(l[1]) === chave(nick));
+  return dados.slice(1).filter(l => chave(l[1]) === chave(nick) && (Number(l[12]) || 1) === n);
 }
 
 /* ---------- entrada ---------- */
@@ -262,26 +293,29 @@ function doPost(e) {
       if (!tipos[p.tipo] || !p.arquivo) return resposta({ ok: false, erro: 'Mande uma foto ou PDF do comprovante.' });
       const bytes = Utilities.base64Decode(String(p.arquivo));
       if (bytes.length > 6 * 1024 * 1024) return resposta({ ok: false, erro: 'Arquivo grande demais (máx. 6 MB).' });
-      const j = acharJogador(a.nick);
+      const j = acharCota(a.nick, p.cota);
+      if (!j) return resposta({ ok: false, erro: 'Cota não encontrada.' });
       if (String(j.dados[COL_PAG - 1]) === 'Pago') return resposta({ ok: true, pagamento: 'Pago' });
       const quando = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH-mm');
-      const arq = pastaComprovantes().createFile(Utilities.newBlob(bytes, p.tipo, a.nick + ' - ' + j.dados[1] + ' - ' + quando + '.' + tipos[p.tipo]));
+      const arq = pastaComprovantes().createFile(Utilities.newBlob(bytes, p.tipo, j.dados[0] + ' - ' + j.dados[1] + ' - ' + quando + '.' + tipos[p.tipo]));
       aba('Jogadores').getRange(j.linha, COL_PAG, 1, 3).setValues([['Comprovante enviado', arq.getUrl(), new Date()]]);
       return resposta({ ok: true, pagamento: 'Comprovante enviado' });
     }
 
+    if (p.acao === 'novaCota') return resposta(novaCota(a, p));
     if (p.acao === 'login') return resposta(Object.assign({ ok: true, nome: a.nome }, dadosDoJogador(a.nick)));
 
     if (p.acao === 'jogo') {
       const nums = (p.jogo && p.jogo.nums || []).map(Number).filter(n => n >= 1 && n <= 60);
       const unicos = [...new Set(nums)].sort((x, y) => x - y);
       if (unicos.length !== DEZENAS) return resposta({ ok: false, erro: 'O jogo precisa ter 6 dezenas diferentes de 1 a 60.' });
-      const ja = jogosDo(a.nick);
-      if (ja.length >= JOGOS_POR_PESSOA) return resposta({ ok: false, erro: 'Você já enviou os 6 jogos.' });
-      const j = acharJogador(a.nick);
+      const j = acharCota(a.nick, p.cota);
+      if (!j) return resposta({ ok: false, erro: 'Cota não encontrada.' });
+      const ja = jogosDo(a.nick, j.n);
+      if (ja.length >= JOGOS_POR_PESSOA) return resposta({ ok: false, erro: 'Essa cota já tem os 6 jogos.' });
       const texto = unicos.map(n => String(n).padStart(2, '0')).join(' ');
-      aba('Jogos').appendRow([new Date(), seguro(a.nick), seguro(j.dados[1]), ja.length + 1, p.jogo.origem === 'aleatorio' ? 'Aleatório' : 'Manual']
-        .concat(unicos).concat([texto]));
+      aba('Jogos').appendRow([new Date(), seguro(acharJogador(a.nick).dados[0]), seguro(j.dados[1]), ja.length + 1, p.jogo.origem === 'aleatorio' ? 'Aleatório' : 'Manual']
+        .concat(unicos).concat([texto, j.n]));
       aba('Jogadores').getRange(j.linha, 6 + ja.length + 1).setValue(texto); // Jogo 1..6 na linha do jogador
       return resposta({ ok: true, indice: ja.length + 1 });
     }
@@ -319,7 +353,7 @@ function doPost(e) {
 
 function ranking() {
   const dados = aba('Jogadores').getDataRange().getValues().slice(1);
-  const r = dados.filter(l => Number(l[4]) > 0).map(l => ({ nick: l[0], pts: Number(l[4]) }));
+  const r = dados.filter(l => !l[COL_TITULAR - 1] && Number(l[4]) > 0).map(l => ({ nick: l[0], pts: Number(l[4]) }));
   r.sort((x, y) => y.pts - x.pts);
   return { ok: true, ranking: r };
 }

@@ -302,6 +302,14 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .meu-lado{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .meu{display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:10px;background:#2a0d40cc;border:2px solid #8a3a9a}
 .meu+.meu{margin-top:7px}
+.bloco-cota{margin-top:16px;padding-top:12px;border-top:2px dashed #8a3a9a}
+.bloco-cota:first-child{margin-top:0;padding-top:0;border-top:0}
+.cota-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.cota-cab b{font-family:var(--fd);font-weight:400;font-size:20px;letter-spacing:.5px;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo);text-align:left}
+.chip-pag{font:900 10px var(--fc);text-transform:uppercase;padding:4px 7px;border-radius:99px;border:2px solid var(--roxo);white-space:nowrap}
+.chip-pag.pendente{background:#ffd23f;color:#1a0726}.chip-pag.enviado{background:#3cf0e0;color:#1a0726}.chip-pag.pago{background:#4be37a;color:#1a0726}.chip-pag.recusado{background:#ff5a5a;color:#fff}
+.cota-bt{margin-top:8px;font-size:15px!important;padding:9px 8px!important}
+.bt-nova-cota{margin-top:16px}
 .meu .n{font-family:var(--fd);font-size:18px;color:var(--amarelo);width:30px;text-shadow:2px 2px 0 var(--roxo)}
 .meu .escolhidas{padding:0;min-height:0;gap:4px;flex:1;justify-content:flex-start}
 .meu .bola{width:31px;height:31px;font-size:12px;border-width:2px}
@@ -421,7 +429,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 <section class="tela" id="jogos">
   <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><span class="quem" id="quem1"></span></div>
   <div class="coluna">
-    <h2 class="titulo">Faça seus jogos</h2>
+    <h2 class="titulo" id="tituloJogos">Faça seus jogos</h2>
     <div class="passos" id="passos"></div>
     <div class="cartela">
       <div class="cartela-topo"><div class="nav-jogo"><button class="seta" id="setaAnt" aria-label="Jogo anterior">‹</button><b id="nomeJogo">JOGO 1</b><button class="seta" id="setaProx" aria-label="Próximo jogo">›</button></div><span><span id="qtd">0</span>/6</span></div>
@@ -439,6 +447,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
       </div>
       <button class="bt" id="btEnviar" disabled>ESCOLHA 6 DEZENAS</button>
     </div>
+    <button class="link" id="btSairCota" style="display:none">‹ Terminar depois</button>
   </div>
 </section>
 
@@ -493,11 +502,11 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 <!-- pagamento da cota -->
 <div class="modal" id="pagamento">
   <div class="card" style="text-align:center;max-height:94vh;overflow-y:auto">
-    <h2 class="titulo">Garanta sua cota!</h2>
+    <h2 class="titulo" id="tituloPag">Garanta sua cota!</h2>
     <div id="pagSemConfig" style="display:none"><p class="sub" style="margin-top:12px">A Banca ainda não colocou os dados do Pix. Volte daqui a pouco! 🐯</p></div>
     <div id="pagConteudo">
       <div class="pix-valor" id="pixValor">R$ 60,00</div>
-      <p class="sub">Seus 6 jogos só vão pra lotérica com a cota paga.</p>
+      <p class="sub" id="subPag">Seus 6 jogos só vão pra lotérica com a cota paga.</p>
       <p class="pix-info" id="pixPrazo"></p>
       <div class="passo-pix"><i>1</i><span>Pague o Pix pelo app do seu banco: leia o QR ou use o copia e cola.</span></div>
       <div class="qr" id="pixQr"></div>
@@ -544,7 +553,20 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     <h2 class="titulo">Jogos feitos</h2>
     <p class="sub" style="margin-top:4px">Registrados na Banca ✅</p>
     <div id="listaMeus" style="margin-top:12px"></div>
-    <button class="bt" id="btFechaMeus" style="margin-top:14px;font-size:21px">VOLTAR</button>
+    <button class="bt2 bt-nova-cota" id="btNovaCota">➕ COTA PRA OUTRA PESSOA</button>
+    <button class="bt" id="btFechaMeus" style="margin-top:12px;font-size:21px">VOLTAR</button>
+  </div>
+</div>
+<!-- cota extra (pra quem não tem e-mail) -->
+<div class="modal" id="novaCota">
+  <div class="card" style="text-align:center">
+    <h2 class="titulo">Cota pra outra pessoa</h2>
+    <p class="sub" style="margin-top:6px">Pai, mãe, vó… quem não tem e-mail.<br>Você faz os 6 jogos e paga a cota dela.</p>
+    <p class="rot">Nome da pessoa</p>
+    <input class="campo" id="nomeCota" maxlength="40" autocomplete="off" placeholder="Ex.: Antonio">
+    <p class="erro" id="erroCota"></p>
+    <button class="bt" id="btCriaCota" style="font-size:21px">FAZER OS JOGOS</button>
+    <button class="link" id="btCancelaCota" style="margin-top:12px">Cancelar</button>
   </div>
 </div>
 
@@ -637,7 +659,7 @@ function entrou(r,pinHash,nome){
   if(D.nick&&D.nick.toLowerCase()!==(r.nick||"").toLowerCase()){D={introVista:1}}
   if(r.jogos&&r.jogos.length>=(D.jogos||[]).length)D.jogos=r.jogos;
   if(r.aura!=null&&r.aura>0)D.aura=Math.max(D.aura||0,r.aura);
-  D.nick=r.nick;D.nome=nome||r.nome||D.nome;D.pinHash=pinHash;D.hv=2;if(r.pagamento)D.pagamento=r.pagamento;salva();
+  D.nick=r.nick;D.nome=nome||r.nome||D.nome;D.pinHash=pinHash;D.hv=2;if(r.pagamento)D.pagamento=r.pagamento;juntaCotas(r.cotas);salva();
   fecha("login");fecha("esqueci");som(880,.1);proximaTela();
 }
 $("btLogin").onclick=async()=>{
@@ -696,6 +718,9 @@ $("btSalvarPin").onclick=async()=>{
    2 · FAÇA SEUS JOGOS
    ========================================================= */
 let sel=new Set(),origem="manual";
+/* cota ativa: null = a do próprio jogador; número = índice em D.cotas (cota extra de outra pessoa) */
+let cotaAtual=null;
+const C=()=>cotaAtual==null?D:D.cotas[cotaAtual];
 (()=>{const g=$("grade");for(let n=1;n<=60;n++){const b=document.createElement("button");b.className="num";b.textContent=dz(n);b.dataset.n=n;b.onclick=()=>marca(n,b);g.appendChild(b)}})();
 function marca(n,b){
   if(sorteando)return;
@@ -712,7 +737,7 @@ function atualizaJogo(){
 }
 let vendo=null; // índice de um jogo já enviado que está só sendo visto
 function desenhaPassos(){
-  const i=D.jogos.length,p=$("passos");p.innerHTML="";
+  const i=C().jogos.length,p=$("passos");p.innerHTML="";
   for(let k=0;k<CONFIG.JOGOS_POR_PESSOA;k++){const e=document.createElement("i");e.textContent=k+1;e.className=(k<i?"feito":k===i?"agora":"")+(vendo===k?" vendo":"");
     if(k<=i)e.onclick=()=>verJogo(k<i?k:null);p.appendChild(e)}
   $("setaAnt").disabled=(vendo===null?i:vendo)<=0;
@@ -724,22 +749,23 @@ function verJogo(k){
   if(k===null){ // volta ao jogo em andamento, sem perder o que já tinha marcado
     car.classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
     nums.forEach(b=>b.classList.toggle("on",sel.has(+b.dataset.n)));
-    $("nomeJogo").textContent=`JOGO ${D.jogos.length+1} DE ${CONFIG.JOGOS_POR_PESSOA}`;atualizaJogo();
+    $("nomeJogo").textContent=`JOGO ${C().jogos.length+1} DE ${CONFIG.JOGOS_POR_PESSOA}`;atualizaJogo();
   }else{
-    const j=D.jogos[k];car.classList.add("so-ver");$("acoesJogo").style.display="none";$("acoesVer").style.display="";
+    const j=C().jogos[k];car.classList.add("so-ver");$("acoesJogo").style.display="none";$("acoesVer").style.display="";
     nums.forEach(b=>b.classList.toggle("on",j.nums.includes(+b.dataset.n)));
     $("nomeJogo").textContent=`JOGO ${k+1} · ENVIADO`;$("qtd").textContent=6;bolas($("escolhidas"),j.nums);
     $("avisoVer").textContent=`🔒 Jogo ${k+1} enviado (${j.origem==="aleatorio"?"aleatório":"manual"}): só pra ver`;
-    $("btVoltarJogo").textContent=`VOLTAR AO JOGO ${D.jogos.length+1}`;
+    $("btVoltarJogo").textContent=`VOLTAR AO JOGO ${C().jogos.length+1}`;
   }
   desenhaPassos();
 }
-$("setaAnt").onclick=()=>{const atual=vendo===null?D.jogos.length:vendo;if(atual>0)verJogo(atual-1)};
-$("setaProx").onclick=()=>{if(vendo===null)return;verJogo(vendo+1<D.jogos.length?vendo+1:null)};
+$("setaAnt").onclick=()=>{const atual=vendo===null?C().jogos.length:vendo;if(atual>0)verJogo(atual-1)};
+$("setaProx").onclick=()=>{if(vendo===null)return;verJogo(vendo+1<C().jogos.length?vendo+1:null)};
 $("btVoltarJogo").onclick=()=>verJogo(null);
+$("btSairCota").onclick=()=>{paraSorteio();cotaAtual=null;vai("farm");fecha("explicaFarm");montaMeus();abre("meusJogos")};
 function montaJogo(){
-  D.jogos=D.jogos||[];const i=D.jogos.length;vendo=null;document.querySelector(".cartela").classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
-  $("quem1").textContent="🐯 "+(D.nick||"");
+  const c=C();c.jogos=c.jogos||[];const i=c.jogos.length;vendo=null;document.querySelector(".cartela").classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
+  $("quem1").textContent="🐯 "+(D.nick||"");$("tituloJogos").textContent=cotaAtual==null?"Faça seus jogos":"Jogos de "+C().nome;$("btSairCota").style.display=cotaAtual==null?"none":"";
   $("nomeJogo").textContent=`JOGO ${i+1} DE ${CONFIG.JOGOS_POR_PESSOA}`;
   paraSorteio();sel=new Set();origem="manual";document.querySelectorAll(".num").forEach(b=>b.classList.remove("on"));atualizaJogo();desenhaPassos();
 }
@@ -765,10 +791,10 @@ $("btEnviar").onclick=()=>{
   if(sorteando)return;
   if(sel.size!==CONFIG.DEZENAS_POR_JOGO)return;
   const nums=[...sel].sort((a,b)=>a-b);
-  D.jogos.push({nums,origem,em:new Date().toISOString(),pts:0});salva();
+  C().jogos.push({nums,origem,em:new Date().toISOString(),pts:0});salva();
   enviaParaBanca();
-  const i=D.jogos.length;$("carimboTit").textContent=`JOGO ${i} REGISTRADO!`;bolas($("carimboBolas"),nums);
-  $("btProximo").textContent=i>=CONFIG.JOGOS_POR_PESSOA?"BORA FARMAR SORTE 🔥":"PRÓXIMO JOGO";
+  const i=C().jogos.length;$("carimboTit").textContent=`JOGO ${i} REGISTRADO!`;bolas($("carimboBolas"),nums);
+  $("btProximo").textContent=i<CONFIG.JOGOS_POR_PESSOA?"PRÓXIMO JOGO":cotaAtual==null?"BORA FARMAR SORTE 🔥":"PAGAR A COTA DE "+C().nome.split(" ")[0].toUpperCase();
   const box=document.querySelector(".carimbo-box"),img=$("carimboImg");
   box.classList.remove("pronto","treme");img.classList.remove("bate");img.src="img/vice/carimbo_a.webp";$("btProximo").disabled=true;
   abre("carimbo");som(300,.06);
@@ -776,7 +802,11 @@ $("btEnviar").onclick=()=>{
   setTimeout(()=>{box.classList.add("pronto");box.classList.remove("treme")},800);
   setTimeout(()=>{$("btProximo").disabled=false},1300);
 };
-$("btProximo").onclick=()=>{fecha("carimbo");if(D.jogos.length>=CONFIG.JOGOS_POR_PESSOA){vai("farm");if(D.pagamento!=="Pago")abrePagamento()}else montaJogo()};
+$("btProximo").onclick=()=>{fecha("carimbo");
+  if(C().jogos.length<CONFIG.JOGOS_POR_PESSOA)return montaJogo();
+  const k=cotaAtual;cotaAtual=null;vai("farm");
+  if((k==null?D:D.cotas[k]).pagamento!=="Pago")abrePagamento(k);
+};
 
 /* =========================================================
    3 · FARM DE SORTE
@@ -877,13 +907,43 @@ $("btAura").onclick=async()=>{
 };
 $("btExplicaOk").onclick=()=>{som(660,.08);fecha("explicaFarm")};
 $("btDeNovo").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
-$("btMeusJogos").onclick=()=>{
-  const l=$("listaMeus");l.innerHTML="";const [c,tx]=selo(aura());
+const PAG_CHIP={"Pendente":["pendente","💰 Pendente"],"Comprovante enviado":["enviado","🧾 Em conferência"],"Pago":["pago","✅ Paga"],"Recusado":["recusado","⚠️ Recusado"]};
+function listaJogos(el,jogos,comSelo){
+  const [c]=selo(aura());
   const cor={frio:"background:#9fb6dd;color:#1a0726",morno:"background:#3cf0e0;color:#1a0726",fogo:"background:linear-gradient(90deg,#ff2f8e,#ff8a3d);color:#fff",bencao:"background:#ffd23f;color:#1a0726"}[c];
-  (D.jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="meu"+(c==="bencao"?" bencao":"");
-    d.innerHTML=`<span class="n">${i+1}</span><div class="escolhidas"></div><div class="meu-lado"><span class="tag ${j.origem==="aleatorio"?"a":"m"}">${j.origem==="aleatorio"?"🎲 Aleatório":"✎ Manual"}</span><span class="bencao-tag" style="${cor}"><img src="img/fx/selo_${c}.webp" alt="">${NOME_SELO[c]}</span></div>`;
-    bolas(d.querySelector(".escolhidas"),j.nums);l.appendChild(d)});
-  abre("meusJogos");
+  (jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="meu"+(comSelo&&c==="bencao"?" bencao":"");
+    d.innerHTML=`<span class="n">${i+1}</span><div class="escolhidas"></div><div class="meu-lado"><span class="tag ${j.origem==="aleatorio"?"a":"m"}">${j.origem==="aleatorio"?"🎲 Aleatório":"✎ Manual"}</span>${comSelo?`<span class="bencao-tag" style="${cor}"><img src="img/fx/selo_${c}.webp" alt="">${NOME_SELO[c]}</span>`:""}</div>`;
+    bolas(d.querySelector(".escolhidas"),j.nums);el.appendChild(d)});
+}
+function blocoCota(titulo,cota,k){
+  const b=document.createElement("div");b.className="bloco-cota";
+  const st=cota.pagamento||"Pendente",ch=PAG_CHIP[st]||PAG_CHIP.Pendente;
+  const cab=document.createElement("div");cab.className="cota-cab";cab.innerHTML=`<b></b>${CONFIG.API_URL?`<span class="chip-pag ${ch[0]}">${ch[1]}</span>`:""}`;
+  cab.querySelector("b").textContent=titulo;b.appendChild(cab);
+  listaJogos(b,cota.jogos,k==null);
+  const feitos=(cota.jogos||[]).length;
+  if(k!=null&&feitos<CONFIG.JOGOS_POR_PESSOA){const bt=document.createElement("button");bt.className="bt cota-bt";bt.textContent=feitos?`CONTINUAR JOGOS (${feitos}/6)`:"FAZER OS 6 JOGOS";
+    bt.onclick=()=>{fecha("meusJogos");cotaAtual=k;vai("jogos")};b.appendChild(bt)}
+  else if(CONFIG.API_URL&&st!=="Pago"){const bt=document.createElement("button");bt.className="bt2 cota-bt";bt.textContent=st==="Comprovante enviado"?"VER PAGAMENTO":"PAGAR ESTA COTA";
+    bt.onclick=()=>{fecha("meusJogos");abrePagamento(k)};b.appendChild(bt)}
+  return b;
+}
+function montaMeus(){
+  const l=$("listaMeus");l.innerHTML="";
+  const extras=D.cotas||[];
+  l.appendChild(blocoCota(extras.length?"Seus jogos":"Sua cota",D,null));
+  extras.forEach((c,k)=>l.appendChild(blocoCota("Cota de "+c.nome,c,k)));
+  $("btNovaCota").style.display=CONFIG.API_URL?"":"none";
+}
+$("btMeusJogos").onclick=()=>{montaMeus();abre("meusJogos")};
+$("btNovaCota").onclick=()=>{$("nomeCota").value="";$("erroCota").textContent="";fecha("meusJogos");abre("novaCota");setTimeout(()=>$("nomeCota").focus(),200)};
+$("btCancelaCota").onclick=()=>{fecha("novaCota");montaMeus();abre("meusJogos")};
+$("btCriaCota").onclick=async()=>{
+  const nome=$("nomeCota").value.trim().replace(/\s+/g," ");
+  if(nome.length<2)return $("erroCota").textContent="Coloque o nome da pessoa.";
+  const r=await pede($("btCriaCota"),"erroCota","novaCota",{pessoa:nome},"Criando a cota…");if(!r)return;
+  D.cotas=D.cotas||[];D.cotas.push(r.cota);salva();
+  fecha("novaCota");som(880,.1);cotaAtual=D.cotas.length-1;vai("jogos");
 };
 $("btFechaMeus").onclick=()=>fecha("meusJogos");
 $("btVerJogos").onclick=()=>{if(!rodando)$("btMeusJogos").onclick()};
@@ -923,7 +983,8 @@ $("btVerRank").onclick=async()=>{if(rodando)return;som(660,.08);verRanking();
 /* =========================================================
    PAGAMENTO DA COTA (Pix + comprovante)
    ========================================================= */
-let PIX=null,arqComp=null;
+let PIX=null,arqComp=null,pagCota=null;
+const PC=()=>pagCota==null?D:D.cotas[pagCota];
 const semAcento=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ]/g,"").toUpperCase().trim();
 function campo(id,v){return id+String(v.length).padStart(2,"0")+v}
 function crc16(t){let c=0xFFFF;for(let i=0;i<t.length;i++){c^=t.charCodeAt(i)<<8;for(let k=0;k<8;k++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
@@ -942,8 +1003,11 @@ function atualizaPagStatus(){
   b.className="pag-status "+m[0];b.innerHTML=`<span>${m[1]}<small>${m[2]}</small></span>${m[3]?`<span class="mini-bt">${m[3]}</span>`:""}`;
   b.disabled=st==="Pago";
 }
-$("pagStatus").onclick=()=>{if(D.pagamento!=="Pago")abrePagamento()};
-async function abrePagamento(){
+$("pagStatus").onclick=()=>{if(D.pagamento!=="Pago")abrePagamento(null)};
+async function abrePagamento(k){
+  pagCota=k==null?null:k;const outra=pagCota!=null,primeiro=outra?PC().nome.split(" ")[0]:"";
+  $("tituloPag").textContent=outra?"Cota de "+primeiro:"Garanta sua cota!";
+  $("subPag").textContent=outra?`Os 6 jogos de ${primeiro} só vão pra lotérica com a cota paga.`:"Seus 6 jogos só vão pra lotérica com a cota paga.";
   arqComp=null;$("arqComprovante").value="";$("nomeComp").textContent="";$("erroPag").textContent="";$("btEnviarComp").disabled=true;
   abre("pagamento");
   if(!PIX){const r=await api("config",{});if(r&&r.ok)PIX=r}
@@ -953,10 +1017,10 @@ async function abrePagamento(){
   $("pixValor").textContent=fmtReal(PIX.valor||0);
   $("pixPrazo").innerHTML=PIX.prazo?`Prazo: <b>${PIX.prazo.replace(/</g,"")}</b>`:"";
   $("pixRecebedor").innerHTML="";$("pixRecebedor").append("Recebedor: ");const nb=document.createElement("b");nb.textContent=PIX.nome;$("pixRecebedor").append(nb);
-  const txid=("KAT4"+semAcento(D.nick).replace(/ /g,"")).slice(0,25);
+  const txid=("KAT4"+semAcento(D.nick).replace(/ /g,"")).slice(0,22)+(outra?"C"+PC().n:"");
   const codigo=pixCopiaECola(PIX,txid);$("btCopiaCola").dataset.codigo=codigo;
   try{const q=qrcode(0,"M");q.addData(codigo);q.make();$("pixQr").innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){$("pixQr").textContent="QR indisponível"}
-  if(D.pagamento==="Comprovante enviado")$("erroPag").textContent="Você já mandou um comprovante. Se precisar, pode mandar outro.";
+  if(PC().pagamento==="Comprovante enviado")$("erroPag").textContent="Você já mandou um comprovante. Se precisar, pode mandar outro.";
 }
 $("btCopiaCola").onclick=async()=>{const c=$("btCopiaCola").dataset.codigo;try{await navigator.clipboard.writeText(c);$("btCopiaCola").textContent="✅ COPIADO! COLE NO APP DO BANCO"}catch(e){prompt("Copie o código Pix:",c)}setTimeout(()=>$("btCopiaCola").textContent="📋 COPIAR PIX COPIA E COLA",3000)};
 $("btEscolherComp").onclick=()=>$("arqComprovante").click();
@@ -971,10 +1035,10 @@ $("btEnviarComp").onclick=async()=>{
   if(!arqComp)return;const bt=$("btEnviarComp");bt.disabled=true;bt.textContent="ENVIANDO…";$("erroPag").textContent="";
   try{
     const a=await leArquivo(arqComp);
-    const r=await api("comprovante",{tipo:a.tipo,arquivo:a.b64});
+    const r=await api("comprovante",{tipo:a.tipo,arquivo:a.b64,cota:pagCota==null?1:PC().n});
     if(!r)throw "Sem conexão. Tenta de novo.";
     if(!r.ok)throw r.erro||"Não deu pra enviar.";
-    D.pagamento=r.pagamento||"Comprovante enviado";salva();atualizaPagStatus();
+    PC().pagamento=r.pagamento||"Comprovante enviado";salva();atualizaPagStatus();
     fecha("pagamento");som(990,.15,"triangle",.08);vibra([30,40,30]);
   }catch(e){$("erroPag").textContent=typeof e==="string"?e:"Não deu pra enviar."}
   finally{bt.textContent="ENVIAR COMPROVANTE";bt.disabled=!arqComp}
@@ -1023,10 +1087,24 @@ async function sincroniza(){
     for(let k=naPlanilha;k<locais.length&&k<CONFIG.JOGOS_POR_PESSOA;k++){
       const e=await api("jogo",{jogo:locais[k],indice:k+1});if(!e||!e.ok)break;
     }
+    juntaCotas(r.cotas);salva();
+    for(const c of D.cotas||[]){
+      const sv=(r.cotas||[]).find(x=>x.n===c.n);if(!sv)continue;
+      for(let k=(sv.jogos||[]).length;k<(c.jogos||[]).length&&k<CONFIG.JOGOS_POR_PESSOA;k++){
+        const e=await api("jogo",{jogo:c.jogos[k],indice:k+1,cota:c.n});if(!e||!e.ok)break;
+      }
+    }
     if(D.pendente){const f=await api("farm",D.pendente);if(f){delete D.pendente;salva()}}
   }finally{sincronizando=false}
 }
 function enviaParaBanca(){sincroniza()}
+/* junta as cotas extras da planilha com as deste aparelho (o aparelho pode ter jogo ainda não enviado) */
+function juntaCotas(sv){
+  if(!Array.isArray(sv))return;D.cotas=D.cotas||[];
+  sv.forEach(x=>{const c=D.cotas.find(l=>l.n===x.n);
+    if(!c)D.cotas.push({n:x.n,nome:x.nome,jogos:x.jogos||[],pagamento:x.pagamento});
+    else{c.nome=x.nome;c.pagamento=x.pagamento;if((c.jogos||[]).length<(x.jogos||[]).length)c.jogos=x.jogos}});
+}
 window.addEventListener("online",sincroniza);
 setTimeout(sincroniza,1500);
 async function pegaRanking(){const r=await api("ranking",{});if(r&&r.ranking){D.rankingRemoto=r.ranking;salva()}}
