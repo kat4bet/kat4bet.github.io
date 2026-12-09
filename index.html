@@ -159,7 +159,10 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .topo-dir{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:55%}
 .topo-dir .quem{max-width:100%}
 .bt-jogos{font:900 13px var(--fc);color:var(--roxo);background:linear-gradient(90deg,var(--amarelo),var(--laranja));border:2px solid var(--roxo);box-shadow:3px 3px 0 var(--roxo);padding:7px 12px;border-radius:99px;white-space:nowrap}
-.topo-bts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.bt-rank{display:block;width:100%;max-width:360px;margin-top:12px;font-family:var(--fd);font-size:22px;letter-spacing:1.5px;color:var(--roxo);padding:12px 10px;border-radius:12px;
+  background:linear-gradient(90deg,var(--amarelo),var(--laranja));border:3px solid var(--roxo);box-shadow:5px 5px 0 var(--roxo),0 0 20px #ffd23f88;transition:opacity .2s}
+.bt-rank:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--roxo)}
+.bt-rank.apagado{opacity:.35;pointer-events:none}
 .topo .logo-p{width:min(210px,40vw);flex-shrink:1;min-width:0}
 .bt-jogos:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--roxo)}
 .quem{font:900 13px var(--fc);background:var(--roxo);border:2px solid var(--ciano);color:var(--ciano);padding:6px 10px;border-radius:99px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -233,7 +236,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .placar div{flex:1;text-align:center;background:#1d0830ee;border:2px solid #8a3a9a;border-radius:10px;padding:6px 4px}
 .placar small{display:block;font:900 10px var(--fc);letter-spacing:1.5px;color:var(--txt2);text-transform:uppercase}
 .placar b{font-family:var(--fd);font-weight:400;font-size:24px;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo)}
-.arena{position:relative;width:100%;height:min(46vh,340px);display:grid;place-items:center;margin-top:6px}
+.arena{position:relative;width:100%;height:clamp(180px,calc(100vh - 440px),340px);height:clamp(180px,calc(100dvh - 440px),340px);display:grid;place-items:center;margin-top:6px}
 .tigre-bt{width:min(300px,78vw);height:100%;background:url(img/vice/joia.webp) center bottom/contain no-repeat;filter:drop-shadow(0 8px 14px #0009);transition:transform .06s}
 .tigre-bt{transform-origin:50% 100%}
 .tigre-bt.apertado{background-image:url(img/vice/apertado.webp);transform:scale(1.03,.95)}
@@ -453,7 +456,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 
 <!-- ============ 3 · FARM DE SORTE ============ -->
 <section class="tela" id="farm">
-  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><div class="topo-dir"><div class="topo-bts"><button class="bt-jogos" id="btVerRank">🏆 Ranking</button><button class="bt-jogos" id="btVerJogos">📋 Meus jogos</button></div><span class="quem" id="quem2"></span></div></div>
+  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><div class="topo-dir"><button class="bt-jogos" id="btVerJogos">📋 Meus jogos</button><span class="quem" id="quem2"></span></div></div>
   <div class="coluna">
     <h2 class="titulo">Farm de sorte</h2>
     <p class="sub">Toque no tigrinho e farme sorte pros seus 6 jogos!</p>
@@ -473,6 +476,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
       <div class="combo" id="combo"><img src="img/fx/combo.webp" alt="COMBO"><b id="comboX">x2</b></div>
       <div class="chamada" id="chamada">TOQUE PRA COMEÇAR!</div>
     </div>
+    <button class="bt-rank" id="btVerRank">🏆 VER RANKING DE SORTE</button>
   </div>
 </section>
 
@@ -801,7 +805,7 @@ function montaFarm(){
 function comeca(){
   rodando=true;ptsSessao=0;streak=0;toquesSeg=[];seloAtual="";atualizaSelo(0);
   tokenRodada=null;if(CONFIG.API_URL)api("iniciaFarm",{}).then(r=>{if(r&&r.ok)tokenRodada=r.token});
-  fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="CLICK! CLICK! CLICK!";
+  fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="CLICK! CLICK! CLICK!";$("btVerRank").classList.add("apagado");
   tick();agendaBonus();
 }
 function tick(){
@@ -842,7 +846,7 @@ function trava(botoes,ms){
 function contaGanho(total,ms){ // número subindo enquanto espera
   const ini=performance.now();const passo=t=>{const f=Math.min(1,(t-ini)/ms);$("ganho").textContent="+"+fmt(Math.round(total*(1-Math.pow(1-f,3))))+" de sorte 🍀";if(f<1)requestAnimationFrame(passo)};requestAnimationFrame(passo)}
 function termina(){
-  rodando=false;clearTimeout(bonusTimer);cancelAnimationFrame(raf);$("combo").classList.remove("on");
+  rodando=false;$("btVerRank").classList.remove("apagado");clearTimeout(bonusTimer);cancelAnimationFrame(raf);$("combo").classList.remove("on");
   document.querySelectorAll(".moeda-bonus").forEach(m=>m.remove());
   som(220,.3,"sawtooth",.07);vibra([40,60,40]);
   $("ganho").textContent="+"+fmt(ptsSessao)+" de sorte 🍀";
