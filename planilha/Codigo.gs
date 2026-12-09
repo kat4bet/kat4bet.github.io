@@ -14,7 +14,7 @@ const DEZENAS = 6;
 
 /* ---------- abas ---------- */
 const ABAS = {
-  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6', 'E-mail'],
+  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6', 'E-mail', 'Pagamento', 'Comprovante', 'Comprovante em'],
   Jogos: ['Enviado em', 'Nick', 'Nome', 'Jogo nº', 'Origem', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'Dezenas'],
   Sortes: ['Enviada em', 'Nick', 'Nome', 'Sorte 🍀'],
   Codigos: ['Pedido em', 'E-mail', 'Nome', 'Motivo', 'Resultado']
@@ -35,9 +35,46 @@ function aba(nome) {
   return sh;
 }
 
+/* ---------- configuração do Pix (a Banca preenche a coluna B da aba Config) ---------- */
+const CONFIG_PADRAO = [
+  ['Chave Pix', ''],
+  ['Nome do recebedor', ''],
+  ['Cidade do recebedor', 'SAO PAULO'],
+  ['Valor da cota (R$)', 60],
+  ['Prazo pra pagar', '30/12 às 18h'],
+  ['Pasta dos comprovantes (não mexer)', '']
+];
+function abaConfig() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName('Config');
+  if (!sh) {
+    sh = ss.insertSheet('Config');
+    sh.getRange(1, 1, 1, 2).setValues([['Item', 'Valor']]).setFontWeight('bold').setBackground('#2a0d40').setFontColor('#ffd23f');
+    sh.getRange(2, 1, CONFIG_PADRAO.length, 2).setValues(CONFIG_PADRAO);
+    sh.setColumnWidth(1, 260); sh.setColumnWidth(2, 320);
+  }
+  return sh;
+}
+function lerConfig() {
+  const v = abaConfig().getRange(2, 2, CONFIG_PADRAO.length, 1).getValues().map(l => l[0]);
+  return { chave: String(v[0] || '').trim(), nome: String(v[1] || '').trim(), cidade: String(v[2] || '').trim(), valor: Number(v[3]) || 0, prazo: String(v[4] || '').trim(), pasta: String(v[5] || '').trim() };
+}
+function pastaComprovantes() {
+  const c = lerConfig();
+  if (c.pasta) { try { return DriveApp.getFolderById(c.pasta); } catch (e) {} }
+  const pasta = DriveApp.createFolder('KAT4BET 2027 — Comprovantes');
+  abaConfig().getRange(2 + 5, 2).setValue(pasta.getId());
+  return pasta;
+}
+
+/** Rode uma vez pelo editor pra autorizar o Google Drive (cria a pasta dos comprovantes). */
+function autorizarDrive() { pastaComprovantes(); }
+
 /** Rode esta função uma vez (botão ▶ Executar) pra criar as abas. */
 function prepararPlanilha() {
   Object.keys(ABAS).forEach(aba);
+  abaConfig();
+  validacaoPagamento();
   const padrao = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Página1') || SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Sheet1');
   if (padrao && padrao.getLastRow() === 0) SpreadsheetApp.getActiveSpreadsheet().deleteSheet(padrao);
 }
@@ -53,6 +90,12 @@ function limparTestes() {
   });
 }
 
+/** Lista de opções (Pendente / Pago…) na coluna Pagamento. */
+function validacaoPagamento() {
+  const regra = SpreadsheetApp.newDataValidation().requireValueInList(PAG_OPCOES, true).setAllowInvalid(false).build();
+  aba('Jogadores').getRange(2, COL_PAG, 1000, 1).setDataValidation(regra);
+}
+
 /* ---------- utilitários ---------- */
 function resposta(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
@@ -66,6 +109,8 @@ const MIN_RODADA_MS = 14000; // a rodada tem que ter durado de verdade
 function chave(n) { return limpaNick(n).toLowerCase(); }
 
 const COL_EMAIL = 13; // coluna M da aba Jogadores
+const COL_PAG = 14;   // N: Pendente / Comprovante enviado / Pago / Recusado
+const PAG_OPCOES = ['Pendente', 'Comprovante enviado', 'Pago', 'Recusado'];
 function limpaEmail(e) { return String(e || '').trim().toLowerCase().slice(0, 80); }
 function emailValido(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); }
 
@@ -133,7 +178,7 @@ function cadastra(p) {
   if (acharJogador(nick)) return { ok: false, erro: 'Esse nick já existe. Escolha outro.' };
   const erro = confereCodigo(email, p.codigo);
   if (erro) return { ok: false, erro: erro };
-  aba('Jogadores').appendRow([seguro(nick), seguro(nome), p.pin, new Date(), 0, '', '', '', '', '', '', '', seguro(email)]);
+  aba('Jogadores').appendRow([seguro(nick), seguro(nome), p.pin, new Date(), 0, '', '', '', '', '', '', '', seguro(email), 'Pendente', '', '']);
   return { ok: true, nick: nick, nome: nome, jogos: [], aura: 0 };
 }
 
@@ -152,7 +197,7 @@ function novoPin(p) {
 function dadosDoJogador(nick) {
   const j = acharJogador(nick);
   const jogos = jogosDo(nick).map(l => ({ nums: l.slice(5, 11).map(Number), origem: l[4] === 'Aleatório' ? 'aleatorio' : 'manual' }));
-  return { nick: j.dados[0], jogos: jogos, aura: Number(j.dados[4]) || 0 };
+  return { nick: j.dados[0], jogos: jogos, aura: Number(j.dados[4]) || 0, pagamento: String(j.dados[COL_PAG - 1] || 'Pendente') };
 }
 
 function acharJogador(nick) {
@@ -201,6 +246,7 @@ function doPost(e) {
     if (p.acao === 'codigo') return resposta(enviaCodigo(p));
     if (p.acao === 'cadastro') return resposta(cadastra(p));
     if (p.acao === 'novoPin') return resposta(novoPin(p));
+    if (p.acao === 'config') { const c = lerConfig(); return resposta({ ok: true, chave: c.chave, nome: c.nome, cidade: c.cidade, valor: c.valor, prazo: c.prazo }); }
 
     const a = autentica(p);
     if (a.erro) return resposta({ ok: false, erro: a.erro });
@@ -209,6 +255,19 @@ function doPost(e) {
       const token = Utilities.getUuid();
       CacheService.getScriptCache().put('f:' + token, chave(a.nick) + '|' + Date.now(), 21600);
       return resposta({ ok: true, token: token });
+    }
+
+    if (p.acao === 'comprovante') {
+      const tipos = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' };
+      if (!tipos[p.tipo] || !p.arquivo) return resposta({ ok: false, erro: 'Mande uma foto ou PDF do comprovante.' });
+      const bytes = Utilities.base64Decode(String(p.arquivo));
+      if (bytes.length > 6 * 1024 * 1024) return resposta({ ok: false, erro: 'Arquivo grande demais (máx. 6 MB).' });
+      const j = acharJogador(a.nick);
+      if (String(j.dados[COL_PAG - 1]) === 'Pago') return resposta({ ok: true, pagamento: 'Pago' });
+      const quando = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH-mm');
+      const arq = pastaComprovantes().createFile(Utilities.newBlob(bytes, p.tipo, a.nick + ' - ' + j.dados[1] + ' - ' + quando + '.' + tipos[p.tipo]));
+      aba('Jogadores').getRange(j.linha, COL_PAG, 1, 3).setValues([['Comprovante enviado', arq.getUrl(), new Date()]]);
+      return resposta({ ok: true, pagamento: 'Comprovante enviado' });
     }
 
     if (p.acao === 'login') return resposta(Object.assign({ ok: true, nome: a.nome }, dadosDoJogador(a.nick)));

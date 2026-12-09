@@ -119,6 +119,21 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .pin{letter-spacing:14px;text-align:center;font-size:28px}
 .aviso-spam{margin-top:10px;padding:10px 12px;border-radius:10px;background:#ffd23f;color:#1a0726;font:700 13px/1.4 var(--fc);text-align:left;border:2px solid var(--roxo);box-shadow:3px 3px 0 var(--roxo);animation:pulsaSpam 1.6s ease-in-out 3}
 @keyframes pulsaSpam{50%{transform:scale(1.03)}}
+.pag-status{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:8px;padding:9px 12px;border-radius:12px;font:900 13px var(--fc);border:2px solid var(--roxo);box-shadow:3px 3px 0 var(--roxo);text-align:left}
+.pag-status.pendente{background:#ffd23f;color:#1a0726}
+.pag-status.enviado{background:#3cf0e0;color:#1a0726}
+.pag-status.pago{background:#2e8b3e;color:#fff}
+.pag-status.recusado{background:#ff2f8e;color:#fff}
+.pag-status small{font-weight:800;opacity:.85;display:block}
+.pag-status .mini-bt{flex:0 0 auto;font:900 12px var(--fc);padding:7px 10px;border-radius:8px;background:var(--roxo);color:#fff}
+.pix-valor{font-family:var(--fd);font-size:44px;line-height:1;color:var(--amarelo);text-shadow:3px 3px 0 var(--rosa),5px 5px 0 var(--roxo);margin:6px 0}
+.qr{background:#fff;border-radius:12px;padding:10px;width:200px;height:200px;margin:8px auto;border:3px solid var(--roxo);box-shadow:4px 4px 0 var(--roxo)}
+.qr svg,.qr img{width:100%;height:100%;display:block}
+.pix-info{font:800 12px/1.5 var(--fc);color:var(--txt2);margin-top:4px}
+.pix-info b{color:#fff}
+.passo-pix{display:flex;gap:8px;align-items:flex-start;text-align:left;font:800 13px/1.4 var(--fc);color:#fff;margin-top:10px}
+.passo-pix i{flex:0 0 24px;height:24px;border-radius:50%;background:var(--amarelo);color:var(--roxo);font:900 13px/24px var(--fc);text-align:center;font-style:normal}
+.arquivo-escolhido{font:800 12px var(--fc);color:var(--ciano);margin-top:6px;min-height:16px;word-break:break-all}
 .dica-rot{letter-spacing:0;text-transform:none;opacity:.8}
 .link{display:block;margin:10px auto 0;font:900 13px var(--fc);color:var(--ciano);text-decoration:underline;text-underline-offset:3px}
 
@@ -414,6 +429,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     <div class="card" style="padding:10px;margin-top:8px">
       <div class="info-jogo"><span class="sub" style="margin:0;text-align:left">Sua sorte</span><span class="selo frio" id="farmSelo">Frio</span></div>
     </div>
+    <button class="pag-status pendente" id="pagStatus" style="display:none"></button>
     <div class="bilhetes" id="bilhetes"></div>
     <div class="placar">
       <div><small>Sessão</small><b id="ptsSessao">0</b></div>
@@ -428,6 +444,30 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     </div>
   </div>
 </section>
+
+<!-- pagamento da cota -->
+<div class="modal" id="pagamento">
+  <div class="card" style="text-align:center;max-height:94vh;overflow-y:auto">
+    <h2 class="titulo">Garanta sua cota!</h2>
+    <div id="pagSemConfig" style="display:none"><p class="sub" style="margin-top:12px">A Banca ainda não colocou os dados do Pix. Volte daqui a pouco! 🐯</p></div>
+    <div id="pagConteudo">
+      <div class="pix-valor" id="pixValor">R$ 60,00</div>
+      <p class="sub">Seus 6 jogos só vão pra lotérica com a cota paga.</p>
+      <p class="pix-info" id="pixPrazo"></p>
+      <div class="passo-pix"><i>1</i><span>Pague o Pix pelo app do seu banco: leia o QR ou use o copia e cola.</span></div>
+      <div class="qr" id="pixQr"></div>
+      <button class="bt2" id="btCopiaCola">📋 COPIAR PIX COPIA E COLA</button>
+      <p class="pix-info" id="pixRecebedor"></p>
+      <div class="passo-pix"><i>2</i><span>Mande o comprovante (print ou PDF) aqui pra Banca conferir.</span></div>
+      <input type="file" id="arqComprovante" accept="image/*,application/pdf" style="display:none">
+      <button class="bt2" id="btEscolherComp" style="margin-top:8px">📎 ESCOLHER COMPROVANTE</button>
+      <p class="arquivo-escolhido" id="nomeComp"></p>
+      <p class="erro" id="erroPag"></p>
+      <button class="bt" id="btEnviarComp" disabled style="font-size:21px">ENVIAR COMPROVANTE</button>
+    </div>
+    <button class="link" id="btPagarDepois" style="margin-top:12px">Pagar depois e ir farmar sorte</button>
+  </div>
+</div>
 
 <!-- resultado + ranking -->
 <div class="modal" id="ranking">
@@ -463,6 +503,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
   </div>
 </div>
 
+<script src="js/qrcode.min.js"></script>
 <script>
 /* =========================================================
    CONFIGURAÇÃO
@@ -551,7 +592,7 @@ function entrou(r,pinHash,nome){
   if(D.nick&&D.nick.toLowerCase()!==(r.nick||"").toLowerCase()){D={introVista:1}}
   if(r.jogos&&r.jogos.length>=(D.jogos||[]).length)D.jogos=r.jogos;
   if(r.aura!=null&&r.aura>0)D.aura=Math.max(D.aura||0,r.aura);
-  D.nick=r.nick;D.nome=nome||r.nome||D.nome;D.pinHash=pinHash;D.hv=2;salva();
+  D.nick=r.nick;D.nome=nome||r.nome||D.nome;D.pinHash=pinHash;D.hv=2;if(r.pagamento)D.pagamento=r.pagamento;salva();
   fecha("login");fecha("esqueci");som(880,.1);proximaTela();
 }
 $("btLogin").onclick=async()=>{
@@ -690,7 +731,7 @@ $("btEnviar").onclick=()=>{
   setTimeout(()=>{box.classList.add("pronto");box.classList.remove("treme")},800);
   setTimeout(()=>{$("btProximo").disabled=false},1300);
 };
-$("btProximo").onclick=()=>{fecha("carimbo");if(D.jogos.length>=CONFIG.JOGOS_POR_PESSOA)vai("farm");else montaJogo()};
+$("btProximo").onclick=()=>{fecha("carimbo");if(D.jogos.length>=CONFIG.JOGOS_POR_PESSOA){vai("farm");if(D.pagamento!=="Pago")abrePagamento()}else montaJogo()};
 
 /* =========================================================
    3 · FARM DE SORTE
@@ -712,7 +753,7 @@ function atualizaSelo(p){
 function aura(){return D.aura||0}
 function montaFarm(){
   $("quem2").textContent="🐯 "+(D.nick||"");
-  montaBilhetes();const t=aura();seloAtual="";atualizaSelo(t);
+  montaBilhetes();atualizaPagStatus();const t=aura();seloAtual="";atualizaSelo(t);
   $("ptsTotal").textContent=fmt(t);$("ptsSessao").textContent="0";$("tempo").textContent=CONFIG.SEGUNDOS_FARM;
   $("barraTempo").style.transform="scaleX(1)";$("chamada").textContent="TOQUE PRA COMEÇAR!";
 }
@@ -823,6 +864,67 @@ function mostraRanking(antes){
 }
 
 /* =========================================================
+   PAGAMENTO DA COTA (Pix + comprovante)
+   ========================================================= */
+let PIX=null,arqComp=null;
+const semAcento=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ]/g,"").toUpperCase().trim();
+function campo(id,v){return id+String(v.length).padStart(2,"0")+v}
+function crc16(t){let c=0xFFFF;for(let i=0;i<t.length;i++){c^=t.charCodeAt(i)<<8;for(let k=0;k<8;k++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
+function pixCopiaECola(cfg,txid){
+  const conta=campo("00","br.gov.bcb.pix")+campo("01",cfg.chave);
+  let t=campo("00","01")+campo("26",conta)+campo("52","0000")+campo("53","986");
+  if(cfg.valor>0)t+=campo("54",Number(cfg.valor).toFixed(2));
+  t+=campo("58","BR")+campo("59",semAcento(cfg.nome).slice(0,25)||"BANCA")+campo("60",semAcento(cfg.cidade).slice(0,15)||"SAO PAULO");
+  t+=campo("62",campo("05",txid));t+="6304";return t+crc16(t);
+}
+const fmtReal=v=>Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+function atualizaPagStatus(){
+  const b=$("pagStatus");if(!CONFIG.API_URL||!D.nick){b.style.display="none";return}
+  const st=D.pagamento||"Pendente";b.style.display="flex";
+  const m={"Pendente":["pendente","💰 Cota pendente","Toque pra pagar","PAGAR"],"Comprovante enviado":["enviado","🧾 Comprovante enviado","A Banca está conferindo","VER"],"Pago":["pago","✅ Cota confirmada","Seus jogos vão pra lotérica!",""],"Recusado":["recusado","⚠️ Comprovante recusado","Fala com a Banca ou envie de novo","ENVIAR"]}[st]||["pendente","💰 Cota pendente","","PAGAR"];
+  b.className="pag-status "+m[0];b.innerHTML=`<span>${m[1]}<small>${m[2]}</small></span>${m[3]?`<span class="mini-bt">${m[3]}</span>`:""}`;
+  b.disabled=st==="Pago";
+}
+$("pagStatus").onclick=()=>{if(D.pagamento!=="Pago")abrePagamento()};
+async function abrePagamento(){
+  arqComp=null;$("arqComprovante").value="";$("nomeComp").textContent="";$("erroPag").textContent="";$("btEnviarComp").disabled=true;
+  abre("pagamento");
+  if(!PIX){const r=await api("config",{});if(r&&r.ok)PIX=r}
+  const ok=PIX&&PIX.chave&&PIX.nome;
+  $("pagSemConfig").style.display=ok?"none":"";$("pagConteudo").style.display=ok?"":"none";
+  if(!ok)return;
+  $("pixValor").textContent=fmtReal(PIX.valor||0);
+  $("pixPrazo").innerHTML=PIX.prazo?`Prazo: <b>${PIX.prazo.replace(/</g,"")}</b>`:"";
+  $("pixRecebedor").innerHTML="";$("pixRecebedor").append("Recebedor: ");const nb=document.createElement("b");nb.textContent=PIX.nome;$("pixRecebedor").append(nb);
+  const txid=("KAT4"+semAcento(D.nick).replace(/ /g,"")).slice(0,25);
+  const codigo=pixCopiaECola(PIX,txid);$("btCopiaCola").dataset.codigo=codigo;
+  try{const q=qrcode(0,"M");q.addData(codigo);q.make();$("pixQr").innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){$("pixQr").textContent="QR indisponível"}
+  if(D.pagamento==="Comprovante enviado")$("erroPag").textContent="Você já mandou um comprovante. Se precisar, pode mandar outro.";
+}
+$("btCopiaCola").onclick=async()=>{const c=$("btCopiaCola").dataset.codigo;try{await navigator.clipboard.writeText(c);$("btCopiaCola").textContent="✅ COPIADO! COLE NO APP DO BANCO"}catch(e){prompt("Copie o código Pix:",c)}setTimeout(()=>$("btCopiaCola").textContent="📋 COPIAR PIX COPIA E COLA",3000)};
+$("btEscolherComp").onclick=()=>$("arqComprovante").click();
+$("arqComprovante").onchange=e=>{arqComp=e.target.files[0]||null;$("nomeComp").textContent=arqComp?"📄 "+arqComp.name:"";$("btEnviarComp").disabled=!arqComp;$("erroPag").textContent=""};
+function leArquivo(f){return new Promise((ok,erro)=>{
+  if(f.type==="application/pdf"){if(f.size>5.5*1024*1024)return erro("PDF grande demais (máx. 5 MB).");const r=new FileReader();r.onload=()=>ok({tipo:f.type,b64:String(r.result).split(",")[1]});r.onerror=()=>erro("Não deu pra ler o arquivo.");r.readAsDataURL(f);return}
+  if(!/^image\//.test(f.type))return erro("Mande uma foto ou PDF do comprovante.");
+  const img=new Image();img.onload=()=>{const m=1600,esc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*esc);c.height=Math.round(img.height*esc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);ok({tipo:"image/jpeg",b64:c.toDataURL("image/jpeg",.82).split(",")[1]})};
+  img.onerror=()=>erro("Não deu pra abrir a imagem.");img.src=URL.createObjectURL(f);
+})}
+$("btEnviarComp").onclick=async()=>{
+  if(!arqComp)return;const bt=$("btEnviarComp");bt.disabled=true;bt.textContent="ENVIANDO…";$("erroPag").textContent="";
+  try{
+    const a=await leArquivo(arqComp);
+    const r=await api("comprovante",{tipo:a.tipo,arquivo:a.b64});
+    if(!r)throw "Sem conexão. Tenta de novo.";
+    if(!r.ok)throw r.erro||"Não deu pra enviar.";
+    D.pagamento=r.pagamento||"Comprovante enviado";salva();atualizaPagStatus();
+    fecha("pagamento");som(990,.15,"triangle",.08);vibra([30,40,30]);
+  }catch(e){$("erroPag").textContent=typeof e==="string"?e:"Não deu pra enviar."}
+  finally{bt.textContent="ENVIAR COMPROVANTE";bt.disabled=!arqComp}
+};
+$("btPagarDepois").onclick=()=>fecha("pagamento");
+
+/* =========================================================
    APP NA TELA INICIAL
    ========================================================= */
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
@@ -859,6 +961,7 @@ async function sincroniza(){
   try{
     const r=await api("login",{});
     if(!r||!r.ok)return;
+    if(r.pagamento&&r.pagamento!==D.pagamento){D.pagamento=r.pagamento;salva();atualizaPagStatus()}
     const naPlanilha=(r.jogos||[]).length,locais=D.jogos||[];
     for(let k=naPlanilha;k<locais.length&&k<CONFIG.JOGOS_POR_PESSOA;k++){
       const e=await api("jogo",{jogo:locais[k],indice:k+1});if(!e||!e.ok)break;
