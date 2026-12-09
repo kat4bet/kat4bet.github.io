@@ -216,6 +216,9 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 @keyframes treme2{50%{transform:rotate(8deg) scale(1.2)}}
 .barra-tempo{width:100%;height:14px;border-radius:99px;background:var(--roxo);border:3px solid var(--roxo);overflow:hidden;margin-top:8px;box-shadow:0 0 0 2px var(--rosa)}
 .barra-tempo i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--lilas),var(--rosa),var(--laranja),var(--amarelo));transform-origin:left;border-radius:inherit}
+.botoes-fim{transition:opacity .25s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.botoes-fim.escondido{opacity:0;transform:translateY(14px) scale(.95);pointer-events:none;visibility:hidden}
+.trava.some{opacity:0;transition:opacity .2s}
 .trava{height:6px;border-radius:99px;background:#ffffff22;overflow:hidden;margin-top:12px}
 .trava i{display:block;height:100%;width:100%;background:var(--ciano);transform-origin:left;transform:scaleX(0)}
 .trava i.anda{transition:transform var(--t,2s) linear;transform:scaleX(1)}
@@ -389,7 +392,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
       <div class="ganho" id="ganho">+0</div>
       <p class="sub" id="recorde" style="margin-top:8px"></p>
       <div class="trava"><i id="travaBarra"></i></div>
-      <div class="linha-bts" style="margin-top:12px">
+      <div class="linha-bts botoes-fim" id="botoesFim" style="margin-top:12px">
         <button class="bt2" id="btTentar" disabled>TENTAR NOVAMENTE</button>
         <button class="bt" id="btAura" disabled style="font-size:20px">ENVIAR SORTE 🍀</button>
       </div>
@@ -424,7 +427,7 @@ const CONFIG={
   JOGOS_POR_PESSOA:6,
   DEZENAS_POR_JOGO:6,
   SEGUNDOS_FARM:15,
-  TRAVA_FIM_MS:2000,     // tempo antes de liberar os botões no fim do farm
+  TRAVA_FIM_MS:1600,     // tempo antes de liberar os botões no fim do farm
   MAX_TOQUES_SEG:14      // trava contra autoclicker
 };
 
@@ -657,10 +660,13 @@ function agendaBonus(){clearTimeout(bonusTimer);if(!rodando)return;bonusTimer=se
 
 /* trava os botões por um tempo pra ninguém clicar sem querer */
 function trava(botoes,ms){
-  botoes.forEach(b=>b.disabled=true);
-  const barra=$("travaBarra");barra.classList.remove("anda");void barra.offsetWidth;barra.style.setProperty("--t",ms+"ms");barra.classList.add("anda");
-  setTimeout(()=>botoes.forEach(b=>b.disabled=false),ms);
+  // os botões só aparecem depois da espera (e já prontos pra tocar)
+  const caixa=$("botoesFim");caixa.classList.add("escondido");botoes.forEach(b=>b.disabled=true);
+  const barra=$("travaBarra");barra.parentElement.classList.remove("some");barra.classList.remove("anda");void barra.offsetWidth;barra.style.setProperty("--t",ms+"ms");barra.classList.add("anda");
+  setTimeout(()=>{botoes.forEach(b=>b.disabled=false);caixa.classList.remove("escondido");barra.parentElement.classList.add("some");som(760,.06)},ms);
 }
+function contaGanho(total,ms){ // número subindo enquanto espera
+  const ini=performance.now();const passo=t=>{const f=Math.min(1,(t-ini)/ms);$("ganho").textContent="+"+fmt(Math.round(total*(1-Math.pow(1-f,3))))+" de sorte 🍀";if(f<1)requestAnimationFrame(passo)};requestAnimationFrame(passo)}
 function termina(){
   rodando=false;clearTimeout(bonusTimer);cancelAnimationFrame(raf);$("combo").classList.remove("on");
   document.querySelectorAll(".moeda-bonus").forEach(m=>m.remove());
@@ -670,7 +676,7 @@ function termina(){
   $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua sorte atual (${fmt(r)} 🍀).`:"Sua primeira sorte 🍀! Manda pra Banca 👇"):`Sua melhor sorte: <b>${fmt(r)} 🍀</b>`;
   $("resFim").style.display="";$("resRank").style.display="none";
   $("btAura").textContent="ENVIAR SORTE 🍀";
-  abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS);
+  abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS);contaGanho(ptsSessao,CONFIG.TRAVA_FIM_MS*.8);
 }
 const tg=$("tigre");
 tg.addEventListener("pointerdown",e=>{e.preventDefault();tg.classList.add("apertado");toque(e)});
