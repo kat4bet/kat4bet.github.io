@@ -57,6 +57,11 @@ function resposta(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 function limpaNick(n) { return String(n || '').trim().replace(/\s+/g, ' ').slice(0, 16); }
+function nickValido(n) { return /^[\p{L}\p{N}][\p{L}\p{N} _.\-]{2,15}$/u.test(n); }
+/** Impede que um texto vire fórmula na planilha (=, +, -, @ no começo). */
+function seguro(v) { v = String(v == null ? '' : v); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; }
+const MAX_SORTE = 1600;      // máximo possível numa rodada de 15 s
+const MIN_RODADA_MS = 14000; // a rodada tem que ter durado de verdade
 function chave(n) { return limpaNick(n).toLowerCase(); }
 
 const COL_EMAIL = 13; // coluna M da aba Jogadores
@@ -78,8 +83,11 @@ function enviaCodigo(p) {
   const cache = CacheService.getScriptCache();
   if (cache.get('r:' + email)) return { ok: false, erro: 'Espere 1 minuto pra pedir outro código.' };
   const existe = acharPorEmail(email);
-  if (p.motivo === 'cadastro' && existe) return { ok: false, erro: 'Esse e-mail já tem cadastro (nick ' + existe.dados[0] + '). Se esqueceu o PIN, use "Esqueci meu PIN".' };
+  if (p.motivo === 'cadastro' && existe) return { ok: false, erro: 'Esse e-mail já tem cadastro. Se esqueceu o PIN, use "Esqueci meu PIN".' };
   if (p.motivo === 'pin' && !existe) return { ok: false, erro: 'Não achamos cadastro com esse e-mail.' };
+  const hora = 'g:' + new Date().toISOString().slice(0, 13), pedidos = Number(cache.get(hora) || 0);
+  if (pedidos >= 30) return { ok: false, erro: 'Muitos cadastros nesta hora. Tenta de novo daqui a pouco.' };
+  cache.put(hora, String(pedidos + 1), 3700);
   if (MailApp.getRemainingDailyQuota() < 1) return { ok: false, erro: 'Limite de e-mails do dia atingido. Tenta amanhã ou fala com a Banca.' };
   const codigo = String(Math.floor(100000 + Math.random() * 900000));
   cache.put('c:' + email, codigo, 600); cache.put('t:' + email, '0', 600); cache.put('r:' + email, '1', 60);
@@ -110,13 +118,13 @@ function cadastra(p) {
   const email = limpaEmail(p.email), nick = limpaNick(p.nick), nome = String(p.nome || '').trim().slice(0, 40);
   if (!emailValido(email)) return { ok: false, erro: 'E-mail inválido.' };
   if (nome.length < 3) return { ok: false, erro: 'Coloque seu nome.' };
-  if (nick.length < 3) return { ok: false, erro: 'O nick precisa ter pelo menos 3 letras.' };
+  if (!nickValido(nick)) return { ok: false, erro: 'Nick com 3 a 16 caracteres: letras, números, espaço, _ . ou -' };
   if (!p.pin) return { ok: false, erro: 'Crie um PIN de 4 números.' };
   if (acharPorEmail(email)) return { ok: false, erro: 'Esse e-mail já tem cadastro.' };
   if (acharJogador(nick)) return { ok: false, erro: 'Esse nick já existe. Escolha outro.' };
   const erro = confereCodigo(email, p.codigo);
   if (erro) return { ok: false, erro: erro };
-  aba('Jogadores').appendRow([nick, nome, p.pin, new Date(), 0, '', '', '', '', '', '', '', email]);
+  aba('Jogadores').appendRow([seguro(nick), seguro(nome), p.pin, new Date(), 0, '', '', '', '', '', '', '', seguro(email)]);
   return { ok: true, nick: nick, nome: nome, jogos: [], aura: 0 };
 }
 
@@ -128,6 +136,7 @@ function novoPin(p) {
   const erro = confereCodigo(email, p.codigo);
   if (erro) return { ok: false, erro: erro };
   aba('Jogadores').getRange(j.linha, 3).setValue(p.pin);
+  CacheService.getScriptCache().removeAll(['b:' + chave(j.dados[0]), 'e:' + chave(j.dados[0])]);
   return Object.assign({ ok: true, nome: j.dados[1] }, dadosDoJogador(j.dados[0]));
 }
 
@@ -146,17 +155,25 @@ function acharJogador(nick) {
   return null;
 }
 
-/** Confere nick + PIN (o cadastro é feito antes, com e-mail). */
+/** Confere nick + PIN. 5 PINs errados seguidos bloqueiam o nick por 15 minutos. */
 function autentica(p) {
   const nick = limpaNick(p.nick);
   if (nick.length < 3 || !p.pin) return { erro: 'Nick ou PIN inválido.' };
+  const cache = CacheService.getScriptCache(), k = chave(nick);
+  if (cache.get('b:' + k)) return { erro: 'Muitas tentativas erradas. Espere 15 minutos ou use "Esqueci meu PIN".' };
   const j = acharJogador(nick);
   if (!j) return { erro: 'Nick não encontrado. É sua primeira vez? Crie seu cadastro.' };
   if (!j.dados[2]) { // a Banca apagou o PIN: o próximo login define um novo
     aba('Jogadores').getRange(j.linha, 3).setValue(p.pin);
     return { ok: true, nick: j.dados[0], nome: j.dados[1] };
   }
-  if (j.dados[2] !== p.pin) return { erro: 'PIN errado. Esqueceu? Toque em "Esqueci meu PIN".' };
+  if (j.dados[2] !== p.pin) {
+    const erros = Number(cache.get('e:' + k) || 0) + 1;
+    if (erros >= 5) { cache.put('b:' + k, '1', 900); cache.remove('e:' + k); return { erro: 'Muitas tentativas erradas. Espere 15 minutos ou use "Esqueci meu PIN".' }; }
+    cache.put('e:' + k, String(erros), 900);
+    return { erro: 'PIN errado. Esqueceu? Toque em "Esqueci meu PIN".' };
+  }
+  cache.remove('e:' + k);
   return { ok: true, nick: j.dados[0], nome: j.dados[1] };
 }
 
@@ -179,6 +196,12 @@ function doPost(e) {
     const a = autentica(p);
     if (a.erro) return resposta({ ok: false, erro: a.erro });
 
+    if (p.acao === 'iniciaFarm') { // marca o começo da rodada
+      const token = Utilities.getUuid();
+      CacheService.getScriptCache().put('f:' + token, chave(a.nick) + '|' + Date.now(), 21600);
+      return resposta({ ok: true, token: token });
+    }
+
     if (p.acao === 'login') return resposta(Object.assign({ ok: true, nome: a.nome }, dadosDoJogador(a.nick)));
 
     if (p.acao === 'jogo') {
@@ -189,14 +212,20 @@ function doPost(e) {
       if (ja.length >= JOGOS_POR_PESSOA) return resposta({ ok: false, erro: 'Você já enviou os 6 jogos.' });
       const j = acharJogador(a.nick);
       const texto = unicos.map(n => String(n).padStart(2, '0')).join(' ');
-      aba('Jogos').appendRow([new Date(), a.nick, j.dados[1], ja.length + 1, p.jogo.origem === 'aleatorio' ? 'Aleatório' : 'Manual']
+      aba('Jogos').appendRow([new Date(), seguro(a.nick), seguro(j.dados[1]), ja.length + 1, p.jogo.origem === 'aleatorio' ? 'Aleatório' : 'Manual']
         .concat(unicos).concat([texto]));
       aba('Jogadores').getRange(j.linha, 6 + ja.length + 1).setValue(texto); // Jogo 1..6 na linha do jogador
       return resposta({ ok: true, indice: ja.length + 1 });
     }
 
     if (p.acao === 'farm') {
-      const pts = Math.max(0, Math.min(5000, Math.round(Number(p.pts) || 0))); // trava valores absurdos
+      const pts = Math.round(Number(p.pts) || 0);
+      if (pts < 0 || pts > MAX_SORTE) return resposta({ ok: false, erro: 'Sorte fora do possível.' });
+      const cache = CacheService.getScriptCache(), rodada = p.token && cache.get('f:' + p.token);
+      if (!rodada) return resposta({ ok: false, erro: 'Rodada não validada. Jogue de novo.' });
+      const [dono, inicio] = rodada.split('|');
+      if (dono !== chave(a.nick) || Date.now() - Number(inicio) < MIN_RODADA_MS) return resposta({ ok: false, erro: 'Rodada inválida.' });
+      cache.remove('f:' + p.token); // cada rodada só pode ser enviada uma vez
       const j = acharJogador(a.nick);
       // ignora envio repetido (mesmo nick e mesma sorte em menos de 20 segundos)
       const sh = aba('Sortes'), ult = sh.getLastRow();
@@ -205,7 +234,7 @@ function doPost(e) {
         const agora = Date.now();
         if (ultimas.some(l => chave(l[1]) === chave(a.nick) && Number(l[3]) === pts && agora - new Date(l[0]).getTime() < 20000)) return resposta({ ok: true, repetido: true });
       }
-      sh.appendRow([new Date(), a.nick, j.dados[1], pts]);
+      sh.appendRow([new Date(), seguro(a.nick), seguro(j.dados[1]), pts]);
       if (pts > (Number(j.dados[4]) || 0)) {
         aba('Jogadores').getRange(j.linha, 5, 1, 2).setValues([[pts, new Date()]]);
       }

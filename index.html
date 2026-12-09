@@ -576,7 +576,7 @@ $("btCriar").onclick=async()=>{
   const nome=$("nome").value.trim().replace(/\s+/g," "),email=$("email").value.trim().toLowerCase();
   const codigo=$("codigoCad").value,nick=$("nickCad").value.trim().replace(/\s+/g," "),pin=$("pinCad").value;
   if(!/^\d{6}$/.test(codigo))return $("erroCad2").textContent="O código tem 6 números.";
-  if(nick.length<3)return $("erroCad2").textContent="O nick precisa ter pelo menos 3 letras.";
+  if(!/^[\p{L}\p{N}][\p{L}\p{N} _.\-]{2,15}$/u.test(nick))return $("erroCad2").textContent="Nick com 3 a 16 caracteres: letras, números, espaço, _ . ou -";
   if(!/^\d{4}$/.test(pin))return $("erroCad2").textContent="O PIN tem que ter 4 números.";
   const h=await hashPin(pin);
   const r=await pede($("btCriar"),"erroCad2","cadastro",{nome,email,codigo,nick,pin:h},"Criando cadastro…");
@@ -691,7 +691,7 @@ $("btProximo").onclick=()=>{fecha("carimbo");if(D.jogos.length>=CONFIG.JOGOS_POR
 /* =========================================================
    3 · FARM DE SORTE
    ========================================================= */
-let rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
+let tokenRodada=null,rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
 function selo(p){return p>1000?["bencao","Abençoado pela Banca"]:p>=500?["fogo","Pegando fogo"]:p>=200?["morno","Morno"]:["frio","Frio"]}
 let seloAtual="",bilheteVez=0;
 const NOME_SELO={frio:"Frio",morno:"Morno",fogo:"Fogo",bencao:"Abençoado"};
@@ -714,6 +714,7 @@ function montaFarm(){
 }
 function comeca(){
   rodando=true;ptsSessao=0;streak=0;toquesSeg=[];seloAtual="";atualizaSelo(0);
+  tokenRodada=null;if(CONFIG.API_URL)api("iniciaFarm",{}).then(r=>{if(r&&r.ok)tokenRodada=r.token});
   fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="CLICK! CLICK! CLICK!";
   tick();agendaBonus();
 }
@@ -772,9 +773,16 @@ tg.addEventListener("pointerdown",e=>{e.preventDefault();tg.classList.add("apert
 $("btTentar").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
 $("btAura").onclick=async()=>{
   if($("btAura").disabled)return;$("btAura").disabled=true;$("btTentar").disabled=true;$("btAura").textContent="ENVIANDO…";
+  if(CONFIG.API_URL){
+    if(!tokenRodada){$("recorde").textContent="Essa rodada não foi validada (sem internet no começo). Jogue de novo.";$("btTentar").disabled=false;$("btAura").textContent="ENVIAR SORTE 🍀";return}
+    const r=await api("farm",{pts:ptsSessao,token:tokenRodada});
+    if(r&&!r.ok){$("recorde").textContent=r.erro;$("btTentar").disabled=false;$("btAura").textContent="ENVIAR SORTE 🍀";return}
+    if(!r)D.pendente={pts:ptsSessao,token:tokenRodada}; // sem internet: reenvia depois
+    tokenRodada=null;
+  }
   const antes=posicao();
-  D.aura=Math.max(aura(),ptsSessao);salva();   // no ranking vale a maior aura enviada
-  enviaFarm(ptsSessao);som(990,.15,"triangle",.08);vibra(30);
+  D.aura=Math.max(aura(),ptsSessao);salva();   // no ranking vale a maior sorte enviada
+  som(990,.15,"triangle",.08);vibra(30);
   await pegaRanking();mostraRanking(antes);
 };
 $("btDeNovo").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
@@ -851,11 +859,10 @@ async function sincroniza(){
     for(let k=naPlanilha;k<locais.length&&k<CONFIG.JOGOS_POR_PESSOA;k++){
       const e=await api("jogo",{jogo:locais[k],indice:k+1});if(!e||!e.ok)break;
     }
-    if((D.aura||0)>(r.aura||0))await api("farm",{pts:D.aura});
+    if(D.pendente){const f=await api("farm",D.pendente);if(f){delete D.pendente;salva()}}
   }finally{sincronizando=false}
 }
 function enviaParaBanca(){sincroniza()}
-function enviaFarm(pts){api("farm",{pts}).then(r=>{if(!r||!r.ok)setTimeout(sincroniza,3000)})}
 window.addEventListener("online",sincroniza);
 setTimeout(sincroniza,1500);
 async function pegaRanking(){const r=await api("ranking",{});if(r&&r.ranking){D.rankingRemoto=r.ranking;salva()}}
