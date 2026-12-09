@@ -150,6 +150,43 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .passo-pix{display:flex;gap:8px;align-items:flex-start;text-align:left;font:800 13px/1.4 var(--fc);color:#fff;margin-top:10px}
 .passo-pix i{flex:0 0 24px;height:24px;border-radius:50%;background:var(--amarelo);color:var(--roxo);font:900 13px/24px var(--fc);text-align:center;font-style:normal}
 .arquivo-escolhido{font:800 12px var(--fc);color:var(--ciano);margin-top:6px;min-height:16px;word-break:break-all}
+/* navegação de baixo */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:12;display:none;justify-content:space-around;background:#1a0726f2;border-top:2px solid var(--rosa);padding:7px 4px max(9px,env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+.nav.on{display:flex}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:1px;font:900 11px var(--fc);color:#b9a0c9;width:25%;padding:2px 0}
+.nav button span{font-size:22px;line-height:1.1;filter:grayscale(.6);opacity:.7;transition:transform .15s}
+.nav button.on{color:var(--amarelo)}
+.nav button.on span{filter:none;opacity:1;transform:scale(1.15)}
+.nav.travada button{opacity:.35;pointer-events:none}
+.tela.com-nav{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+.topo-mini{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:460px;margin-bottom:6px}
+.topo-mini img{width:min(130px,34vw)}
+/* início */
+.ini-card{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;margin-top:10px}
+.ini-lbl{font:900 11px var(--fc);letter-spacing:1.5px;color:var(--txt2);text-transform:uppercase}
+.ini-big{font-family:var(--fd);font-size:30px;line-height:1.1;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo)}
+.ini-card .mini-bt{flex:0 0 auto;font:900 12px var(--fc);padding:8px 12px;border-radius:8px;background:var(--roxo);color:#fff}
+.contagem{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.contagem div{background:var(--roxo);border:2px solid var(--amarelo);border-radius:8px;padding:4px 9px;text-align:center;font:900 10px var(--fc);color:var(--txt2);min-width:52px}
+.contagem b{display:block;font-family:var(--fd);font-weight:400;font-size:24px;color:#fff;line-height:1.1}
+/* farm distribuído */
+#farm .coluna{flex:1;min-height:0;justify-content:space-between}
+.sorte-rodada{text-align:center;margin-top:6px}
+.sorte-rodada small{display:block;font:900 11px var(--fc);letter-spacing:2px;color:var(--txt2);text-transform:uppercase;text-shadow:0 1px 2px #000}
+.sorte-rodada b{display:block;font-family:var(--fd);font-weight:400;font-size:clamp(46px,8vh,64px);line-height:1;color:var(--amarelo);text-shadow:4px 4px 0 var(--rosa),7px 7px 0 var(--roxo)}
+#farm .arena{flex:1;height:auto;min-height:170px;margin-top:4px}
+.top3{width:100%;margin-top:8px;padding:8px 10px;border-radius:14px;background:#1a072699;border:2px solid #ff2f8e88;backdrop-filter:blur(3px)}
+.top3-tit{font:900 11px var(--fc);letter-spacing:2px;color:var(--amarelo);text-transform:uppercase;text-align:center;margin-bottom:4px}
+.top3 li{display:flex;align-items:center;gap:8px;list-style:none;padding:3px 4px;font:900 14px var(--fc);color:#fff}
+.top3 .p{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:900 12px var(--fc);color:var(--roxo);flex:0 0 auto}
+.top3 li:nth-child(1) .p{background:var(--amarelo)}.top3 li:nth-child(2) .p{background:#e6dff0}.top3 li:nth-child(3) .p{background:#ff9a5a}
+.top3 .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top3 .v{color:var(--amarelo)}
+.top3 li.eu .n{color:var(--ciano)}
+.top3-vazio{font:800 12px var(--fc);color:var(--txt2);text-align:center;padding:4px}
+.passo-cad{font:900 12px var(--fc);color:var(--txt2);text-align:center;margin-top:2px}
+.aviso-spam.curto{animation:none;padding:7px 10px;font-size:12px}
+.fecha-x{position:absolute;z-index:3;right:10px;top:8px;font:900 24px/1 var(--fc);color:#fffa;padding:4px 8px}
 .dica-rot{letter-spacing:0;text-transform:none;opacity:.8}
 .link{display:block;margin:10px auto 0;font:900 13px var(--fc);color:var(--ciano);text-decoration:underline;text-underline-offset:3px}
 
@@ -186,7 +223,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .escolhidas{display:flex;gap:6px;justify-content:center;padding:0 8px 10px;min-height:46px}
 .bola{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 15px/1 var(--fc);color:var(--roxo);background:linear-gradient(#ffe08a,#ff9a3d 55%,#ff5fa8);border:3px solid var(--roxo);box-shadow:2px 2px 0 var(--roxo)}
 .bola.vazia{background:#f6e3ea;border:2px dashed #e7a3bf;box-shadow:none;color:transparent}
-.tigre-dados{position:fixed;right:-10px;bottom:0;width:min(230px,58vw);aspect-ratio:1;z-index:15;pointer-events:none;background:url(img/vice/dados_a.webp) center bottom/contain no-repeat;transform:translateY(110%);transition:transform .35s cubic-bezier(.2,1.3,.4,1);filter:drop-shadow(0 6px 12px #000a)}
+.tigre-dados{position:fixed;right:-10px;bottom:64px;width:min(230px,58vw);aspect-ratio:1;z-index:15;pointer-events:none;background:url(img/vice/dados_a.webp) center bottom/contain no-repeat;transform:translateY(calc(100% + 90px));transition:transform .35s cubic-bezier(.2,1.3,.4,1);filter:drop-shadow(0 6px 12px #000a)}
 .tigre-dados.on{transform:none}
 .tigre-dados.chacoalha{animation:chacoalha .18s linear infinite}
 @keyframes chacoalha{0%,100%{rotate:0deg}25%{rotate:-4deg;translate:-3px 0}75%{rotate:4deg;translate:3px 0}}
@@ -341,7 +378,6 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     <img class="intro-tigre" id="introTigre" src="img/vice/joia.webp" alt="">
     <div class="intro-base">
       <button class="bt" id="btEntrar">FAÇA SEUS JOGOS</button>
-      <button class="link" id="btInstalar" style="display:none;margin-top:12px">📲 Salvar o app na tela inicial</button>
     </div>
   </div>
 </section>
@@ -359,11 +395,12 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
       <p class="erro" id="erroLogin"></p>
       <button class="bt" id="btLogin">ENTRAR</button>
       <button class="link" id="btEsqueci">Esqueci meu PIN</button>
-      <button class="bt2" id="btIrCadastro" style="margin-top:14px">PRIMEIRA VEZ? CRIAR CADASTRO</button>
+      <button class="link" id="btIrCadastro">Primeira vez? Criar cadastro</button>
     </div>
     <!-- cadastro -->
     <div id="modoCadastro" style="display:none">
       <h2 class="titulo">Criar cadastro</h2>
+      <p class="passo-cad" id="passoCad">Passo 1 de 2</p>
       <div id="cad1">
         <p class="rot">Nome <small class="dica-rot">(só a Banca vê)</small></p>
         <input class="campo" id="nome" maxlength="40" autocomplete="name" placeholder="Ex.: João da Silva">
@@ -374,7 +411,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
       </div>
       <div id="cad2" style="display:none">
         <p class="sub" id="cadEnviado" style="text-align:left;margin-top:8px"></p>
-        <div class="aviso-spam">📬 <b>Não chegou?</b> Olhe a caixa de <b>SPAM</b> e <b>Promoções</b>. O e-mail vem de <b>KAT4BET 2027</b>. Se estiver no spam, marque "Não é spam".</div>
+        <div class="aviso-spam curto">📬 Não chegou? Olhe o <b>spam</b> e marque "Não é spam".</div>
         <p class="rot">Código do e-mail</p>
         <input class="campo pin" id="codigoCad" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000">
         <p class="rot">Nickname <small class="dica-rot">(aparece no ranking)</small></p>
@@ -383,7 +420,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
         <input class="campo pin" id="pinCad" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••">
         <p class="erro" id="erroCad2"></p>
         <button class="bt" id="btCriar">CRIAR CADASTRO</button>
-        <button class="link" id="btReenviarCad">Não chegou? Reenviar código</button>
+        <button class="link" id="btReenviarCad">Reenviar código</button>
       </div>
       <button class="link" id="btIrEntrar" style="margin-top:14px">Já tenho cadastro</button>
     </div>
@@ -402,17 +439,16 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 <!-- esqueci o PIN -->
 <div class="modal" id="esqueci">
   <div class="card" style="text-align:center">
-    <img src="img/vice/ceo.webp" alt="" style="width:150px;margin:0 auto">
-    <h2 class="titulo" style="margin-top:6px">Esqueceu o PIN?</h2>
+    <h2 class="titulo">Esqueceu o PIN?</h2>
     <div id="esq1">
-      <p class="sub" style="margin-top:8px">Digite o e-mail do seu cadastro. A gente manda um código.</p>
+      <p class="sub" style="margin-top:8px">Digite o e-mail do cadastro.</p>
       <input class="campo" id="emailEsq" type="email" inputmode="email" maxlength="80" autocomplete="email" placeholder="voce@email.com" style="margin-top:10px">
       <p class="erro" id="erroEsq1"></p>
       <button class="bt" id="btCodigoEsq" style="font-size:21px">ENVIAR CÓDIGO</button>
     </div>
     <div id="esq2" style="display:none">
       <p class="sub" id="esqEnviado" style="margin-top:8px"></p>
-      <div class="aviso-spam">📬 <b>Não chegou?</b> Olhe a caixa de <b>SPAM</b> e <b>Promoções</b>. O e-mail vem de <b>KAT4BET 2027</b>. Se estiver no spam, marque "Não é spam".</div>
+      <div class="aviso-spam curto">📬 Não chegou? Olhe o <b>spam</b> e marque "Não é spam".</div>
       <p class="rot">Código do e-mail</p>
       <input class="campo pin" id="codigoEsq" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000">
       <p class="rot">Novo PIN (4 números)</p>
@@ -427,12 +463,11 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 
 <!-- ============ 2 · FAÇA SEUS JOGOS ============ -->
 <section class="tela" id="jogos">
-  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><span class="quem" id="quem1"></span></div>
   <div class="coluna">
-    <h2 class="titulo" id="tituloJogos">Faça seus jogos</h2>
+    <h2 class="titulo" id="tituloJogos" style="display:none"></h2>
     <div class="passos" id="passos"></div>
     <div class="cartela">
-      <div class="cartela-topo"><div class="nav-jogo"><button class="seta" id="setaAnt" aria-label="Jogo anterior">‹</button><b id="nomeJogo">JOGO 1</b><button class="seta" id="setaProx" aria-label="Próximo jogo">›</button></div><span><span id="qtd">0</span>/6</span></div>
+      <div class="cartela-topo"><div class="nav-jogo"><button class="seta" id="setaAnt" aria-label="Jogo anterior">‹</button><b id="nomeJogo">JOGO 1</b><button class="seta" id="setaProx" aria-label="Próximo jogo">›</button></div><button class="seta" id="btLimpar" aria-label="Limpar" title="Limpar">🧹</button></div>
       <div class="grade" id="grade"></div>
       <div class="escolhidas" id="escolhidas"></div>
     </div>
@@ -441,10 +476,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
       <button class="bt" id="btVoltarJogo">VOLTAR AO JOGO</button>
     </div>
     <div class="acoes" id="acoesJogo">
-      <div class="linha-bts">
-        <button class="bt2" id="btAleatorio">🎲 TIGRINHO ESCOLHE</button>
-        <button class="bt2" id="btLimpar">LIMPAR</button>
-      </div>
+      <button class="bt2" id="btAleatorio">🎲 TIGRINHO ESCOLHE</button>
       <button class="bt" id="btEnviar" disabled>ESCOLHA 6 DEZENAS</button>
     </div>
     <button class="link" id="btSairCota" style="display:none">‹ Terminar depois</button>
@@ -463,31 +495,63 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
   </div>
 </div>
 
-<!-- ============ 3 · FARM DE SORTE ============ -->
-<section class="tela" id="farm">
-  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><div class="topo-dir"><button class="bt-jogos" id="btVerJogos">📋 Meus jogos</button><span class="quem" id="quem2"></span></div></div>
+<!-- ============ 4 · INÍCIO ============ -->
+<section class="tela com-nav" id="inicio">
+  <div class="topo-mini"><img src="img/vice/logo.webp" alt="KAT4BET"><span class="quem" id="quemIni"></span></div>
   <div class="coluna">
-    <h2 class="titulo">Farm de sorte</h2>
-    <p class="sub">Toque no tigrinho e farme sorte pros seus 6 jogos!</p>
-    <div class="card" style="padding:10px;margin-top:8px">
-      <div class="info-jogo"><span class="sub" style="margin:0;text-align:left">Sua sorte</span><span class="selo frio" id="farmSelo">Frio</span></div>
-    </div>
-    <button class="pag-status pendente" id="pagStatus" style="display:none"></button>
+    <h2 class="titulo" id="oiIni">Fala!</h2>
+    <button class="pag-status pendente ini-card" id="pagStatus" style="display:none"></button>
+    <div class="card ini-card"><div><div class="ini-lbl">Sua melhor sorte</div><div class="ini-big" id="iniSorte">—</div></div><span class="selo frio" id="farmSelo">Frio</span></div>
+    <button class="card ini-card" id="iniRank"><div><div class="ini-lbl">Ranking de sorte</div><div class="ini-big" id="iniPos">—</div></div><span class="mini-bt">VER</span></button>
+    <div class="card" style="text-align:center;margin-top:10px"><div class="ini-lbl">Falta pro sorteio</div><div class="contagem" id="contagem"></div></div>
+    <button class="link" id="btInstalar" style="display:none;margin-top:14px">📲 Salvar o app na tela inicial</button>
+  </div>
+</section>
+
+<!-- ============ 5 · MEUS JOGOS ============ -->
+<section class="tela com-nav" id="meus">
+  <div class="coluna">
+    <h2 class="titulo">Meus jogos</h2>
+    <p class="sub" style="margin:2px 0 10px">Registrados na Banca ✅</p>
+    <div id="listaMeus" style="width:100%"></div>
+    <button class="bt2 bt-nova-cota" id="btNovaCota" style="margin-top:14px">➕ COTA PRA OUTRA PESSOA</button>
+  </div>
+</section>
+
+<!-- ============ 6 · FARM DE SORTE ============ -->
+<section class="tela com-nav" id="farm">
+  <div class="coluna">
     <div class="bilhetes" id="bilhetes"></div>
-    <div class="placar">
-      <div><small>Sessão</small><b id="ptsSessao">0</b></div>
-      <div><small>Sorte 🍀</small><b id="ptsTotal">0</b></div>
-      <div><small>Tempo</small><b id="tempo">15</b></div>
-    </div>
+    <div class="sorte-rodada"><small>Sorte da rodada</small><b id="ptsSessao">0</b></div>
     <div class="barra-tempo"><i id="barraTempo"></i></div>
     <div class="arena" id="arena">
       <button class="tigre-bt" id="tigre" aria-label="Tocar no tigrinho"></button>
       <div class="combo" id="combo"><img src="img/fx/combo.webp" alt="COMBO"><b id="comboX">x2</b></div>
       <div class="chamada" id="chamada">TOQUE PRA COMEÇAR!</div>
     </div>
-    <button class="bt-rank" id="btVerRank">🏆 VER RANKING DE SORTE</button>
+    <div class="top3"><div class="top3-tit">🏆 Top 3 de sorte</div><ol id="top3"></ol></div>
   </div>
 </section>
+
+<!-- ============ 7 · RANKING ============ -->
+<section class="tela com-nav" id="rank">
+  <div class="coluna">
+    <h2 class="titulo">Ranking de Sorte 🍀</h2>
+    <div class="card" style="text-align:center;margin-top:10px">
+      <div class="ini-lbl">Sua posição</div>
+      <div class="posicao" style="margin:2px 0"><b id="minhaPos">—</b><span class="subiu" id="subiu" style="display:none">▲ 0</span></div>
+    </div>
+    <div class="card" style="margin-top:10px"><ol class="lista" id="listaRank"></ol></div>
+    <p class="aviso-rank">Vale a maior sorte 🍀 que você já enviou.</p>
+  </div>
+</section>
+
+<nav class="nav" id="nav">
+  <button data-aba="inicio"><span>🏠</span>Início</button>
+  <button data-aba="meus"><span>🎟️</span>Jogos</button>
+  <button data-aba="farm"><span>🐯</span>Farm</button>
+  <button data-aba="rank"><span>🏆</span>Ranking</button>
+</nav>
 
 <!-- explicação antes do farm -->
 <div class="modal" id="explicaFarm">
@@ -501,25 +565,25 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 
 <!-- pagamento da cota -->
 <div class="modal" id="pagamento">
-  <div class="card" style="text-align:center;max-height:94vh;overflow-y:auto">
+  <div class="card" style="text-align:center;max-height:94vh;overflow-y:auto;position:relative">
+    <button class="fecha-x" id="btPagarDepois" aria-label="Fechar">✕</button>
     <h2 class="titulo" id="tituloPag">Garanta sua cota!</h2>
     <div id="pagSemConfig" style="display:none"><p class="sub" style="margin-top:12px">A Banca ainda não colocou os dados do Pix. Volte daqui a pouco! 🐯</p></div>
     <div id="pagConteudo">
       <div class="pix-valor" id="pixValor">R$ 60,00</div>
-      <p class="sub" id="subPag">Seus 6 jogos só vão pra lotérica com a cota paga.</p>
       <p class="pix-info" id="pixPrazo"></p>
-      <div class="passo-pix"><i>1</i><span>Pague o Pix pelo app do seu banco: leia o QR ou use o copia e cola.</span></div>
+      <p class="sub" id="subPag" style="display:none"></p>
+      <div class="passo-pix"><i>1</i><span>Pague o Pix</span></div>
       <div class="qr" id="pixQr"></div>
-      <button class="bt2" id="btCopiaCola">📋 COPIAR PIX COPIA E COLA</button>
+      <button class="bt2" id="btCopiaCola">📋 COPIAR PIX</button>
       <p class="pix-info" id="pixRecebedor"></p>
-      <div class="passo-pix"><i>2</i><span>Mande o comprovante (print ou PDF) aqui pra Banca conferir.</span></div>
+      <div class="passo-pix"><i>2</i><span>Mande o comprovante (print ou PDF)</span></div>
       <input type="file" id="arqComprovante" accept="image/*,application/pdf" style="display:none">
       <button class="bt2" id="btEscolherComp" style="margin-top:8px">📎 ESCOLHER COMPROVANTE</button>
       <p class="arquivo-escolhido" id="nomeComp"></p>
       <p class="erro" id="erroPag"></p>
       <button class="bt" id="btEnviarComp" disabled style="font-size:21px">ENVIAR COMPROVANTE</button>
     </div>
-    <button class="link" id="btPagarDepois" style="margin-top:12px">Pagar depois e ir farmar sorte</button>
   </div>
 </div>
 
@@ -536,27 +600,9 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
         <button class="bt" id="btAura" disabled style="font-size:20px">ENVIAR SORTE 🍀</button>
       </div>
     </div>
-    <div id="resRank" style="display:none">
-      <h2 class="titulo">Ranking de Sorte 🍀</h2>
-      <div class="posicao"><span class="sub" style="margin:0">Sua posição</span><b id="minhaPos">1º</b><span class="subiu" id="subiu">▲ 0</span></div>
-      <ol class="lista" id="listaRank"></ol>
-      <p class="aviso-rank" id="avisoRank"></p>
-      <button class="bt" id="btDeNovo" style="margin-top:14px;font-size:21px" disabled>FARMAR DE NOVO</button>
-      <button class="bt2" id="btMeusJogos" style="margin-top:10px">MEUS JOGOS</button>
-    </div>
   </div>
 </div>
 
-<!-- meus jogos enviados -->
-<div class="modal" id="meusJogos">
-  <div class="card" style="text-align:center;max-height:92vh;overflow-y:auto">
-    <h2 class="titulo">Jogos feitos</h2>
-    <p class="sub" style="margin-top:4px">Registrados na Banca ✅</p>
-    <div id="listaMeus" style="margin-top:12px"></div>
-    <button class="bt2 bt-nova-cota" id="btNovaCota">➕ COTA PRA OUTRA PESSOA</button>
-    <button class="bt" id="btFechaMeus" style="margin-top:12px;font-size:21px">VOLTAR</button>
-  </div>
-</div>
 <!-- cota extra (pra quem não tem e-mail) -->
 <div class="modal" id="novaCota">
   <div class="card" style="text-align:center">
@@ -607,13 +653,26 @@ const dz=n=>String(n).padStart(2,"0");
    NAVEGAÇÃO
    ========================================================= */
 const $=id=>document.getElementById(id);
-function vai(id){$("tigreDados").classList.remove("on");document.querySelectorAll(".tela").forEach(t=>t.classList.toggle("on",t.id===id));if(id==="jogos")montaJogo();if(id==="farm"){montaFarm();$("explicaSeg").textContent=CONFIG.SEGUNDOS_FARM;abre("explicaFarm")}}
+const COM_NAV=["inicio","meus","farm","rank"];
+function vai(id){
+  $("tigreDados").classList.remove("on");document.querySelectorAll(".tela").forEach(t=>t.classList.toggle("on",t.id===id));
+  // barra de baixo: nas telas de dentro e ao fazer a cota de outra pessoa
+  const comNav=COM_NAV.includes(id)||(id==="jogos"&&cotaAtual!=null);
+  $("nav").classList.toggle("on",comNav);$("jogos").classList.toggle("com-nav",id==="jogos"&&comNav);
+  const aba=id==="jogos"?"meus":id;document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.aba===aba));
+  if(id==="jogos")montaJogo();
+  if(id==="inicio")montaInicio();
+  if(id==="meus")montaMeus();
+  if(id==="rank")abreRanking();
+  if(id==="farm"){montaFarm();if(!D.explicaVista){D.explicaVista=1;salva();$("explicaSeg").textContent=CONFIG.SEGUNDOS_FARM;abre("explicaFarm")}}
+}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{if(rodando)return;som(620,.05);cotaAtual=null;vai(b.dataset.aba)});
 function abre(id){$(id).classList.add("on")}
 function fecha(id){$(id).classList.remove("on")}
 function proximaTela(){
   if(!D.nick||!D.pinHash){modoLogin("entrar");abre("login");return}
   const feitos=(D.jogos||[]).length;
-  vai(feitos>=CONFIG.JOGOS_POR_PESSOA?"farm":"jogos");
+  vai(feitos>=CONFIG.JOGOS_POR_PESSOA?"inicio":"jogos");
 }
 
 /* grana caindo */
@@ -646,7 +705,7 @@ const soNum=(id,n)=>$(id).addEventListener("input",e=>e.target.value=e.target.va
 soNum("pin",4);soNum("pinCad",4);soNum("pinEsq",4);soNum("codigoCad",6);soNum("codigoEsq",6);
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 function modoLogin(m){$("modoEntrar").style.display=m==="entrar"?"":"none";$("modoCadastro").style.display=m==="cadastro"?"":"none";
-  if(m==="cadastro"){$("cad1").style.display="";$("cad2").style.display="none"}
+  if(m==="cadastro"){$("cad1").style.display="";$("cad2").style.display="none";$("passoCad").textContent="Passo 1 de 2"}
   document.querySelectorAll("#login .erro").forEach(e=>e.textContent="")}
 async function pede(btn,erroEl,acao,dados,msg){
   btn.disabled=true;$(erroEl).textContent=msg||"Conferindo…";
@@ -678,7 +737,7 @@ async function codigoCadastro(){
   if(!emailOk(email))return $("erroCad1").textContent="Esse e-mail não parece certo.";
   const r=await pede($("btCodigoCad"),"erroCad1","codigo",{email,motivo:"cadastro"},"Enviando código…");
   if(!r)return;
-  $("cad1").style.display="none";$("cad2").style.display="";
+  $("cad1").style.display="none";$("cad2").style.display="";$("passoCad").textContent="Passo 2 de 2";
   $("cadEnviado").innerHTML=`Mandamos um código de 6 números pra <b></b>.`;$("cadEnviado").querySelector("b").textContent=email;
   setTimeout(()=>$("codigoCad").focus(),200);
 }
@@ -731,7 +790,7 @@ function marca(n,b){
 }
 function bolas(el,nums,total=6){el.innerHTML="";const o=[...nums].sort((a,b)=>a-b);for(let i=0;i<total;i++){const s=document.createElement("span");s.className="bola"+(o[i]?"":" vazia");s.textContent=o[i]?dz(o[i]):"·";el.appendChild(s)}}
 function atualizaJogo(){
-  const falta=CONFIG.DEZENAS_POR_JOGO-sel.size;$("qtd").textContent=sel.size;
+  const falta=CONFIG.DEZENAS_POR_JOGO-sel.size;
   $("btEnviar").disabled=falta>0||sorteando;$("btEnviar").textContent=falta>0?`ESCOLHA ${falta} DEZENA${falta>1?"S":""}`:"ENVIAR À BANCA";
   bolas($("escolhidas"),sel);
 }
@@ -753,7 +812,7 @@ function verJogo(k){
   }else{
     const j=C().jogos[k];car.classList.add("so-ver");$("acoesJogo").style.display="none";$("acoesVer").style.display="";
     nums.forEach(b=>b.classList.toggle("on",j.nums.includes(+b.dataset.n)));
-    $("nomeJogo").textContent=`JOGO ${k+1} · ENVIADO`;$("qtd").textContent=6;bolas($("escolhidas"),j.nums);
+    $("nomeJogo").textContent=`JOGO ${k+1} · ENVIADO`;bolas($("escolhidas"),j.nums);
     $("avisoVer").textContent=`🔒 Jogo ${k+1} enviado (${j.origem==="aleatorio"?"aleatório":"manual"}): só pra ver`;
     $("btVoltarJogo").textContent=`VOLTAR AO JOGO ${C().jogos.length+1}`;
   }
@@ -762,10 +821,10 @@ function verJogo(k){
 $("setaAnt").onclick=()=>{const atual=vendo===null?C().jogos.length:vendo;if(atual>0)verJogo(atual-1)};
 $("setaProx").onclick=()=>{if(vendo===null)return;verJogo(vendo+1<C().jogos.length?vendo+1:null)};
 $("btVoltarJogo").onclick=()=>verJogo(null);
-$("btSairCota").onclick=()=>{paraSorteio();cotaAtual=null;vai("farm");fecha("explicaFarm");montaMeus();abre("meusJogos")};
+$("btSairCota").onclick=()=>{paraSorteio();cotaAtual=null;vai("meus")};
 function montaJogo(){
   const c=C();c.jogos=c.jogos||[];const i=c.jogos.length;vendo=null;document.querySelector(".cartela").classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
-  $("quem1").textContent="🐯 "+(D.nick||"");$("tituloJogos").textContent=cotaAtual==null?"Faça seus jogos":"Jogos de "+C().nome;$("btSairCota").style.display=cotaAtual==null?"none":"";
+  $("tituloJogos").textContent=cotaAtual==null?"":"Jogos de "+C().nome;$("tituloJogos").style.display=cotaAtual==null?"none":"";$("btSairCota").style.display=cotaAtual==null?"none":"";
   $("nomeJogo").textContent=`JOGO ${i+1} DE ${CONFIG.JOGOS_POR_PESSOA}`;
   paraSorteio();sel=new Set();origem="manual";document.querySelectorAll(".num").forEach(b=>b.classList.remove("on"));atualizaJogo();desenhaPassos();
 }
@@ -794,7 +853,7 @@ $("btEnviar").onclick=()=>{
   C().jogos.push({nums,origem,em:new Date().toISOString(),pts:0});salva();
   enviaParaBanca();
   const i=C().jogos.length;$("carimboTit").textContent=`JOGO ${i} REGISTRADO!`;bolas($("carimboBolas"),nums);
-  $("btProximo").textContent=i<CONFIG.JOGOS_POR_PESSOA?"PRÓXIMO JOGO":cotaAtual==null?"BORA FARMAR SORTE 🔥":"PAGAR A COTA DE "+C().nome.split(" ")[0].toUpperCase();
+  $("btProximo").textContent=i<CONFIG.JOGOS_POR_PESSOA?"PRÓXIMO JOGO":cotaAtual==null?"GARANTIR MINHA COTA":"PAGAR A COTA DE "+C().nome.split(" ")[0].toUpperCase();
   const box=document.querySelector(".carimbo-box"),img=$("carimboImg");
   box.classList.remove("pronto","treme");img.classList.remove("bate");img.src="img/vice/carimbo_a.webp";$("btProximo").disabled=true;
   abre("carimbo");som(300,.06);
@@ -804,7 +863,7 @@ $("btEnviar").onclick=()=>{
 };
 $("btProximo").onclick=()=>{fecha("carimbo");
   if(C().jogos.length<CONFIG.JOGOS_POR_PESSOA)return montaJogo();
-  const k=cotaAtual;cotaAtual=null;vai("farm");
+  const k=cotaAtual;cotaAtual=null;vai(k==null?"inicio":"meus");
   if((k==null?D:D.cotas[k]).pagamento!=="Pago")abrePagamento(k);
 };
 
@@ -821,26 +880,30 @@ function bilheteRecebe(){const bs=document.querySelectorAll(".bilhete");if(!bs.l
 function atualizaSelo(p){
   const [c,tx]=selo(p);if(c===seloAtual)return;
   const sobe=seloAtual&&["frio","morno","fogo","bencao"].indexOf(c)>["frio","morno","fogo","bencao"].indexOf(seloAtual);
-  seloAtual=c;const el=$("farmSelo");el.className="selo "+c;el.innerHTML=`<img src="img/fx/selo_${c}.webp" alt="">${tx}`;
-  pintaBilhetes(c);
-  if(sobe&&rodando){document.querySelectorAll(".bilhete").forEach((b,i)=>setTimeout(()=>{b.classList.remove("recebe");void b.offsetWidth;b.classList.add("recebe")},i*60));el.classList.remove("subiu-nivel");void el.offsetWidth;el.classList.add("subiu-nivel");som(1320,.18,"triangle",.08);vibra([20,30,40])}
+  seloAtual=c;pintaBilhetes(c);
+  if(sobe&&rodando){document.querySelectorAll(".bilhete").forEach((b,i)=>setTimeout(()=>{b.classList.remove("recebe");void b.offsetWidth;b.classList.add("recebe")},i*60));som(1320,.18,"triangle",.08);vibra([20,30,40])}
 }
 function aura(){return D.aura||0}
 function montaFarm(){
-  $("quem2").textContent="🐯 "+(D.nick||"");
-  montaBilhetes();atualizaPagStatus();const t=aura();seloAtual="";atualizaSelo(t);
-  $("ptsTotal").textContent=fmt(t);$("ptsSessao").textContent="0";$("tempo").textContent=CONFIG.SEGUNDOS_FARM;
+  montaBilhetes();const t=aura();seloAtual="";atualizaSelo(t);
+  $("ptsSessao").textContent="0";
   $("barraTempo").style.transform="scaleX(1)";$("chamada").textContent="TOQUE PRA COMEÇAR!";
+  pintaTop3();if(CONFIG.API_URL)pegaRanking().then(pintaTop3);
+}
+function pintaTop3(){
+  const l=listaRanking().filter(p=>p.pts>0).slice(0,3),ol=$("top3");ol.innerHTML="";
+  if(!l.length){ol.innerHTML='<p class="top3-vazio">Ninguém enviou sorte ainda. Seja o primeiro!</p>';return}
+  l.forEach((p,i)=>{const li=document.createElement("li");if(p.nick===D.nick)li.className="eu";li.innerHTML=`<span class="p">${i+1}</span><span class="n"></span><span class="v">${fmt(p.pts)} 🍀</span>`;li.querySelector(".n").textContent=p.nick;ol.appendChild(li)});
 }
 function comeca(){
   rodando=true;ptsSessao=0;streak=0;toquesSeg=[];seloAtual="";atualizaSelo(0);
   tokenRodada=null;if(CONFIG.API_URL)api("iniciaFarm",{}).then(r=>{if(r&&r.ok)tokenRodada=r.token});
-  fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="CLICK! CLICK! CLICK!";$("btVerRank").classList.add("apagado");
+  fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="CLICK! CLICK! CLICK!";$("nav").classList.add("travada");
   tick();agendaBonus();
 }
 function tick(){
   const rest=Math.max(0,fim-performance.now());
-  $("tempo").textContent=Math.ceil(rest/1000);$("barraTempo").style.transform=`scaleX(${rest/(CONFIG.SEGUNDOS_FARM*1000)})`;
+  $("barraTempo").style.transform=`scaleX(${rest/(CONFIG.SEGUNDOS_FARM*1000)})`;
   if(Date.now()-ultimoToque>450){streak=0;$("combo").classList.remove("on")}
   if(rest<=0)return termina();raf=requestAnimationFrame(tick);
 }
@@ -876,13 +939,12 @@ function trava(botoes,ms){
 function contaGanho(total,ms){ // número subindo enquanto espera
   const ini=performance.now();const passo=t=>{const f=Math.min(1,(t-ini)/ms);$("ganho").textContent="+"+fmt(Math.round(total*(1-Math.pow(1-f,3))))+" de sorte 🍀";if(f<1)requestAnimationFrame(passo)};requestAnimationFrame(passo)}
 function termina(){
-  rodando=false;$("btVerRank").classList.remove("apagado");clearTimeout(bonusTimer);cancelAnimationFrame(raf);$("combo").classList.remove("on");
+  rodando=false;$("nav").classList.remove("travada");clearTimeout(bonusTimer);cancelAnimationFrame(raf);$("combo").classList.remove("on");
   document.querySelectorAll(".moeda-bonus").forEach(m=>m.remove());
   som(220,.3,"sawtooth",.07);vibra([40,60,40]);
   $("ganho").textContent="+"+fmt(ptsSessao)+" de sorte 🍀";
   const r=aura();
   $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua sorte atual (${fmt(r)} 🍀).`:""):`Sua melhor sorte: <b>${fmt(r)} 🍀</b>`;
-  $("resFim").style.display="";$("resRank").style.display="none";
   $("btAura").textContent="ENVIAR SORTE 🍀";
   abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS);contaGanho(ptsSessao,CONFIG.TRAVA_FIM_MS*.8);
 }
@@ -903,10 +965,9 @@ $("btAura").onclick=async()=>{
   const antes=posicao();
   D.aura=Math.max(aura(),ptsSessao);salva();   // no ranking vale a maior sorte enviada
   som(990,.15,"triangle",.08);vibra(30);
-  await pegaRanking();mostraRanking(antes);
+  await pegaRanking();fecha("ranking");vai("rank");mostraRanking(antes,true);
 };
 $("btExplicaOk").onclick=()=>{som(660,.08);fecha("explicaFarm")};
-$("btDeNovo").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
 const PAG_CHIP={"Pendente":["pendente","💰 Pendente"],"Comprovante enviado":["enviado","🧾 Em conferência"],"Pago":["pago","✅ Paga"],"Recusado":["recusado","⚠️ Recusado"]};
 function listaJogos(el,jogos,comSelo){
   const [c]=selo(aura());
@@ -923,9 +984,9 @@ function blocoCota(titulo,cota,k){
   listaJogos(b,cota.jogos,k==null);
   const feitos=(cota.jogos||[]).length;
   if(k!=null&&feitos<CONFIG.JOGOS_POR_PESSOA){const bt=document.createElement("button");bt.className="bt cota-bt";bt.textContent=feitos?`CONTINUAR JOGOS (${feitos}/6)`:"FAZER OS 6 JOGOS";
-    bt.onclick=()=>{fecha("meusJogos");cotaAtual=k;vai("jogos")};b.appendChild(bt)}
+    bt.onclick=()=>{cotaAtual=k;vai("jogos")};b.appendChild(bt)}
   else if(CONFIG.API_URL&&st!=="Pago"){const bt=document.createElement("button");bt.className="bt2 cota-bt";bt.textContent=st==="Comprovante enviado"?"VER PAGAMENTO":"PAGAR ESTA COTA";
-    bt.onclick=()=>{fecha("meusJogos");abrePagamento(k)};b.appendChild(bt)}
+    bt.onclick=()=>abrePagamento(k);b.appendChild(bt)}
   return b;
 }
 function montaMeus(){
@@ -935,9 +996,8 @@ function montaMeus(){
   extras.forEach((c,k)=>l.appendChild(blocoCota("Cota de "+c.nome,c,k)));
   $("btNovaCota").style.display=CONFIG.API_URL?"":"none";
 }
-$("btMeusJogos").onclick=()=>{montaMeus();abre("meusJogos")};
-$("btNovaCota").onclick=()=>{$("nomeCota").value="";$("erroCota").textContent="";fecha("meusJogos");abre("novaCota");setTimeout(()=>$("nomeCota").focus(),200)};
-$("btCancelaCota").onclick=()=>{fecha("novaCota");montaMeus();abre("meusJogos")};
+$("btNovaCota").onclick=()=>{$("nomeCota").value="";$("erroCota").textContent="";abre("novaCota");setTimeout(()=>$("nomeCota").focus(),200)};
+$("btCancelaCota").onclick=()=>fecha("novaCota");
 $("btCriaCota").onclick=async()=>{
   const nome=$("nomeCota").value.trim().replace(/\s+/g," ");
   if(nome.length<2)return $("erroCota").textContent="Coloque o nome da pessoa.";
@@ -945,8 +1005,6 @@ $("btCriaCota").onclick=async()=>{
   D.cotas=D.cotas||[];D.cotas.push(r.cota);salva();
   fecha("novaCota");som(880,.1);cotaAtual=D.cotas.length-1;vai("jogos");
 };
-$("btFechaMeus").onclick=()=>fecha("meusJogos");
-$("btVerJogos").onclick=()=>{if(!rodando)$("btMeusJogos").onclick()};
 function bloqueiaInicio(){podeComecar=false;setTimeout(()=>podeComecar=true,400)}
 
 /* ranking */
@@ -957,28 +1015,36 @@ function listaRanking(){
   return r.sort((a,b)=>b.pts-a.pts);
 }
 function posicao(){const l=listaRanking();const i=l.findIndex(p=>p.nick===D.nick);return i<0?l.length+1:i+1}
-function mostraRanking(antes){
+function mostraRanking(antes,comSubiu){
   const l=listaRanking(),pos=l.findIndex(p=>p.nick===D.nick)+1;
-  $("minhaPos").textContent=pos+"º";
-  const d=antes-pos;$("subiu").textContent=d>0?`▲ subiu ${d}`:"= manteve";$("subiu").className="subiu"+(d>0?"":" igual");
+  $("minhaPos").textContent=pos&&D.aura!=null?pos+"º":"—";
+  const d=antes-pos;$("subiu").style.display=comSubiu?"":"none";
+  $("subiu").textContent=d>0?`▲ subiu ${d}`:"= manteve";$("subiu").className="subiu"+(d>0?"":" igual");
   const ol=$("listaRank");ol.innerHTML="";
   const mostrar=l.slice(0,5);if(pos>5)mostrar.push(l[pos-1]);
+  if(!mostrar.length)ol.innerHTML='<p class="top3-vazio">Ninguém enviou sorte ainda.</p>';
   mostrar.forEach(p=>{const i=l.indexOf(p)+1;const li=document.createElement("li");if(p.nick===D.nick)li.className="eu";
     li.innerHTML=`<span class="p">${i}</span><span class="n"></span><span class="v">${fmt(p.pts)}</span>`;li.querySelector(".n").textContent=p.nick+(p.nick===D.nick?" (você)":"");ol.appendChild(li)});
-  $("avisoRank").textContent=CONFIG.API_URL?"Vale a maior sorte 🍀 que você já enviou.":"Vale a maior sorte 🍀 enviada.";
-  $("resFim").style.display="none";$("resRank").style.display="";
-  $("subiu").style.display="";$("btDeNovo").textContent="FARMAR DE NOVO";
-  $("btDeNovo").disabled=true;setTimeout(()=>$("btDeNovo").disabled=false,1000);
 }
-/* botão 🏆 Ranking da tela do farm: só olhar o top sorte */
-function verRanking(){
-  mostraRanking(posicao());
-  $("subiu").style.display="none";$("btDeNovo").textContent="VOLTAR";$("btDeNovo").disabled=false;
-  if(D.aura==null)$("minhaPos").textContent="—";
-  abre("ranking");
+async function abreRanking(){mostraRanking(posicao(),false);if(CONFIG.API_URL){await pegaRanking();if($("rank").classList.contains("on")&&$("subiu").style.display==="none")mostraRanking(posicao(),false)}}
+
+/* início */
+const SORTEIO=new Date("2027-01-01T11:00:00-03:00");
+function contagem(){
+  const ms=Math.max(0,SORTEIO-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
+  $("contagem").innerHTML=ms?`<div><b>${d}</b>dias</div><div><b>${h}</b>horas</div><div><b>${m}</b>min</div>`:'<div><b>É HOJE!</b>🍀</div>';
 }
-$("btVerRank").onclick=async()=>{if(rodando)return;som(660,.08);verRanking();
-  if(CONFIG.API_URL){await pegaRanking();if($("ranking").classList.contains("on")&&$("btDeNovo").textContent==="VOLTAR")verRanking()}};
+setInterval(()=>{if($("inicio").classList.contains("on"))contagem()},30000);
+function montaInicio(){
+  $("quemIni").textContent="🐯 "+(D.nick||"");$("oiIni").textContent="Fala, "+(D.nick||"")+"!";
+  atualizaPagStatus();
+  const t=aura(),[c,tx]=selo(t);$("iniSorte").textContent=D.aura!=null?fmt(t)+" 🍀":"—";
+  const el=$("farmSelo");el.className="selo "+c;el.innerHTML=`<img src="img/fx/selo_${c}.webp" alt="">${tx}`;
+  const pos=posicao();$("iniPos").textContent=D.aura!=null?pos+"º lugar":"Sem sorte enviada";
+  contagem();
+  if(CONFIG.API_URL)pegaRanking().then(()=>{if(D.aura!=null&&$("inicio").classList.contains("on"))$("iniPos").textContent=posicao()+"º lugar"});
+}
+$("iniRank").onclick=()=>vai("rank");
 
 /* =========================================================
    PAGAMENTO DA COTA (Pix + comprovante)
@@ -1000,7 +1066,7 @@ function atualizaPagStatus(){
   const b=$("pagStatus");if(!CONFIG.API_URL||!D.nick){b.style.display="none";return}
   const st=D.pagamento||"Pendente";b.style.display="flex";
   const m={"Pendente":["pendente","💰 Cota pendente","Toque pra pagar","PAGAR"],"Comprovante enviado":["enviado","🧾 Comprovante enviado","A Banca está conferindo","VER"],"Pago":["pago","✅ Cota confirmada","Seus jogos vão pra lotérica!",""],"Recusado":["recusado","⚠️ Comprovante recusado","Fala com a Banca ou envie de novo","ENVIAR"]}[st]||["pendente","💰 Cota pendente","","PAGAR"];
-  b.className="pag-status "+m[0];b.innerHTML=`<span>${m[1]}<small>${m[2]}</small></span>${m[3]?`<span class="mini-bt">${m[3]}</span>`:""}`;
+  b.className="pag-status ini-card "+m[0];b.innerHTML=`<span>${m[1]}<small>${m[2]}</small></span>${m[3]?`<span class="mini-bt">${m[3]}</span>`:""}`;
   b.disabled=st==="Pago";
 }
 $("pagStatus").onclick=()=>{if(D.pagamento!=="Pago")abrePagamento(null)};
@@ -1022,7 +1088,7 @@ async function abrePagamento(k){
   try{const q=qrcode(0,"M");q.addData(codigo);q.make();$("pixQr").innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){$("pixQr").textContent="QR indisponível"}
   if(PC().pagamento==="Comprovante enviado")$("erroPag").textContent="Você já mandou um comprovante. Se precisar, pode mandar outro.";
 }
-$("btCopiaCola").onclick=async()=>{const c=$("btCopiaCola").dataset.codigo;try{await navigator.clipboard.writeText(c);$("btCopiaCola").textContent="✅ COPIADO! COLE NO APP DO BANCO"}catch(e){prompt("Copie o código Pix:",c)}setTimeout(()=>$("btCopiaCola").textContent="📋 COPIAR PIX COPIA E COLA",3000)};
+$("btCopiaCola").onclick=async()=>{const c=$("btCopiaCola").dataset.codigo;try{await navigator.clipboard.writeText(c);$("btCopiaCola").textContent="✅ COPIADO! COLE NO APP DO BANCO"}catch(e){prompt("Copie o código Pix:",c)}setTimeout(()=>$("btCopiaCola").textContent="📋 COPIAR PIX",3000)};
 $("btEscolherComp").onclick=()=>$("arqComprovante").click();
 $("arqComprovante").onchange=e=>{arqComp=e.target.files[0]||null;$("nomeComp").textContent=arqComp?"📄 "+arqComp.name:"";$("btEnviarComp").disabled=!arqComp;$("erroPag").textContent=""};
 function leArquivo(f){return new Promise((ok,erro)=>{
@@ -1038,7 +1104,7 @@ $("btEnviarComp").onclick=async()=>{
     const r=await api("comprovante",{tipo:a.tipo,arquivo:a.b64,cota:pagCota==null?1:PC().n});
     if(!r)throw "Sem conexão. Tenta de novo.";
     if(!r.ok)throw r.erro||"Não deu pra enviar.";
-    PC().pagamento=r.pagamento||"Comprovante enviado";salva();atualizaPagStatus();
+    PC().pagamento=r.pagamento||"Comprovante enviado";salva();atualizaPagStatus();if($("meus").classList.contains("on"))montaMeus();
     fecha("pagamento");som(990,.15,"triangle",.08);vibra([30,40,30]);
   }catch(e){$("erroPag").textContent=typeof e==="string"?e:"Não deu pra enviar."}
   finally{bt.textContent="ENVIAR COMPROVANTE";bt.disabled=!arqComp}
