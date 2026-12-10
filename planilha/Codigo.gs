@@ -42,7 +42,8 @@ const CONFIG_PADRAO = [
   ['Cidade do recebedor', 'SAO PAULO'],
   ['Valor da cota (R$)', 60],
   ['Prazo pra pagar', '30/12 às 18h'],
-  ['Pasta dos comprovantes (não mexer)', '']
+  ['Pasta dos comprovantes (não mexer)', ''],
+  ['Último dia pros jogos e pagamento', '28/12/2026']
 ];
 function abaConfig() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -53,12 +54,24 @@ function abaConfig() {
     sh.getRange(2, 1, CONFIG_PADRAO.length, 2).setValues(CONFIG_PADRAO);
     sh.setColumnWidth(1, 260); sh.setColumnWidth(2, 320);
   }
+  // planilha antiga: acrescenta as linhas novas que faltarem
+  CONFIG_PADRAO.forEach((l, i) => { if (!sh.getRange(2 + i, 1).getValue()) sh.getRange(2 + i, 1, 1, 2).setValues([l]); });
   return sh;
 }
 function lerConfig() {
   const v = abaConfig().getRange(2, 2, CONFIG_PADRAO.length, 1).getValues().map(l => l[0]);
-  return { chave: String(v[0] || '').trim(), nome: String(v[1] || '').trim(), cidade: String(v[2] || '').trim(), valor: Number(v[3]) || 0, prazo: String(v[4] || '').trim(), pasta: String(v[5] || '').trim() };
+  return { chave: String(v[0] || '').trim(), nome: String(v[1] || '').trim(), cidade: String(v[2] || '').trim(), valor: Number(v[3]) || 0, prazo: String(v[4] || '').trim(), pasta: String(v[5] || '').trim(), fim: fimDoPrazo(v[6]) };
 }
+/** Fim do último dia (23:59:59, horário de Brasília). Aceita data da planilha ou texto dd/mm/aaaa. */
+function fimDoPrazo(v) {
+  let dia = '2026-12-28';
+  if (v instanceof Date && !isNaN(v)) dia = Utilities.formatDate(v, 'America/Sao_Paulo', 'yyyy-MM-dd');
+  else { const m = String(v || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (m) dia = m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); }
+  return dia + 'T23:59:59-03:00';
+}
+function prazoEncerrado() { return Date.now() > new Date(lerConfig().fim).getTime(); }
+const MSG_PRAZO = 'Prazo encerrado. Fala com a Banca.';
+
 function pastaComprovantes() {
   const c = lerConfig();
   if (c.pasta) { try { return DriveApp.getFolderById(c.pasta); } catch (e) {} }
@@ -279,7 +292,7 @@ function doPost(e) {
     if (p.acao === 'codigo') return resposta(enviaCodigo(p));
     if (p.acao === 'cadastro') return resposta(cadastra(p));
     if (p.acao === 'novoPin') return resposta(novoPin(p));
-    if (p.acao === 'config') { const c = lerConfig(); return resposta({ ok: true, chave: c.chave, nome: c.nome, cidade: c.cidade, valor: c.valor, prazo: c.prazo }); }
+    if (p.acao === 'config') { const c = lerConfig(); return resposta({ ok: true, chave: c.chave, nome: c.nome, cidade: c.cidade, valor: c.valor, prazo: c.prazo, fim: c.fim }); }
 
     const a = autentica(p);
     if (a.erro) return resposta({ ok: false, erro: a.erro });
@@ -313,10 +326,11 @@ function doPost(e) {
       return resposta({ ok: true, pagamento: 'Comprovante enviado', pagamentos: pagamentos });
     }
 
-    if (p.acao === 'novaCota') return resposta(novaCota(a, p));
+    if (p.acao === 'novaCota') return resposta(prazoEncerrado() ? { ok: false, erro: MSG_PRAZO } : novaCota(a, p));
     if (p.acao === 'login') return resposta(Object.assign({ ok: true, nome: a.nome }, dadosDoJogador(a.nick)));
 
     if (p.acao === 'jogo') {
+      if (prazoEncerrado()) return resposta({ ok: false, erro: MSG_PRAZO });
       const nums = (p.jogo && p.jogo.nums || []).map(Number).filter(n => n >= 1 && n <= 60);
       const unicos = [...new Set(nums)].sort((x, y) => x - y);
       if (unicos.length !== DEZENAS) return resposta({ ok: false, erro: 'O jogo precisa ter 6 dezenas diferentes de 1 a 60.' });
