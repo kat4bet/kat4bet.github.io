@@ -97,6 +97,9 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .premio strong{display:block;font-family:var(--fd);font-weight:400;font-size:clamp(30px,min(10vw,5.6vh),46px);line-height:1.05;letter-spacing:1px;
   color:var(--amarelo);text-shadow:3px 3px 0 var(--rosa),5px 5px 0 var(--roxo)}
 .premio span{display:block;font:800 clamp(11px,1.6vh,13px) var(--fc);color:#fff;opacity:.85;margin-top:2px}
+.premio{position:relative}
+.premio-saco{position:absolute;right:clamp(-58px,-12vw,-44px);top:50%;width:clamp(64px,min(19vw,10vh),92px);transform:translateY(-55%) rotate(10deg);filter:drop-shadow(3px 4px 0 rgba(26,7,38,.6));animation:sacoIntro 2.6s ease-in-out infinite}
+@keyframes sacoIntro{50%{transform:translateY(-62%) rotate(4deg)}}
 #intro.sunset{background:transparent}
 .apresenta{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 16px;z-index:3;font:900 19px var(--fc);letter-spacing:6px;text-transform:uppercase;color:#fff;opacity:0;text-align:center}
 .apresenta b{display:block;font-family:var(--fd);font-size:44px;letter-spacing:3px;font-weight:400;margin-top:4px;
@@ -405,6 +408,7 @@ button.quem::after{content:" ▾";opacity:.8}
     </div>
     <!-- prêmio: edite aqui quando a Caixa atualizar a estimativa -->
     <div class="premio" id="premio">
+      <img class="premio-saco" src="img/fx/premio.webp" alt="">
       <small>Prêmio estimado</small>
       <strong>R$ 1 BILHÃO</strong>
       <span>Sorteio na manhã de 1º de janeiro de 2027</span>
