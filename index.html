@@ -460,10 +460,12 @@ button.quem::after{content:" ▾";opacity:.8}
 .bloco-cota:first-child{margin-top:0;padding-top:0;border-top:0}
 .cota-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .cota-cab b{font-family:var(--fd);font-weight:400;font-size:20px;letter-spacing:.5px;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo);text-align:left}
-.bt-banca{margin:12px 0 2px;color:var(--amarelo);border-color:var(--amarelo)}
+.bt-banca{margin:12px 0 2px;color:var(--amarelo);border-color:var(--amarelo);display:flex;align-items:center;justify-content:center;gap:10px}
+.bt-banca img{width:38px;height:38px;margin:-6px 0}
+.banca-ic{width:42px;height:42px;vertical-align:-8px;margin-right:6px;filter:drop-shadow(2px 2px 0 #1a0726)}
 #banca .coluna{max-width:640px;padding-bottom:30px}
 .banca-topo{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;margin-bottom:8px}
-.banca-topo .titulo{margin:0;font-size:28px}
+.banca-topo .titulo{margin:0;font-size:28px;display:flex;align-items:center;white-space:nowrap}
 .banca-topo .link{font-size:16px;padding:8px}
 .banca-resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
 .banca-resumo div{background:#1d0830dd;border:2px solid #8a3a9a;border-radius:10px;padding:7px 4px;text-align:center}
@@ -701,7 +703,7 @@ button.quem::after{content:" ▾";opacity:.8}
 <!-- ============ 7 · RANKING ============ -->
 <section class="tela" id="banca">
   <div class="coluna">
-    <div class="banca-topo"><button class="link" id="btBancaVoltar">‹ Voltar</button><h2 class="titulo">🏦 A Banca</h2><button class="link" id="btBancaAtualiza">↻</button></div>
+    <div class="banca-topo"><button class="link" id="btBancaVoltar">‹ Voltar</button><h2 class="titulo"><img class="banca-ic" src="img/fx/banca.webp" alt="">A Banca</h2><button class="link" id="btBancaAtualiza">↻</button></div>
     <div class="banca-resumo" id="bancaResumo"></div>
     <input class="banca-busca" id="bancaBusca" placeholder="🔎 Buscar nick, nome ou e-mail" autocomplete="off">
     <div class="banca-filtros" id="bancaFiltros">
@@ -787,7 +789,7 @@ button.quem::after{content:" ▾";opacity:.8}
   <div class="card" style="text-align:center">
     <h2 class="titulo" id="tituloSair">Sair da conta?</h2>
     <p class="sub" id="subSair" style="margin-top:8px">Você entra de novo com seu nick e PIN. Seus jogos e sua sorte continuam salvos na Banca.</p>
-    <button class="bt2 bt-banca" id="btBanca" style="display:none">🏦 A BANCA</button>
+    <button class="bt2 bt-banca" id="btBanca" style="display:none"><img src="img/fx/banca.webp" alt="">A BANCA</button>
     <p class="erro" id="erroSair"></p>
     <button class="bt" id="btSairSim" style="margin-top:6px;font-size:21px">SAIR</button>
     <button class="link" id="btSairNao">Cancelar</button>

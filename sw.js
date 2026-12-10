@@ -1,9 +1,9 @@
 // KAT4BET 2027 — guarda o app no celular pra abrir rápido
-const V = "kat4bet-v34";
+const V = "kat4bet-v35";
 const PRE = ["./", "manifest.webmanifest", "js/qrcode.min.js", "icon-192.png", "icon-512.png",
   "img/vice/logo.webp", "img/vice/joia.webp", "img/vice/apertado.webp", "img/vice/carimbo.webp", "img/vice/carimbo_a.webp", "img/vice/carimbo_b.webp", "img/vice/ceo.webp", "img/vice/dados_a.webp", "img/vice/dados_b.webp",
   "img/fundo/ceu.webp", "img/fundo/cidade.webp", "img/fundo/chao.webp", "img/fundo/coqueiros.webp",
-  "img/fx/trevo.svg", "img/fx/nota_1.webp", "img/fx/nota_2.webp", "img/fx/nota_3.webp",
+  "img/fx/trevo.svg", "img/fx/banca.webp", "img/fx/nota_1.webp", "img/fx/nota_2.webp", "img/fx/nota_3.webp",
   "img/fx/brilho_1.webp", "img/fx/brilho_2.webp", "img/fx/brilho_3.webp", "img/fx/brilho_4.webp", "img/fx/combo.webp",
   "img/fx/nivel_1.webp", "img/fx/nivel_2.webp", "img/fx/nivel_3.webp", "img/fx/nivel_4.webp", "img/fx/nivel_5.webp", "img/fx/nivel_6.webp", "img/fx/nivel_7.webp", "img/fx/premio.webp"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(PRE)).then(() => self.skipWaiting())); });
