@@ -9,13 +9,28 @@
  * © 2026 Vinicius Amorim
  */
 
-const JOGOS_POR_PESSOA = 6;
+const JOGOS_POR_PESSOA = 7; // máximo de jogos numa linha (pacote Gato)
 const DEZENAS = 6;
+
+/* ---------- pacotes (1 cota = 1 jogo de 6 dezenas) ---------- */
+const PACOTES = {
+  galo:  { nome: 'Galo', jogos: 3, dezenas: 6, cotas: 3 },
+  gato:  { nome: 'Gato · 7 jogos', jogos: 7, dezenas: 6, cotas: 7 },
+  gato7: { nome: 'Gato · 7 dezenas', jogos: 1, dezenas: 7, cotas: 7 }
+};
+const COL_PACOTE = 19; // S: tipo do pacote (galo / gato / gato7)
+const COL_JOGO7 = 20;  // T: 7º jogo do pacote Gato
+/** Pacote da linha; quem fez jogos antes dos pacotes vira um Gato (7 jogos). */
+function pacoteDaLinha(l, nJogos) {
+  const t = String(l[COL_PACOTE - 1] || '').trim();
+  return PACOTES[t] ? t : (nJogos > 0 ? 'gato' : '');
+}
+function colunaDoJogo(i) { return i <= 6 ? 6 + i : COL_JOGO7; }
 
 /* ---------- abas ---------- */
 const ABAS = {
-  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6', 'E-mail', 'Pagamento', 'Comprovante', 'Comprovante em', 'Titular (cota extra)', 'Cota nº'],
-  Jogos: ['Enviado em', 'Nick', 'Nome', 'Jogo nº', 'Origem', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'Dezenas', 'Cota nº'],
+  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6', 'E-mail', 'Pagamento', 'Comprovante', 'Comprovante em', 'Titular (pacote extra)', 'Pacote nº', 'Pacote', 'Jogo 7'],
+  Jogos: ['Enviado em', 'Nick', 'Nome', 'Jogo nº', 'Origem', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'Dezenas', 'Pacote nº', 'D7'],
   Sortes: ['Enviada em', 'Nick', 'Nome', 'Sorte 🍀', 'Toques', '⚠️ Suspeito'],
   Codigos: ['Pedido em', 'E-mail', 'Nome', 'Motivo', 'Resultado']
 };
@@ -40,7 +55,7 @@ const CONFIG_PADRAO = [
   ['Chave Pix', ''],
   ['Nome do recebedor', ''],
   ['Cidade do recebedor', 'SAO PAULO'],
-  ['Valor da cota (R$)', 60],
+  ['Valor de 1 cota = 1 jogo (R$)', 6],
   ['Prazo pra pagar', '30/12 às 18h'],
   ['Pasta dos comprovantes (não mexer)', ''],
   ['Último dia pros jogos e pagamento', '28/12/2026'],
@@ -57,6 +72,11 @@ function abaConfig() {
   }
   // planilha antiga: acrescenta as linhas novas que faltarem
   CONFIG_PADRAO.forEach((l, i) => { if (!sh.getRange(2 + i, 1).getValue()) sh.getRange(2 + i, 1, 1, 2).setValues([l]); });
+  // antes dos pacotes o valor era da cota de 6 jogos (R$ 60 de teste): agora é o valor de 1 jogo
+  if (sh.getRange(5, 1).getValue() === 'Valor da cota (R$)') {
+    sh.getRange(5, 1).setValue(CONFIG_PADRAO[3][0]);
+    if (Number(sh.getRange(5, 2).getValue()) === 60) sh.getRange(5, 2).setValue(6);
+  }
   return sh;
 }
 function lerConfig() {
@@ -84,8 +104,8 @@ function ehBanca(nick) {
 function painelBanca() {
   const dados = aba('Jogadores').getDataRange().getValues().slice(1);
   const iso = d => (d instanceof Date && !isNaN(d)) ? d.getTime() : null;
-  const jogosNaLinha = l => l.slice(6, 12).filter(x => String(x).trim()).length;
-  const cota = (l, n) => ({ n: n, nome: String(l[1] || ''), pagamento: String(l[COL_PAG - 1] || 'Pendente'), comprovante: String(l[COL_PAG] || ''), comprovanteEm: iso(l[COL_PAG + 1]), jogos: jogosNaLinha(l) });
+  const jogosNaLinha = l => l.slice(6, 12).concat([l[COL_JOGO7 - 1]]).filter(x => String(x || '').trim()).length;
+  const cota = (l, n) => ({ n: n, pacote: pacoteDaLinha(l, jogosNaLinha(l)), nome: String(l[1] || ''), pagamento: String(l[COL_PAG - 1] || 'Pendente'), comprovante: String(l[COL_PAG] || ''), comprovanteEm: iso(l[COL_PAG + 1]), jogos: jogosNaLinha(l) });
   const pessoas = {};
   dados.forEach(l => {
     if (!l[0] || l[COL_TITULAR - 1]) return;
@@ -282,10 +302,10 @@ function novoPin(p) {
 
 function dadosDoJogador(nick) {
   const j = acharJogador(nick);
-  const cotas = cotasExtras(j.dados[0]).map(c => ({ n: c.n, nome: c.dados[1], jogos: jogosFormatados(j.dados[0], c.n), pagamento: String(c.dados[COL_PAG - 1] || 'Pendente') }));
-  return { nick: j.dados[0], jogos: jogosFormatados(j.dados[0], 1), aura: Number(j.dados[4]) || 0, pagamento: String(j.dados[COL_PAG - 1] || 'Pendente'), cotas: cotas };
+  const jg = jogosFormatados(j.dados[0], 1);
+  const cotas = cotasExtras(j.dados[0]).map(c => { const cj = jogosFormatados(j.dados[0], c.n); return { n: c.n, nome: c.dados[1], jogos: cj, pacote: pacoteDaLinha(c.dados, cj.length), pagamento: String(c.dados[COL_PAG - 1] || 'Pendente') }; });
+  return { nick: j.dados[0], jogos: jg, pacote: pacoteDaLinha(j.dados, jg.length), aura: Number(j.dados[4]) || 0, pagamento: String(j.dados[COL_PAG - 1] || 'Pendente'), cotas: cotas };
 }
-
 function acharJogador(nick) {
   const sh = aba('Jogadores');
   const dados = sh.getDataRange().getValues();
@@ -310,20 +330,33 @@ function acharCota(nick, n) {
   return cotasExtras(nick).find(c => c.n === n) || null;
 }
 function jogosFormatados(nick, n) {
-  return jogosDo(nick, n).map(l => ({ nums: l.slice(5, 11).map(Number), origem: l[4] === 'Aleatório' ? 'aleatorio' : 'manual' }));
+  return jogosDo(nick, n).map(l => ({ nums: l.slice(5, 11).concat(String(l[13] || '').trim() ? [l[13]] : []).map(Number), origem: l[4] === 'Aleatório' ? 'aleatorio' : 'manual' }));
 }
 function novaCota(a, p) {
-  const nome = String(p.pessoa || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+  const tipo = String(p.tipo || '');
+  const titular = acharJogador(a.nick);
+  // pacote extra é da própria pessoa; app antigo ainda manda o nome de outra pessoa
+  const nome = String(p.pessoa || titular.dados[1] || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+  if (p.tipo != null && !PACOTES[tipo]) return { ok: false, erro: 'Escolha um pacote.' };
   if (nome.length < 2) return { ok: false, erro: 'Coloque o nome da pessoa.' };
   const ex = cotasExtras(a.nick);
-  if (ex.length >= MAX_COTAS_EXTRAS) return { ok: false, erro: 'Limite de ' + MAX_COTAS_EXTRAS + ' cotas extras por pessoa. Fala com a Banca.' };
+  if (ex.length >= MAX_COTAS_EXTRAS) return { ok: false, erro: 'Limite de ' + MAX_COTAS_EXTRAS + ' pacotes extras por pessoa. Fala com a Banca.' };
   const n = ex.length ? ex[ex.length - 1].n + 1 : 2;
-  const titular = acharJogador(a.nick);
-  aba('Jogadores').appendRow([seguro(titular.dados[0] + ' #' + n), seguro(nome), MARCA_EXTRA, new Date(), '', '', '', '', '', '', '', '', '', 'Pendente', '', '', seguro(titular.dados[0]), n]);
-  return { ok: true, cota: { n: n, nome: nome, jogos: [], pagamento: 'Pendente' } };
+  aba('Jogadores').appendRow([seguro(titular.dados[0] + ' #' + n), seguro(nome), MARCA_EXTRA, new Date(), '', '', '', '', '', '', '', '', '', 'Pendente', '', '', seguro(titular.dados[0]), n, PACOTES[tipo] ? tipo : '', '']);
+  return { ok: true, cota: { n: n, nome: nome, jogos: [], pacote: PACOTES[tipo] ? tipo : '', pagamento: 'Pendente' } };
 }
 
-/** Confere nick + PIN. 5 PINs errados seguidos bloqueiam o nick por 15 minutos. */
+/** Escolhe o pacote de uma cota que ainda não tem jogos. */
+function escolhePacote(a, p) {
+  const tipo = String(p.tipo || '');
+  if (!PACOTES[tipo]) return { ok: false, erro: 'Escolha um pacote.' };
+  const j = acharCota(a.nick, p.cota);
+  if (!j) return { ok: false, erro: 'Pacote não encontrado.' };
+  if (jogosDo(a.nick, j.n).length) return { ok: false, erro: 'Esse pacote já tem jogos e não pode ser trocado. Fala com a Banca.' };
+  aba('Jogadores').getRange(j.linha, COL_PACOTE).setValue(tipo);
+  return { ok: true, pacote: tipo };
+}
+
 function autentica(p) {
   const nick = limpaNick(p.nick);
   if (nick.length < 3 || !p.pin) return { erro: 'Nick ou PIN inválido.' };
@@ -396,22 +429,26 @@ function doPost(e) {
     }
 
     if (p.acao === 'novaCota') return resposta(prazoEncerrado() ? { ok: false, erro: MSG_PRAZO } : novaCota(a, p));
+    if (p.acao === 'pacote') return resposta(prazoEncerrado() ? { ok: false, erro: MSG_PRAZO } : escolhePacote(a, p));
     if (p.acao === 'login') return resposta(Object.assign({ ok: true, nome: a.nome, banca: ehBanca(a.nick) }, dadosDoJogador(a.nick)));
     if (p.acao === 'banca') return resposta(ehBanca(a.nick) ? painelBanca() : { ok: false, erro: 'Essa área é só da Banca.' });
 
     if (p.acao === 'jogo') {
       if (prazoEncerrado()) return resposta({ ok: false, erro: MSG_PRAZO });
+      const j = acharCota(a.nick, p.cota);
+      if (!j) return resposta({ ok: false, erro: 'Pacote não encontrado.' });
+      const ja = jogosDo(a.nick, j.n);
+      const tipo = pacoteDaLinha(j.dados, ja.length), pac = PACOTES[tipo];
+      if (!pac) return resposta({ ok: false, erro: 'Escolha um pacote antes de fazer os jogos.' });
       const nums = (p.jogo && p.jogo.nums || []).map(Number).filter(n => n >= 1 && n <= 60);
       const unicos = [...new Set(nums)].sort((x, y) => x - y);
-      if (unicos.length !== DEZENAS) return resposta({ ok: false, erro: 'O jogo precisa ter 6 dezenas diferentes de 1 a 60.' });
-      const j = acharCota(a.nick, p.cota);
-      if (!j) return resposta({ ok: false, erro: 'Cota não encontrada.' });
-      const ja = jogosDo(a.nick, j.n);
-      if (ja.length >= JOGOS_POR_PESSOA) return resposta({ ok: false, erro: 'Essa cota já tem os 6 jogos.' });
+      if (unicos.length !== pac.dezenas) return resposta({ ok: false, erro: 'O jogo precisa ter ' + pac.dezenas + ' dezenas diferentes de 1 a 60.' });
+      if (ja.length >= pac.jogos) return resposta({ ok: false, erro: 'Esse pacote já tem os ' + pac.jogos + ' jogos.' });
+      if (!String(j.dados[COL_PACOTE - 1] || '').trim()) aba('Jogadores').getRange(j.linha, COL_PACOTE).setValue(tipo); // grava o Gato de quem é do modelo antigo
       const texto = unicos.map(n => String(n).padStart(2, '0')).join(' ');
       aba('Jogos').appendRow([new Date(), seguro(acharJogador(a.nick).dados[0]), seguro(j.dados[1]), ja.length + 1, p.jogo.origem === 'aleatorio' ? 'Aleatório' : 'Manual']
-        .concat(unicos).concat([texto, j.n]));
-      aba('Jogadores').getRange(j.linha, 6 + ja.length + 1).setValue(texto); // Jogo 1..6 na linha do jogador
+        .concat(unicos.slice(0, 6)).concat([texto, j.n, unicos[6] || '']));
+      aba('Jogadores').getRange(j.linha, colunaDoJogo(ja.length + 1)).setValue(texto); // Jogo 1..7 na linha do jogador
       return resposta({ ok: true, indice: ja.length + 1 });
     }
 
