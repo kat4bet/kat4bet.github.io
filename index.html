@@ -882,7 +882,8 @@ const PACOTES={galo:{nome:"Galo",jogos:3,dezenas:6,cotas:3},gato:{nome:"Gato",jo
 const pacoteDe=c=>PACOTES[c&&c.pacote]?c.pacote:((c&&c.jogos||[]).length?"gato":""); // quem jogou antes dos pacotes vira Gato
 const specDe=c=>PACOTES[pacoteDe(c)]||null;
 const descPac=t=>({galo:"Galo · 3 jogos",gato:"Gato · 7 jogos",gato7:"Gato · 1 jogo de 7 dezenas"})[t]||"Sem pacote";
-const valorCota=()=>PIX&&Number(PIX.valor)>0?Number(PIX.valor):6;
+const VALOR_COTA=6; // preço da aposta simples da Mega (pacotes do Ianzito: Galo R$ 18, Gato R$ 42)
+const valorCota=()=>VALOR_COTA;
 const precoDe=c=>{const p=specDe(c);return p?p.cotas*valorCota():0};
 const COM_NAV=["inicio","meus","farm","rank"];
 function vai(id){
@@ -1363,7 +1364,7 @@ const PAG_CLASSE={"Pendente":"pendente","Comprovante enviado":"enviado","Pago":"
 const PAG_NOME={"Pendente":"Pendente","Comprovante enviado":"Aguardando","Pago":"Pago","Recusado":"Recusado"};
 const dataBR=t=>t?new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"America/Sao_Paulo"}):"—";
 function montaBanca(){
-  if(!BANCA)return;const js=BANCA.jogadores||[],v=Number(BANCA.valor)||0;
+  if(!BANCA)return;const js=BANCA.jogadores||[],v=VALOR_COTA;
   const cotas=js.flatMap(j=>j.cotas),pagas=cotas.filter(c=>c.pagamento==="Pago"),agu=cotas.filter(c=>c.pagamento==="Comprovante enviado").length;
   const tot=c=>(PACOTES[c.pacote]||{jogos:0}).jogos,preco=c=>(PACOTES[c.pacote]||{cotas:0}).cotas*v;
   const jogosFeitos=cotas.reduce((a,c)=>a+c.jogos,0),jogosTotal=cotas.reduce((a,c)=>a+tot(c),0);
