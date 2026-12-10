@@ -774,7 +774,10 @@ function intro(){
 function pulaIntro(){introTimers.forEach(clearTimeout);$("apresenta").style.display="none";$("intro").classList.add("sunset");
   ["introLogo","ano","premio","introTigre","btEntrar"].forEach(id=>{const e=$(id);e.style.animation="none";e.style.opacity=1;e.style.transform=id==="introLogo"?"rotate(-3deg)":id==="ano"?"rotate(-4deg) skewX(-10deg)":id==="premio"?"rotate(-2deg)":"none";if(id==="ano")e.style.animation="pulsaAno 1.3s ease-in-out infinite"})}
 $("btEntrar").onclick=()=>{som(660,.08);proximaTela()};
-if(D.introVista){pulaIntro()}else{intro();D.introVista=1;salva()}
+// espera as fontes chegarem antes de mostrar o texto (senão ele aparece numa fonte e troca pra outra)
+function fontesProntas(){if(!document.fonts||!document.fonts.load)return Promise.resolve();
+  return Promise.race([Promise.all([document.fonts.load('900 19px Nunito'),document.fonts.load('400 44px Anton')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{})}
+if(D.introVista){pulaIntro()}else{D.introVista=1;salva();fontesProntas().then(intro)}
 
 /* login, cadastro com e-mail e PIN esquecido */
 const soNum=(id,n)=>$(id).addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,n));

@@ -1,5 +1,5 @@
 // KAT4BET 2027 — guarda o app no celular pra abrir rápido
-const V = "kat4bet-v14";
+const V = "kat4bet-v15";
 const PRE = ["./", "manifest.webmanifest", "js/qrcode.min.js", "icon-192.png", "icon-512.png",
   "img/vice/logo.webp", "img/vice/joia.webp", "img/vice/apertado.webp", "img/vice/carimbo.webp", "img/vice/carimbo_a.webp", "img/vice/carimbo_b.webp", "img/vice/ceo.webp", "img/vice/dados_a.webp", "img/vice/dados_b.webp",
   "img/fundo/ceu.webp", "img/fundo/cidade.webp", "img/fundo/chao.webp", "img/fundo/coqueiros.webp",
@@ -13,7 +13,7 @@ self.addEventListener("fetch", e => {
   const u = new URL(r.url);
   if (u.origin !== location.origin && !/fonts\.(googleapis|gstatic)/.test(u.host)) return; // planilha etc.: sempre direto
   if (r.mode === "navigate") { // página: sempre a versão nova; sem internet, a guardada
-    e.respondWith(fetch(r).then(x => { const c = x.clone(); caches.open(V).then(k => k.put("./", c)); return x; }).catch(() => caches.match("./")));
+    e.respondWith(fetch(r, { cache: "no-cache" }).then(x => { const c = x.clone(); caches.open(V).then(k => k.put("./", c)); return x; }).catch(() => caches.match("./")));
     return;
   }
   // imagens e fontes: rápido do cache, atualiza por trás
