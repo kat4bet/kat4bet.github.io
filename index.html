@@ -277,6 +277,8 @@ button.quem::after{content:" ▾";opacity:.8}
 .selo.congelado{background:#dbe7ff;color:var(--roxo)}
 .selo.frio{background:#9fb6dd;color:var(--roxo)}
 .selo.quente{background:#ffb347;color:var(--roxo)}
+.selo.lenda{background:linear-gradient(90deg,#ffd23f,#fff3b0,#ffd23f);color:var(--roxo);box-shadow:0 0 16px #ffd23f,0 0 4px #fff;animation:reluzSelo 2s linear infinite;background-size:200% 100%}
+@keyframes reluzSelo{to{background-position:-200% 0}}
 .selo.chamas{background:linear-gradient(90deg,#c4122e,#ff5a1a);color:#fff;box-shadow:0 0 10px #ff5a1a99}
 .selo.morno{background:var(--ciano);color:var(--roxo)}
 .selo.fogo{background:linear-gradient(90deg,var(--rosa),var(--laranja));color:#fff}
@@ -343,11 +345,12 @@ button.quem::after{content:" ▾";opacity:.8}
 .bilhete.congelado{border-color:#dbe7ff;filter:saturate(.6)}
 .bilhete.frio{border-color:#9fb6dd}
 .bilhete.quente{border-color:#ffb347;box-shadow:0 0 9px #ffb34788}
+.bilhete.lenda{border-color:#fff3b0;box-shadow:0 0 18px #ffd23f,0 0 4px #fff;background:linear-gradient(#5a3a00ee,#1d0830ee)}
 .bilhete.chamas{border-color:#ff5a1a;box-shadow:0 0 14px #ff5a1acc;background:linear-gradient(#4a0d10ee,#1d0830ee)}
 .bilhete.morno{border-color:var(--ciano);box-shadow:0 0 8px #3cf0e055}
 .bilhete.fogo{border-color:var(--laranja);box-shadow:0 0 10px #ff8a3d88}
 .bilhete.bencao{border-color:var(--amarelo);box-shadow:0 0 14px #ffd23f;background:linear-gradient(#3a1a10ee,#1d0830ee)}
-.bilhete.bencao::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(110deg,transparent 30%,#fff6 50%,transparent 70%);background-size:250% 100%;animation:reluz 2.2s linear infinite}
+.bilhete.lenda::after,.bilhete.bencao::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(110deg,transparent 30%,#fff6 50%,transparent 70%);background-size:250% 100%;animation:reluz 2.2s linear infinite}
 @keyframes reluz{from{background-position:150% 0}to{background-position:-100% 0}}
 .bilhete.recebe{animation:recebe .25s}
 @keyframes recebe{50%{transform:translateY(-4px) scale(1.08);filter:brightness(1.5)}}
@@ -922,7 +925,8 @@ const NIVEIS=[
   ["quente","Pé de coelho da galera","Pé de coelho","morno",350],
   ["fogo","Afortunado do bolão","Afortunado","fogo",500],
   ["chamas","Favorito do tigrinho","Favorito","fogo",750],
-  ["bencao","Abençoado pela Banca","Abençoado","bencao",1001]
+  ["bencao","Abençoado pela Banca","Abençoado","bencao",1001],
+  ["lenda","Bilionário da Virada","Bilionário","bencao",1101]
 ];
 const ORDEM=NIVEIS.map(n=>n[0]);
 function nivel(p){let r=NIVEIS[0];for(const n of NIVEIS)if(p>=n[4])r=n;return r}
@@ -1028,7 +1032,7 @@ $("btExplicaOk").onclick=()=>{som(660,.08);fecha("explicaFarm")};
 const PAG_CHIP={"Pendente":["pendente","💰 Pendente"],"Comprovante enviado":["enviado","🧾 Em conferência"],"Pago":["pago","✅ Paga"],"Recusado":["recusado","⚠️ Recusado"]};
 function listaJogos(el,jogos,comSelo){
   const [c]=selo(aura());
-  const cor={congelado:"background:#dbe7ff;color:#1a0726",frio:"background:#9fb6dd;color:#1a0726",morno:"background:#3cf0e0;color:#1a0726",quente:"background:#ffb347;color:#1a0726",fogo:"background:linear-gradient(90deg,#ff2f8e,#ff8a3d);color:#fff",chamas:"background:linear-gradient(90deg,#c4122e,#ff5a1a);color:#fff",bencao:"background:#ffd23f;color:#1a0726"}[c];
+  const cor={congelado:"background:#dbe7ff;color:#1a0726",frio:"background:#9fb6dd;color:#1a0726",morno:"background:#3cf0e0;color:#1a0726",quente:"background:#ffb347;color:#1a0726",fogo:"background:linear-gradient(90deg,#ff2f8e,#ff8a3d);color:#fff",chamas:"background:linear-gradient(90deg,#c4122e,#ff5a1a);color:#fff",bencao:"background:#ffd23f;color:#1a0726",lenda:"background:linear-gradient(90deg,#ffd23f,#fff3b0);color:#1a0726"}[c];
   (jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="meu"+(comSelo&&c==="bencao"?" bencao":"");
     d.innerHTML=`<span class="n">${i+1}</span><div class="escolhidas"></div><div class="meu-lado"><span class="tag ${j.origem==="aleatorio"?"a":"m"}">${j.origem==="aleatorio"?"🎲 Aleatório":"✎ Manual"}</span>${comSelo?`<span class="bencao-tag" style="${cor}"><img src="${iconeNivel(c)}" alt="">${NOME_SELO[c]}</span>`:""}</div>`;
     bolas(d.querySelector(".escolhidas"),j.nums);el.appendChild(d)});
