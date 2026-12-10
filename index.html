@@ -174,6 +174,19 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .contagem{display:flex;gap:6px;justify-content:center;margin-top:6px}
 .contagem div{background:var(--roxo);border:2px solid var(--amarelo);border-radius:8px;padding:4px 9px;text-align:center;font:900 10px var(--fc);color:var(--txt2);min-width:52px}
 .contagem b{display:block;font-family:var(--fd);font-weight:400;font-size:24px;color:#fff;line-height:1.1}
+#inicio .coluna{flex:1;justify-content:space-evenly;gap:10px;min-height:min-content}
+#inicio .coluna>*{margin-top:0!important}
+.ini-premio{width:100%;position:relative;text-align:center;padding-top:14px;overflow:visible}
+.ini-saco{position:absolute;right:-8px;top:-18px;width:clamp(62px,18vw,84px);transform:rotate(8deg);filter:drop-shadow(3px 4px 0 rgba(26,7,38,.6));animation:saco 2.6s ease-in-out infinite}
+@keyframes saco{50%{transform:rotate(3deg) translateY(-4px)}}
+.ini-bilhao{font-family:var(--fd);font-size:clamp(34px,10vw,46px);line-height:1;color:var(--amarelo);text-shadow:3px 3px 0 var(--roxo),0 0 18px rgba(255,210,63,.45)}
+.ini-data{display:block;margin-top:8px;font:800 11px var(--fc);color:var(--txt2)}
+.ini-jogos{width:100%;display:block;text-align:left}
+.ini-jogos-lista{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px}
+.ini-jogos-lista div{display:flex;gap:3px;align-items:center}
+.ini-jogos-lista i{font:900 10px var(--fc);color:var(--txt2);font-style:normal;width:16px}
+.ini-jogos-lista span{flex:1;min-width:0;height:22px;border-radius:50%;display:grid;place-items:center;font:900 10px/1 var(--fc);color:var(--roxo);background:linear-gradient(#ffe08a,#ff9a3d 55%,#ff5fa8);border:2px solid var(--roxo);aspect-ratio:1;max-width:22px}
+.ini-farm{width:100%}
 /* farm distribuído */
 #farm .coluna{flex:1;min-height:0;justify-content:space-between}
 .sorte-rodada{text-align:center;margin-top:6px}
@@ -526,6 +539,14 @@ button.quem::after{content:" ▾";opacity:.8}
   <div class="coluna">
     <h2 class="titulo" id="oiIni">Fala!</h2>
     <button class="pag-status pendente ini-card" id="pagStatus" style="display:none"></button>
+    <div class="card ini-premio">
+      <img class="ini-saco" src="img/fx/premio.webp" alt="">
+      <div class="ini-lbl">Prêmio estimado</div>
+      <div class="ini-bilhao">R$ 1 BILHÃO</div>
+      <div class="ini-lbl" style="margin-top:8px">Falta pro sorteio</div>
+      <div class="contagem" id="contagem"></div>
+      <small class="ini-data">Mega da Virada · 1º de janeiro de 2027</small>
+    </div>
     <button class="card ini-sorte" id="iniRank">
       <div class="ini-linha">
         <div><div class="ini-lbl">Sua melhor sorte</div><div class="ini-big" id="iniSorte">—</div></div>
@@ -534,7 +555,12 @@ button.quem::after{content:" ▾";opacity:.8}
       <div class="selo selo-grande congelado" id="farmSelo">Zika do grupo</div>
       <span class="ini-ver">Ver ranking ›</span>
     </button>
-    <div class="card" style="text-align:center;margin-top:10px"><div class="ini-lbl">Falta pro sorteio</div><div class="contagem" id="contagem"></div></div>
+
+    <button class="card ini-jogos" id="iniJogos">
+      <div class="ini-linha"><div class="ini-lbl" id="iniJogosLbl">Seus jogos</div><span class="ini-ver" style="margin:0">Ver todos ›</span></div>
+      <div class="ini-jogos-lista" id="iniJogosLista"></div>
+    </button>
+    <button class="bt ini-farm" id="iniFarm">🍀 FARMAR SORTE</button>
     <button class="link" id="btInstalar" style="display:none;margin-top:14px">📲 Salvar o app na tela inicial</button>
   </div>
 </section>
@@ -919,17 +945,17 @@ $("btProximo").onclick=()=>{fecha("carimbo");
 let tokenRodada=null,rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
 /* 7 níveis de sorte: [classe, nome, nome curto, ícone, a partir de] */
 const NIVEIS=[
-  ["congelado","Zika do grupo","Zika","frio",0],
-  ["frio","Azarado de carteirinha","Azarado","frio",150],
-  ["morno","Esquentando a mão","Esquentando","morno",300],
-  ["quente","Pé de coelho da galera","Pé de coelho","morno",500],
-  ["fogo","Afortunado do bolão","Afortunado","fogo",700],
-  ["chamas","Favorito do tigrinho","Favorito","fogo",900],
-  ["bencao","Abençoado pela Banca","Abençoado","bencao",1101]
+  ["congelado","Zika do grupo","Zika","nivel_1",0],
+  ["frio","Azarado de carteirinha","Azarado","nivel_2",150],
+  ["morno","Esquentando a mão","Esquentando","nivel_3",300],
+  ["quente","Pé de coelho da galera","Pé de coelho","nivel_4",500],
+  ["fogo","Afortunado do bolão","Afortunado","nivel_5",700],
+  ["chamas","Favorito do tigrinho","Favorito","nivel_6",900],
+  ["bencao","Abençoado pela Banca","Abençoado","nivel_7",1101]
 ];
 const ORDEM=NIVEIS.map(n=>n[0]);
 function nivel(p){let r=NIVEIS[0];for(const n of NIVEIS)if(p>=n[4])r=n;return r}
-const iconeNivel=c=>`img/fx/selo_${(NIVEIS.find(n=>n[0]===c)||NIVEIS[0])[3]}.webp`;
+const iconeNivel=c=>`img/fx/${(NIVEIS.find(n=>n[0]===c)||NIVEIS[0])[3]}.webp`;
 function selo(p){const n=nivel(p);return [n[0],n[1]]}
 let seloAtual="",bilheteVez=0;
 const NOME_SELO=Object.fromEntries(NIVEIS.map(n=>[n[0],n[2]]));
@@ -1101,9 +1127,14 @@ function montaInicio(){
   const el=$("farmSelo");el.className="selo selo-grande "+c;el.innerHTML=`<img src="${iconeNivel(c)}" alt="">${tx}`;
   const pos=posicao();$("iniPos").textContent=D.aura!=null?pos+"º":"—";
   contagem();
+  const js=D.jogos||[],nc=(D.cotas||[]).length;
+  $("iniJogosLbl").textContent=js.length?`Seus ${js.length} jogos${nc?` · +${nc} cota${nc>1?"s":""} extra`:""}`:"Seus jogos";
+  $("iniJogosLista").innerHTML=js.map((j,i)=>`<div><i>J${i+1}</i>${(j.nums||[]).map(n=>`<span>${String(n).padStart(2,"0")}</span>`).join("")}</div>`).join("");
   if(CONFIG.API_URL)pegaRanking().then(()=>{if(D.aura!=null&&$("inicio").classList.contains("on"))$("iniPos").textContent=posicao()+"º"});
 }
 $("iniRank").onclick=()=>vai("rank");
+$("iniJogos").onclick=()=>vai("meus");
+$("iniFarm").onclick=()=>vai("farm");
 /* sair da conta: toque no nick lá em cima */
 ["quem1","quemIni"].forEach(id=>$(id).onclick=()=>{if(rodando||sorteando)return;$("erroSair").textContent="";abre("sair")});
 $("btSairNao").onclick=()=>fecha("sair");
