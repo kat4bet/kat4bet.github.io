@@ -1,4 +1,16 @@
 <!DOCTYPE html>
+<!--
+  🐯 Opa, opa, opa... olha quem abriu o código fonte!
+
+  Se você chegou até aqui procurando um jeitinho de turbinar sua sorte,
+  saiba que o Tigrinho está de olho. A Banca vê cada rodada na planilha,
+  com data, hora e pontuação. Sorte demais chama atenção. 👀
+
+  Quer subir no ranking? Toque no tigrinho igual a todo mundo.
+  Quer ajudar? Achou um bug? Chama a Banca, que a gente agradece. 🍀
+
+  — A Banca
+-->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -1016,7 +1028,11 @@ $("btProximo").onclick=()=>{fecha("carimbo");
 /* =========================================================
    3 · FARM DE SORTE
    ========================================================= */
+try{console.log("%c🐯 EI, ESPERTINHO!","font:900 28px sans-serif;color:#ffd23f;text-shadow:2px 2px 0 #ff2f8e,4px 4px 0 #1a0726");
+console.log("%cO Tigrinho está de olho. A Banca vê cada rodada na planilha (quem, quando e quanto).\nQuer subir no ranking? Toque no tigrinho igual a todo mundo. Achou um bug? Chama a Banca! 🍀","font:700 14px sans-serif;color:#ff8a3d")}catch(e){}
 const MAX_RODADA=1999; // igual ao limite da planilha
+/* 🐯 Espertinho detectado! Mexer aqui não adianta: a planilha confere cada rodada
+   e a Banca vê tudo. Sorte de verdade é a da Mega da Virada. Bora tocar no tigrinho! */
 let tokenRodada=null,rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
 /* 7 níveis de sorte: [classe, nome, nome curto, ícone, a partir de] */
 const NIVEIS=[
@@ -1116,6 +1132,8 @@ function termina(){
   abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS,salvando);contaGanho(ptsSessao,CONFIG.TRAVA_FIM_MS*.8);
 }
 /* toda rodada vai pro histórico assim que acaba; no ranking vale a maior */
+/* 🐯 Pensando em mandar 1.999 direto daqui? O Tigrinho anota tudo na planilha:
+   quem, quando e quanto. A Banca dá aquela conferida antes de premiar o ranking. 😼 */
 let antesRodada=0;
 async function salvaRodada(pts,token){
   if(CONFIG.API_URL){
