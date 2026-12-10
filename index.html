@@ -208,6 +208,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .bt-rank.apagado{opacity:.35;pointer-events:none}
 .topo .logo-p{width:min(210px,40vw);flex-shrink:1;min-width:0}
 .bt-jogos:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--roxo)}
+button.quem::after{content:" ▾";opacity:.8}
 .quem{font:900 13px var(--fc);background:var(--roxo);border:2px solid var(--ciano);color:var(--ciano);padding:6px 10px;border-radius:99px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .passos{display:flex;gap:6px;margin:10px 0 2px}
 .passos i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:900 13px/1 var(--fc);font-style:normal;background:#2a0d40cc;border:2px solid #8a3a9a;color:#ffc8de}
@@ -469,7 +470,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 
 <!-- ============ 2 · FAÇA SEUS JOGOS ============ -->
 <section class="tela" id="jogos">
-  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><span class="quem" id="quem1"></span></div>
+  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><button class="quem" id="quem1" aria-label="Conta"></button></div>
   <div class="coluna">
     <h2 class="titulo" id="tituloJogos">Faça seus jogos</h2>
     <div class="passos" id="passos"></div>
@@ -507,7 +508,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 
 <!-- ============ 4 · INÍCIO ============ -->
 <section class="tela com-nav" id="inicio">
-  <div class="topo-mini"><img src="img/vice/logo.webp" alt="KAT4BET"><span class="quem" id="quemIni"></span></div>
+  <div class="topo-mini"><img src="img/vice/logo.webp" alt="KAT4BET"><button class="quem" id="quemIni" aria-label="Conta"></button></div>
   <div class="coluna">
     <h2 class="titulo" id="oiIni">Fala!</h2>
     <button class="pag-status pendente ini-card" id="pagStatus" style="display:none"></button>
@@ -614,6 +615,17 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
         <button class="bt" id="btAura" disabled style="font-size:20px">ENVIAR SORTE 🍀</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- sair da conta -->
+<div class="modal" id="sair">
+  <div class="card" style="text-align:center">
+    <h2 class="titulo">Sair da conta?</h2>
+    <p class="sub" style="margin-top:8px">Você entra de novo com seu nick e PIN. Seus jogos e sua sorte continuam salvos na Banca.</p>
+    <p class="erro" id="erroSair"></p>
+    <button class="bt" id="btSairSim" style="margin-top:6px;font-size:21px">SAIR</button>
+    <button class="link" id="btSairNao">Cancelar</button>
   </div>
 </div>
 
@@ -1059,6 +1071,21 @@ function montaInicio(){
   if(CONFIG.API_URL)pegaRanking().then(()=>{if(D.aura!=null&&$("inicio").classList.contains("on"))$("iniPos").textContent=posicao()+"º lugar"});
 }
 $("iniRank").onclick=()=>vai("rank");
+/* sair da conta: toque no nick lá em cima */
+["quem1","quemIni"].forEach(id=>$(id).onclick=()=>{if(rodando||sorteando)return;$("erroSair").textContent="";abre("sair")});
+$("btSairNao").onclick=()=>fecha("sair");
+$("btSairSim").onclick=async()=>{
+  const bt=$("btSairSim");bt.disabled=true;
+  // antes de sair, garante que tudo que está só neste celular foi pra planilha
+  if(CONFIG.API_URL){$("erroSair").textContent="Salvando seus dados…";await sincroniza();
+    const r=await api("login",{});
+    const pend=D.pendente||(r&&r.ok&&(r.jogos||[]).length<(D.jogos||[]).length);
+    if(!r||pend){bt.disabled=false;$("erroSair").textContent="Sem conexão pra salvar tudo. Tenta sair de novo com internet.";return}}
+  const guarda={introVista:D.introVista,explicaVista:D.explicaVista,mudo:D.mudo};
+  D=guarda;salva();cotaAtual=null;bt.disabled=false;
+  fecha("sair");$("nav").classList.remove("on");document.querySelectorAll(".tela").forEach(t=>t.classList.toggle("on",t.id==="intro"));
+  $("nick").value="";$("pin").value="";modoLogin("entrar");abre("login");som(440,.08);
+};
 
 /* =========================================================
    PAGAMENTO DA COTA (Pix + comprovante)
