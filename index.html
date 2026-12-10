@@ -920,13 +920,12 @@ let tokenRodada=null,rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,
 /* 7 níveis de sorte: [classe, nome, nome curto, ícone, a partir de] */
 const NIVEIS=[
   ["congelado","Zika do grupo","Zika","frio",0],
-  ["frio","Azarado de carteirinha","Azarado","frio",100],
-  ["morno","Esquentando a mão","Esquentando","morno",200],
-  ["quente","Pé de coelho da galera","Pé de coelho","morno",350],
-  ["fogo","Afortunado do bolão","Afortunado","fogo",500],
-  ["chamas","Favorito do tigrinho","Favorito","fogo",750],
-  ["bencao","Abençoado pela Banca","Abençoado","bencao",1001],
-  ["lenda","Bilionário da Virada","Bilionário","bencao",1101]
+  ["frio","Azarado de carteirinha","Azarado","frio",150],
+  ["morno","Esquentando a mão","Esquentando","morno",300],
+  ["quente","Pé de coelho da galera","Pé de coelho","morno",500],
+  ["fogo","Afortunado do bolão","Afortunado","fogo",700],
+  ["chamas","Favorito do tigrinho","Favorito","fogo",900],
+  ["bencao","Abençoado pela Banca","Abençoado","bencao",1101]
 ];
 const ORDEM=NIVEIS.map(n=>n[0]);
 function nivel(p){let r=NIVEIS[0];for(const n of NIVEIS)if(p>=n[4])r=n;return r}
