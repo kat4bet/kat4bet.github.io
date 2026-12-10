@@ -166,6 +166,11 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .ini-lbl{font:900 11px var(--fc);letter-spacing:1.5px;color:var(--txt2);text-transform:uppercase}
 .ini-big{font-family:var(--fd);font-size:30px;line-height:1.1;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo)}
 .ini-card .mini-bt{flex:0 0 auto;font:900 12px var(--fc);padding:8px 12px;border-radius:8px;background:var(--roxo);color:#fff}
+.ini-sorte{width:100%;display:block;text-align:left;margin-top:10px}
+.ini-linha{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.selo.selo-grande{display:flex;justify-content:center;width:100%;margin-top:10px;padding:9px 10px;border-radius:10px;font-size:15px;letter-spacing:.5px;text-transform:none;gap:8px}
+.selo.selo-grande img{width:28px;height:28px}
+.ini-ver{display:block;text-align:right;font:900 12px var(--fc);color:var(--ciano);margin-top:8px}
 .contagem{display:flex;gap:6px;justify-content:center;margin-top:6px}
 .contagem div{background:var(--roxo);border:2px solid var(--amarelo);border-radius:8px;padding:4px 9px;text-align:center;font:900 10px var(--fc);color:var(--txt2);min-width:52px}
 .contagem b{display:block;font-family:var(--fd);font-weight:400;font-size:24px;color:#fff;line-height:1.1}
@@ -346,7 +351,7 @@ button.quem::after{content:" ▾";opacity:.8}
 @keyframes reluz{from{background-position:150% 0}to{background-position:-100% 0}}
 .bilhete.recebe{animation:recebe .25s}
 @keyframes recebe{50%{transform:translateY(-4px) scale(1.08);filter:brightness(1.5)}}
-.meu .bencao-tag{display:inline-flex;align-items:center;gap:3px;font:900 9px var(--fc);text-transform:uppercase;padding:3px 6px;border-radius:4px;border:2px solid var(--roxo);white-space:nowrap}
+.meu .bencao-tag{display:inline-flex;align-items:center;gap:3px;font:900 9px var(--fc);padding:3px 6px;border-radius:4px;border:2px solid var(--roxo);white-space:nowrap}
 .meu .bencao-tag img{width:14px;height:14px}
 .meu.bencao{border-color:var(--amarelo);box-shadow:0 0 12px #ffd23f88}
 .meu-lado{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
@@ -518,8 +523,14 @@ button.quem::after{content:" ▾";opacity:.8}
   <div class="coluna">
     <h2 class="titulo" id="oiIni">Fala!</h2>
     <button class="pag-status pendente ini-card" id="pagStatus" style="display:none"></button>
-    <div class="card ini-card"><div><div class="ini-lbl">Sua melhor sorte</div><div class="ini-big" id="iniSorte">—</div></div><span class="selo frio" id="farmSelo">Frio</span></div>
-    <button class="card ini-card" id="iniRank"><div><div class="ini-lbl">Ranking de sorte</div><div class="ini-big" id="iniPos">—</div></div><span class="mini-bt">VER</span></button>
+    <button class="card ini-sorte" id="iniRank">
+      <div class="ini-linha">
+        <div><div class="ini-lbl">Sua melhor sorte</div><div class="ini-big" id="iniSorte">—</div></div>
+        <div style="text-align:right"><div class="ini-lbl">Ranking</div><div class="ini-big" id="iniPos">—</div></div>
+      </div>
+      <div class="selo selo-grande congelado" id="farmSelo">Zika do grupo</div>
+      <span class="ini-ver">Ver ranking ›</span>
+    </button>
     <div class="card" style="text-align:center;margin-top:10px"><div class="ini-lbl">Falta pro sorteio</div><div class="contagem" id="contagem"></div></div>
     <button class="link" id="btInstalar" style="display:none;margin-top:14px">📲 Salvar o app na tela inicial</button>
   </div>
@@ -905,12 +916,12 @@ $("btProximo").onclick=()=>{fecha("carimbo");
 let tokenRodada=null,rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
 /* 7 níveis de sorte: [classe, nome, nome curto, ícone, a partir de] */
 const NIVEIS=[
-  ["congelado","Congelado","Congelado","frio",0],
-  ["frio","Frio","Frio","frio",100],
-  ["morno","Morno","Morno","morno",200],
-  ["quente","Quente","Quente","morno",350],
-  ["fogo","Pegando fogo","Fogo","fogo",500],
-  ["chamas","Em chamas","Chamas","fogo",750],
+  ["congelado","Zika do grupo","Zika","frio",0],
+  ["frio","Azarado de carteirinha","Azarado","frio",100],
+  ["morno","Esquentando a mão","Esquentando","morno",200],
+  ["quente","Pé de coelho da galera","Pé de coelho","morno",350],
+  ["fogo","Afortunado do bolão","Afortunado","fogo",500],
+  ["chamas","Favorito do tigrinho","Favorito","fogo",750],
   ["bencao","Abençoado pela Banca","Abençoado","bencao",1001]
 ];
 const ORDEM=NIVEIS.map(n=>n[0]);
@@ -1084,10 +1095,10 @@ function montaInicio(){
   $("quemIni").textContent="🐯 "+(D.nick||"");$("oiIni").textContent="Fala "+(D.nick||"")+"!";
   atualizaPagStatus();
   const t=aura(),[c,tx]=selo(t);$("iniSorte").textContent=D.aura!=null?fmt(t)+" 🍀":"—";
-  const el=$("farmSelo");el.className="selo "+c;el.innerHTML=`<img src="${iconeNivel(c)}" alt="">${tx}`;
-  const pos=posicao();$("iniPos").textContent=D.aura!=null?pos+"º lugar":"Sem sorte enviada";
+  const el=$("farmSelo");el.className="selo selo-grande "+c;el.innerHTML=`<img src="${iconeNivel(c)}" alt="">${tx}`;
+  const pos=posicao();$("iniPos").textContent=D.aura!=null?pos+"º":"—";
   contagem();
-  if(CONFIG.API_URL)pegaRanking().then(()=>{if(D.aura!=null&&$("inicio").classList.contains("on"))$("iniPos").textContent=posicao()+"º lugar"});
+  if(CONFIG.API_URL)pegaRanking().then(()=>{if(D.aura!=null&&$("inicio").classList.contains("on"))$("iniPos").textContent=posicao()+"º"});
 }
 $("iniRank").onclick=()=>vai("rank");
 /* sair da conta: toque no nick lá em cima */
