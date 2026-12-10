@@ -295,7 +295,6 @@ button.quem::after{content:" ▾";opacity:.8}
 .selo.congelado{background:#dbe7ff;color:var(--roxo)}
 .selo.frio{background:#9fb6dd;color:var(--roxo)}
 .selo.quente{background:#ffb347;color:var(--roxo)}
-.selo.lenda{background:linear-gradient(90deg,#ffd23f,#fff3b0,#ffd23f);color:var(--roxo);box-shadow:0 0 16px #ffd23f,0 0 4px #fff;animation:reluzSelo 2s linear infinite;background-size:200% 100%}
 @keyframes reluzSelo{to{background-position:-200% 0}}
 .selo.chamas{background:linear-gradient(90deg,#c4122e,#ff5a1a);color:#fff;box-shadow:0 0 10px #ff5a1a99}
 .selo.morno{background:var(--ciano);color:var(--roxo)}
@@ -363,12 +362,11 @@ button.quem::after{content:" ▾";opacity:.8}
 .bilhete.congelado{border-color:#dbe7ff;filter:saturate(.6)}
 .bilhete.frio{border-color:#9fb6dd}
 .bilhete.quente{border-color:#ffb347;box-shadow:0 0 9px #ffb34788}
-.bilhete.lenda{border-color:#fff3b0;box-shadow:0 0 18px #ffd23f,0 0 4px #fff;background:linear-gradient(#5a3a00ee,#1d0830ee)}
 .bilhete.chamas{border-color:#ff5a1a;box-shadow:0 0 14px #ff5a1acc;background:linear-gradient(#4a0d10ee,#1d0830ee)}
 .bilhete.morno{border-color:var(--ciano);box-shadow:0 0 8px #3cf0e055}
 .bilhete.fogo{border-color:var(--laranja);box-shadow:0 0 10px #ff8a3d88}
 .bilhete.bencao{border-color:var(--amarelo);box-shadow:0 0 14px #ffd23f;background:linear-gradient(#3a1a10ee,#1d0830ee)}
-.bilhete.lenda::after,.bilhete.bencao::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(110deg,transparent 30%,#fff6 50%,transparent 70%);background-size:250% 100%;animation:reluz 2.2s linear infinite}
+.bilhete.bencao::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(110deg,transparent 30%,#fff6 50%,transparent 70%);background-size:250% 100%;animation:reluz 2.2s linear infinite}
 @keyframes reluz{from{background-position:150% 0}to{background-position:-100% 0}}
 .bilhete.recebe{animation:recebe .25s}
 @keyframes recebe{50%{transform:translateY(-4px) scale(1.08);filter:brightness(1.5)}}
@@ -945,12 +943,13 @@ $("btEnviar").onclick=()=>{
 $("btProximo").onclick=()=>{fecha("carimbo");
   if(C().jogos.length<CONFIG.JOGOS_POR_PESSOA)return montaJogo();
   const k=cotaAtual;cotaAtual=null;vai(k==null?"inicio":"meus");
-  if(k==null&&D.pagamento!=="Pago")abrePagamento(null);
+  if(k==null&&statusGeral()!=="Pago")abrePagamento();
 };
 
 /* =========================================================
    3 · FARM DE SORTE
    ========================================================= */
+const MAX_RODADA=1999; // igual ao limite da planilha
 let tokenRodada=null,rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
 /* 7 níveis de sorte: [classe, nome, nome curto, ícone, a partir de] */
 const NIVEIS=[
@@ -1011,7 +1010,7 @@ function toque(e){
   streak=agora-ultimoToque<450?streak+1:1;ultimoToque=agora;
   const mult=streak>=40?4:streak>=25?3:streak>=10?2:1;
   const sorte=Math.random()<.04;const v=(sorte?10:1)*mult;
-  ptsSessao+=v;$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);bilheteRecebe();
+  ptsSessao=Math.min(MAX_RODADA,ptsSessao+v);$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);bilheteRecebe();
   const r=$("arena").getBoundingClientRect();const x=(e.clientX||r.left+r.width/2)-r.left-14,y=(e.clientY||r.top+r.height/2)-r.top-30;
   flutua("+"+v,x+(Math.random()*30-15),y,sorte);
   if(sorte||mult>=3||Math.random()<.35)brilho(x+14,y+30,sorte?140:mult>=3?100:60);
@@ -1021,7 +1020,7 @@ function toque(e){
 function agendaBonus(){clearTimeout(bonusTimer);if(!rodando)return;bonusTimer=setTimeout(()=>{if(!rodando)return;
   const m=document.createElement("button");m.className="moeda-bonus";m.innerHTML="<span>+50</span>";const a=$("arena");
   m.style.left=(10+Math.random()*(a.clientWidth-80))+"px";m.style.top=(10+Math.random()*(a.clientHeight-90))+"px";
-  m.onpointerdown=ev=>{ev.stopPropagation();ptsSessao+=50;$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);flutua("+50",parseFloat(m.style.left),parseFloat(m.style.top),true);brilho(parseFloat(m.style.left)+32,parseFloat(m.style.top)+34,130);som(1400,.15,"triangle",.08);vibra(40);m.remove()};
+  m.onpointerdown=ev=>{ev.stopPropagation();ptsSessao=Math.min(MAX_RODADA,ptsSessao+50);$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);flutua("+50",parseFloat(m.style.left),parseFloat(m.style.top),true);brilho(parseFloat(m.style.left)+32,parseFloat(m.style.top)+34,130);som(1400,.15,"triangle",.08);vibra(40);m.remove()};
   a.appendChild(m);setTimeout(()=>m.remove(),1400);agendaBonus()},1800+Math.random()*2500)}
 
 /* trava os botões por um tempo pra ninguém clicar sem querer */
@@ -1063,17 +1062,15 @@ $("btAura").onclick=async()=>{
   await pegaRanking();fecha("ranking");vai("rank");mostraRanking(antes,true);
 };
 $("btExplicaOk").onclick=()=>{som(660,.08);fecha("explicaFarm")};
-const PAG_CHIP={"Pendente":["pendente","💰 Pendente"],"Comprovante enviado":["enviado","🧾 Em conferência"],"Pago":["pago","✅ Paga"],"Recusado":["recusado","⚠️ Recusado"]};
 function listaJogos(el,jogos,comSelo){
   const [c]=selo(aura());
-  const cor={congelado:"background:#dbe7ff;color:#1a0726",frio:"background:#9fb6dd;color:#1a0726",morno:"background:#3cf0e0;color:#1a0726",quente:"background:#ffb347;color:#1a0726",fogo:"background:linear-gradient(90deg,#ff2f8e,#ff8a3d);color:#fff",chamas:"background:linear-gradient(90deg,#c4122e,#ff5a1a);color:#fff",bencao:"background:#ffd23f;color:#1a0726",lenda:"background:linear-gradient(90deg,#ffd23f,#fff3b0);color:#1a0726"}[c];
+  const cor={congelado:"background:#dbe7ff;color:#1a0726",frio:"background:#9fb6dd;color:#1a0726",morno:"background:#3cf0e0;color:#1a0726",quente:"background:#ffb347;color:#1a0726",fogo:"background:linear-gradient(90deg,#ff2f8e,#ff8a3d);color:#fff",chamas:"background:linear-gradient(90deg,#c4122e,#ff5a1a);color:#fff",bencao:"background:#ffd23f;color:#1a0726"}[c];
   (jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="meu"+(comSelo&&c==="bencao"?" bencao":"");
     d.innerHTML=`<span class="n">${i+1}</span><div class="escolhidas"></div><div class="meu-lado"><span class="tag ${j.origem==="aleatorio"?"a":"m"}">${j.origem==="aleatorio"?"🎲 Aleatório":"✎ Manual"}</span>${comSelo?`<span class="bencao-tag" style="${cor}"><img src="${iconeNivel(c)}" alt="">${NOME_SELO[c]}</span>`:""}</div>`;
     bolas(d.querySelector(".escolhidas"),j.nums);el.appendChild(d)});
 }
 function blocoCota(titulo,cota,k){
   const b=document.createElement("div");b.className="bloco-cota";
-  const st=cota.pagamento||"Pendente",ch=PAG_CHIP[st]||PAG_CHIP.Pendente;
   const cab=document.createElement("div");cab.className="cota-cab";cab.innerHTML=`<b></b>`;
   cab.querySelector("b").textContent=titulo;b.appendChild(cab);
   listaJogos(b,cota.jogos,k==null);
@@ -1105,14 +1102,14 @@ function bloqueiaInicio(){podeComecar=false;setTimeout(()=>podeComecar=true,400)
 function listaRanking(){
   // sem planilha ligada: só aparece quem jogou neste aparelho
   const r=(D.rankingRemoto||[]).filter(p=>p.nick.toLowerCase()!==(D.nick||"").toLowerCase());
-  if(D.aura!=null)r.push({nick:D.nick,pts:aura()});
+  if(aura()>0)r.push({nick:D.nick,pts:aura()});
   return r.sort((a,b)=>b.pts-a.pts);
 }
 function posicao(){const l=listaRanking();const i=l.findIndex(p=>p.nick===D.nick);return i<0?l.length+1:i+1}
 function mostraRanking(antes,comSubiu){
   const l=listaRanking(),pos=l.findIndex(p=>p.nick===D.nick)+1;
-  $("minhaPos").textContent=pos&&D.aura!=null?pos+"º":"—";
-  const d=antes-pos;$("subiu").style.display=comSubiu?"":"none";
+  $("minhaPos").textContent=pos?pos+"º":"—";
+  const d=antes-pos;$("subiu").style.display=comSubiu&&pos?"":"none";
   $("subiu").textContent=d>0?`▲ subiu ${d}`:"= manteve";$("subiu").className="subiu"+(d>0?"":" igual");
   const ol=$("listaRank");ol.innerHTML="";
   const mostrar=l.slice(0,5);if(pos>5)mostrar.push(l[pos-1]);
@@ -1126,7 +1123,7 @@ async function abreRanking(){mostraRanking(posicao(),false);if(CONFIG.API_URL){a
 const SORTEIO=new Date("2027-01-01T11:00:00-03:00");
 function contagem(){
   const ms=Math.max(0,SORTEIO-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
-  $("contagem").innerHTML=ms?`<div><b>${d}</b>dias</div><div><b>${h}</b>horas</div><div><b>${m}</b>min</div>`:'<div><b>É HOJE!</b>🍀</div>';
+  $("contagem").innerHTML=ms?`<div><b>${d}</b>dias</div><div><b>${h}</b>horas</div><div><b>${m}</b>min</div>`:Date.now()-SORTEIO<6*36e5?'<div><b>É HOJE!</b>🍀</div>':'<div><b>JÁ FOI!</b>Confira seus jogos 🍀</div>';
 }
 setInterval(()=>{if($("inicio").classList.contains("on"))contagem()},30000);
 function montaInicio(){
@@ -1134,12 +1131,12 @@ function montaInicio(){
   atualizaPagStatus();
   const t=aura(),[c,tx]=selo(t);$("iniSorte").textContent=D.aura!=null?fmt(t)+" 🍀":"—";
   const el=$("farmSelo");el.className="selo selo-grande "+c;el.innerHTML=`<img src="${iconeNivel(c)}" alt="">${tx}`;
-  const pos=posicao();$("iniPos").textContent=D.aura!=null?pos+"º":"—";
+  const pos=posicao();$("iniPos").textContent=aura()>0?pos+"º":"—";
   contagem();
   const js=D.jogos||[],nc=(D.cotas||[]).length;
   $("iniJogosLbl").textContent=js.length?`Seus ${js.length} jogos${nc?` · +${nc} cota${nc>1?"s":""} extra`:""}`:"Seus jogos";
   $("iniJogosLista").innerHTML=js.map((j,i)=>`<div><i>J${i+1}</i>${(j.nums||[]).map(n=>`<span>${String(n).padStart(2,"0")}</span>`).join("")}</div>`).join("");
-  if(CONFIG.API_URL)pegaRanking().then(()=>{if(D.aura!=null&&$("inicio").classList.contains("on"))$("iniPos").textContent=posicao()+"º"});
+  if(CONFIG.API_URL)pegaRanking().then(()=>{if(aura()>0&&$("inicio").classList.contains("on"))$("iniPos").textContent=posicao()+"º"});
 }
 $("iniRank").onclick=()=>vai("rank");
 $("iniJogos").onclick=()=>vai("meus");
@@ -1150,9 +1147,12 @@ $("btSairNao").onclick=()=>fecha("sair");
 $("btSairSim").onclick=async()=>{
   const bt=$("btSairSim");bt.disabled=true;
   // antes de sair, garante que tudo que está só neste celular foi pra planilha
-  if(CONFIG.API_URL){$("erroSair").textContent="Salvando seus dados…";await sincroniza();
+  if(CONFIG.API_URL){$("erroSair").textContent="Salvando seus dados…";
+    while(sincronizando)await new Promise(ok=>setTimeout(ok,300));
+    await sincroniza();
     const r=await api("login",{});
-    const pend=D.pendente||(r&&r.ok&&(r.jogos||[]).length<(D.jogos||[]).length);
+    const faltaCota=r&&r.ok&&(D.cotas||[]).some(c=>{const sv=(r.cotas||[]).find(x=>x.n===c.n);return (c.jogos||[]).length>(sv?(sv.jogos||[]).length:0)});
+    const pend=D.pendente||faltaCota||(r&&r.ok&&(r.jogos||[]).length<(D.jogos||[]).length);
     if(!r||pend){bt.disabled=false;$("erroSair").textContent="Sem conexão pra salvar tudo. Tenta sair de novo com internet.";return}}
   const guarda={introVista:D.introVista,explicaVista:D.explicaVista,mudo:D.mudo};
   D=guarda;salva();cotaAtual=null;bt.disabled=false;
@@ -1163,8 +1163,10 @@ $("btSairSim").onclick=async()=>{
 /* =========================================================
    PAGAMENTO DA COTA (Pix + comprovante)
    ========================================================= */
-let PIX=null,arqComp=null,pagCota=null;
-const PC=()=>pagCota==null?D:D.cotas[pagCota];
+let PIX=null,arqComp=null;
+/* cotas que ainda faltam pagar (a do titular é a nº 1) */
+function cotasAPagar(){const l=[];if(D.pagamento!=="Pago")l.push({n:1,ref:D});(D.cotas||[]).forEach(c=>{if(c.pagamento!=="Pago")l.push({n:c.n,ref:c})});return l}
+function statusGeral(){const s=cotasAPagar().map(x=>x.ref.pagamento||"Pendente");if(!s.length)return"Pago";if(s.includes("Recusado"))return"Recusado";if(s.includes("Pendente"))return"Pendente";return"Comprovante enviado"}
 const semAcento=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ]/g,"").toUpperCase().trim();
 function campo(id,v){return id+String(v.length).padStart(2,"0")+v}
 function crc16(t){let c=0xFFFF;for(let i=0;i<t.length;i++){c^=t.charCodeAt(i)<<8;for(let k=0;k<8;k++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
@@ -1178,30 +1180,32 @@ function pixCopiaECola(cfg,txid){
 const fmtReal=v=>Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 function atualizaPagStatus(){
   const b=$("pagStatus");if(!CONFIG.API_URL||!D.nick){b.style.display="none";return}
-  const st=D.pagamento||"Pendente";b.style.display="flex";
-  const m={"Pendente":["pendente","💰 Pagar cota","Toque pra pagar","PAGAR"],"Comprovante enviado":["enviado","🧾 Comprovante enviado","A Banca está conferindo","VER"],"Pago":["pago","✅ Cota confirmada","Seus jogos vão pra lotérica!",""],"Recusado":["recusado","⚠️ Comprovante recusado","Fala com a Banca ou envie de novo","ENVIAR"]}[st]||["pendente","💰 Cota pendente","","PAGAR"];
+  const st=statusGeral(),n=cotasAPagar().length,pl=n>1,todas=1+(D.cotas||[]).length>1;b.style.display="flex";
+  const m={"Pendente":["pendente",pl?`💰 Pagar ${n} cotas`:"💰 Pagar cota","Toque pra pagar","PAGAR"],"Comprovante enviado":["enviado","🧾 Comprovante enviado","A Banca está conferindo","VER"],"Pago":["pago",todas?"✅ Cotas confirmadas":"✅ Cota confirmada","Seus jogos vão pra lotérica!",""],"Recusado":["recusado","⚠️ Comprovante recusado","Fala com a Banca ou envie de novo","ENVIAR"]}[st];
   b.className="pag-status ini-card "+m[0];b.innerHTML=`<span>${m[1]}<small>${m[2]}</small></span>${m[3]?`<span class="mini-bt">${m[3]}</span>`:""}`;
   b.disabled=st==="Pago";
 }
-$("pagStatus").onclick=()=>{if(D.pagamento!=="Pago")abrePagamento(null)};
-async function abrePagamento(k){
-  pagCota=null;const outra=false;
-  $("tituloPag").textContent=(D.cotas||[]).length?"Pagar cotas":"Pagar cota";
+$("pagStatus").onclick=()=>{if(statusGeral()!=="Pago")abrePagamento()};
+async function abrePagamento(){
+  const lista=cotasAPagar();if(!lista.length)return;
+  $("tituloPag").textContent=lista.length>1?`Pagar ${lista.length} cotas`:"Pagar cota";
   arqComp=null;$("arqComprovante").value="";$("nomeComp").textContent="";$("erroPag").textContent="";$("btEnviarComp").disabled=true;
   abre("pagamento");
   if(!PIX){const r=await api("config",{});if(r&&r.ok)PIX=r}
   const ok=PIX&&PIX.chave&&PIX.nome;
   $("pagSemConfig").style.display=ok?"none":"";$("pagConteudo").style.display=ok?"":"none";
   if(!ok)return;
-  const nCotas=1+(D.cotas||[]).length,total=(PIX.valor||0)*nCotas;
+  const nCotas=cotasAPagar().length,total=(PIX.valor||0)*nCotas;
   $("pixValor").textContent=fmtReal(total);
-  $("subPag").style.display=nCotas>1?"":"none";$("subPag").textContent=`${nCotas} cotas × ${fmtReal(PIX.valor||0)}`;
+  const lp=cotasAPagar(),nomes=lp.map(x=>x.n===1?"a sua":x.ref.nome).join(", ");
+  $("subPag").style.display=lp.length===1&&lp[0].n===1?"none":"";
+  $("subPag").textContent=lp.length>1?`${lp.length} cotas × ${fmtReal(PIX.valor||0)} (${nomes})`:`Cota de ${nomes}`;
   $("pixPrazo").innerHTML=PIX.prazo?`Prazo: <b>${PIX.prazo.replace(/</g,"")}</b>`:"";
   $("pixRecebedor").innerHTML="";$("pixRecebedor").append("Recebedor: ");const nb=document.createElement("b");nb.textContent=PIX.nome;$("pixRecebedor").append(nb);
-  const txid=("KAT4"+semAcento(D.nick).replace(/ /g,"")).slice(0,22)+(outra?"C"+PC().n:"");
+  const txid=("KAT4"+semAcento(D.nick).replace(/ /g,"")).slice(0,25);
   const codigo=pixCopiaECola({...PIX,valor:total},txid);$("btCopiaCola").dataset.codigo=codigo;
   try{const q=qrcode(0,"M");q.addData(codigo);q.make();$("pixQr").innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){$("pixQr").textContent="QR indisponível"}
-  if(PC().pagamento==="Comprovante enviado")$("erroPag").textContent="Você já mandou um comprovante. Se precisar, pode mandar outro.";
+  if(statusGeral()==="Comprovante enviado")$("erroPag").textContent="Você já mandou um comprovante. Se precisar, pode mandar outro.";
 }
 $("btCopiaCola").onclick=async()=>{const c=$("btCopiaCola").dataset.codigo;try{await navigator.clipboard.writeText(c);$("btCopiaCola").textContent="✅ COPIADO! COLE NO APP DO BANCO"}catch(e){prompt("Copie o código Pix:",c)}setTimeout(()=>$("btCopiaCola").textContent="📋 COPIAR PIX",3000)};
 $("btEscolherComp").onclick=()=>$("arqComprovante").click();
@@ -1216,10 +1220,11 @@ $("btEnviarComp").onclick=async()=>{
   if(!arqComp)return;const bt=$("btEnviarComp");bt.disabled=true;bt.textContent="ENVIANDO…";$("erroPag").textContent="";
   try{
     const a=await leArquivo(arqComp);
-    const r=await api("comprovante",{tipo:a.tipo,arquivo:a.b64,cota:pagCota==null?1:PC().n});
+    const lista=cotasAPagar();
+    const r=await api("comprovante",{tipo:a.tipo,arquivo:a.b64,cotas:lista.map(x=>x.n)});
     if(!r)throw "Sem conexão. Tenta de novo.";
     if(!r.ok)throw r.erro||"Não deu pra enviar.";
-    PC().pagamento=r.pagamento||"Comprovante enviado";salva();atualizaPagStatus();if($("meus").classList.contains("on"))montaMeus();
+    lista.forEach(x=>{x.ref.pagamento=(r.pagamentos&&r.pagamentos[x.n])||r.pagamento||"Comprovante enviado"});salva();atualizaPagStatus();if($("meus").classList.contains("on"))montaMeus();
     fecha("pagamento");som(990,.15,"triangle",.08);vibra([30,40,30]);
   }catch(e){$("erroPag").textContent=typeof e==="string"?e:"Não deu pra enviar."}
   finally{bt.textContent="ENVIAR COMPROVANTE";bt.disabled=!arqComp}
@@ -1256,9 +1261,10 @@ async function api(acao,dados){
   catch(e){return null}
 }
 /* sincroniza: confere o que a planilha já tem e manda só o que falta (se a internet falhar, tenta de novo depois) */
-let sincronizando=false;
+let sincronizando=false,denovo=false;
 async function sincroniza(){
-  if(!CONFIG.API_URL||!D.nick||!D.pinHash||sincronizando)return;
+  if(!CONFIG.API_URL||!D.nick||!D.pinHash)return;
+  if(sincronizando){denovo=true;return} // já está rodando: roda de novo no fim
   sincronizando=true;
   try{
     const r=await api("login",{});
@@ -1268,7 +1274,7 @@ async function sincroniza(){
     for(let k=naPlanilha;k<locais.length&&k<CONFIG.JOGOS_POR_PESSOA;k++){
       const e=await api("jogo",{jogo:locais[k],indice:k+1});if(!e||!e.ok)break;
     }
-    juntaCotas(r.cotas);salva();
+    juntaCotas(r.cotas);salva();atualizaPagStatus();
     for(const c of D.cotas||[]){
       const sv=(r.cotas||[]).find(x=>x.n===c.n);if(!sv)continue;
       for(let k=(sv.jogos||[]).length;k<(c.jogos||[]).length&&k<CONFIG.JOGOS_POR_PESSOA;k++){
@@ -1276,7 +1282,7 @@ async function sincroniza(){
       }
     }
     if(D.pendente){const f=await api("farm",D.pendente);if(f){delete D.pendente;salva()}}
-  }finally{sincronizando=false}
+  }finally{sincronizando=false;if(denovo){denovo=false;setTimeout(sincroniza,300)}}
 }
 function enviaParaBanca(){sincroniza()}
 /* junta as cotas extras da planilha com as deste aparelho (o aparelho pode ter jogo ainda não enviado) */
@@ -1287,6 +1293,7 @@ function juntaCotas(sv){
     else{c.nome=x.nome;c.pagamento=x.pagamento;if((c.jogos||[]).length<(x.jogos||[]).length)c.jogos=x.jogos}});
 }
 window.addEventListener("online",sincroniza);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sincroniza()});
 setTimeout(sincroniza,1500);
 async function pegaRanking(){const r=await api("ranking",{});if(r&&r.ranking){D.rankingRemoto=r.ranking;salva()}}
 </script>

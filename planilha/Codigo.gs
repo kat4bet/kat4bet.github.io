@@ -104,7 +104,7 @@ function limpaNick(n) { return String(n || '').trim().replace(/\s+/g, ' ').slice
 function nickValido(n) { return /^[\p{L}\p{N}][\p{L}\p{N} _.\-]{2,15}$/u.test(n); }
 /** Impede que um texto vire fórmula na planilha (=, +, -, @ no começo). */
 function seguro(v) { v = String(v == null ? '' : v); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; }
-const MAX_SORTE = 1600;      // máximo possível numa rodada de 15 s
+const MAX_SORTE = 1999;      // máximo aceito numa rodada de 15 s
 const MIN_RODADA_MS = 14000; // a rodada tem que ter durado de verdade
 function chave(n) { return limpaNick(n).toLowerCase(); }
 
@@ -113,6 +113,7 @@ const COL_PAG = 14;   // N: Pendente / Comprovante enviado / Pago / Recusado
 const PAG_OPCOES = ['Pendente', 'Comprovante enviado', 'Pago', 'Recusado'];
 const COL_TITULAR = 17; // Q: nick do titular (só nas linhas de cota extra)
 const COL_COTA = 18;    // R: número da cota (2, 3, …); a cota do próprio titular é a 1
+const MAX_COTAS_EXTRAS = 10;
 const MARCA_EXTRA = '(cota extra: entra pelo titular)'; // vai no lugar do PIN, ninguém faz login nessa linha
 function limpaEmail(e) { return String(e || '').trim().toLowerCase().slice(0, 80); }
 function emailValido(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); }
@@ -233,6 +234,7 @@ function novaCota(a, p) {
   const nome = String(p.pessoa || '').trim().replace(/\s+/g, ' ').slice(0, 40);
   if (nome.length < 2) return { ok: false, erro: 'Coloque o nome da pessoa.' };
   const ex = cotasExtras(a.nick);
+  if (ex.length >= MAX_COTAS_EXTRAS) return { ok: false, erro: 'Limite de ' + MAX_COTAS_EXTRAS + ' cotas extras por pessoa. Fala com a Banca.' };
   const n = ex.length ? ex[ex.length - 1].n + 1 : 2;
   const titular = acharJogador(a.nick);
   aba('Jogadores').appendRow([seguro(titular.dados[0] + ' #' + n), seguro(nome), MARCA_EXTRA, new Date(), '', '', '', '', '', '', '', '', '', 'Pendente', '', '', seguro(titular.dados[0]), n]);
@@ -270,7 +272,7 @@ function jogosDo(nick, n) {
 /* ---------- entrada ---------- */
 function doPost(e) {
   const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  if (!lock.tryLock(15000)) return resposta({ ok: false, erro: 'A planilha está ocupada agora. Tenta de novo em alguns segundos.' });
   try {
     const p = JSON.parse(e.postData.contents || '{}');
     if (p.acao === 'ranking') return resposta(ranking());
@@ -293,13 +295,22 @@ function doPost(e) {
       if (!tipos[p.tipo] || !p.arquivo) return resposta({ ok: false, erro: 'Mande uma foto ou PDF do comprovante.' });
       const bytes = Utilities.base64Decode(String(p.arquivo));
       if (bytes.length > 6 * 1024 * 1024) return resposta({ ok: false, erro: 'Arquivo grande demais (máx. 6 MB).' });
-      const j = acharCota(a.nick, p.cota);
-      if (!j) return resposta({ ok: false, erro: 'Cota não encontrada.' });
-      if (String(j.dados[COL_PAG - 1]) === 'Pago') return resposta({ ok: true, pagamento: 'Pago' });
+      // um comprovante pode pagar várias cotas de uma vez (a do titular é a nº 1)
+      const lista = (Array.isArray(p.cotas) ? p.cotas : [p.cota || 1]).map(Number).filter((n, i, l) => n >= 1 && l.indexOf(n) === i).slice(0, MAX_COTAS_EXTRAS + 1);
+      const alvos = lista.map(n => acharCota(a.nick, n)).filter(Boolean);
+      if (!alvos.length) return resposta({ ok: false, erro: 'Cota não encontrada.' });
+      const pagamentos = {};
+      alvos.forEach(j => { pagamentos[j.n] = 'Pago'; });
+      const abertas = alvos.filter(j => String(j.dados[COL_PAG - 1]) !== 'Pago');
+      if (!abertas.length) return resposta({ ok: true, pagamento: 'Pago', pagamentos: pagamentos });
       const quando = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH-mm');
-      const arq = pastaComprovantes().createFile(Utilities.newBlob(bytes, p.tipo, j.dados[0] + ' - ' + j.dados[1] + ' - ' + quando + '.' + tipos[p.tipo]));
-      aba('Jogadores').getRange(j.linha, COL_PAG, 1, 3).setValues([['Comprovante enviado', arq.getUrl(), new Date()]]);
-      return resposta({ ok: true, pagamento: 'Comprovante enviado' });
+      const nomes = abertas.map(j => j.dados[1]).join(', ').slice(0, 120);
+      const arq = pastaComprovantes().createFile(Utilities.newBlob(bytes, p.tipo, acharJogador(a.nick).dados[0] + ' - ' + nomes + ' - ' + quando + '.' + tipos[p.tipo]));
+      abertas.forEach(j => {
+        aba('Jogadores').getRange(j.linha, COL_PAG, 1, 3).setValues([['Comprovante enviado', arq.getUrl(), new Date()]]);
+        pagamentos[j.n] = 'Comprovante enviado';
+      });
+      return resposta({ ok: true, pagamento: 'Comprovante enviado', pagamentos: pagamentos });
     }
 
     if (p.acao === 'novaCota') return resposta(novaCota(a, p));
