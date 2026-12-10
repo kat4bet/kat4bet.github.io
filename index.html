@@ -353,6 +353,11 @@ button.quem::after{content:" ▾";opacity:.8}
 .lista .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lista .v{color:var(--amarelo)}
 .lista li.eu{background:#3cf0e01f;border:2px solid var(--ciano)}
+.selo-mini{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;padding:2px 7px 2px 3px;border-radius:999px;font:900 11px/1 var(--fc);white-space:nowrap;box-shadow:1px 1px 0 #1a072699}
+.selo-mini img{width:20px;height:20px;object-fit:contain}
+.selo-mini em{font-style:normal}
+.lista li .v,.top3 li .v{min-width:46px;text-align:right}
+@media (max-width:359px){.selo-mini em{display:none}.selo-mini{padding:2px 3px}}
 .aviso-rank{font-size:12px;color:var(--txt2);text-align:center;margin-top:10px;line-height:1.4}
 .bilhetes{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%;margin-top:8px}
 .bilhete{position:relative;min-width:0;overflow:hidden;border-radius:8px;padding:5px 2px 4px;text-align:center;background:#1d0830ee;border:2px solid #8a3a9a;transition:border-color .3s,box-shadow .3s}
@@ -967,6 +972,9 @@ const iconeNivel=c=>`img/fx/${(NIVEIS.find(n=>n[0]===c)||NIVEIS[0])[3]}.webp`;
 function selo(p){const n=nivel(p);return [n[0],n[1]]}
 let seloAtual="",bilheteVez=0;
 const NOME_SELO=Object.fromEntries(NIVEIS.map(n=>[n[0],n[2]]));
+const COR_NIVEL={congelado:"background:#dbe7ff;color:#1a0726",frio:"background:#9fb6dd;color:#1a0726",morno:"background:#3cf0e0;color:#1a0726",quente:"background:#ffb347;color:#1a0726",fogo:"background:linear-gradient(90deg,#ff2f8e,#ff8a3d);color:#fff",chamas:"background:linear-gradient(90deg,#c4122e,#ff5a1a);color:#fff",bencao:"background:#ffd23f;color:#1a0726"};
+/* selinho da sorte de cada participante no ranking (ícone + cor + nome curto) */
+function seloMini(pts){const c=nivel(pts)[0];return `<span class="selo-mini" style="${COR_NIVEL[c]}"><img src="${iconeNivel(c)}" alt=""><em>${NOME_SELO[c]}</em></span>`}
 function montaBilhetes(){const b=$("bilhetes");b.innerHTML="";(D.jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="bilhete";d.innerHTML=`<b>J${i+1}</b><img alt=""><small></small>`;b.appendChild(d)})}
 function pintaBilhetes(c){document.querySelectorAll(".bilhete").forEach(b=>{b.className="bilhete "+c;b.querySelector("img").src=iconeNivel(c);b.querySelector("small").textContent=NOME_SELO[c]})}
 function bilheteRecebe(){const bs=document.querySelectorAll(".bilhete");if(!bs.length)return;const b=bs[bilheteVez++%bs.length];b.classList.remove("recebe");void b.offsetWidth;b.classList.add("recebe")}
@@ -986,7 +994,7 @@ function montaFarm(){
 function pintaTop3(){
   const l=listaRanking().filter(p=>p.pts>0).slice(0,3),ol=$("top3");ol.innerHTML="";
   if(!l.length){ol.innerHTML='<p class="top3-vazio">Ninguém enviou sorte ainda. Seja o primeiro!</p>';return}
-  l.forEach((p,i)=>{const li=document.createElement("li");if(p.nick===D.nick)li.className="eu";li.innerHTML=`<span class="p">${i+1}</span><span class="n"></span><span class="v">${fmt(p.pts)} 🍀</span>`;li.querySelector(".n").textContent=p.nick;ol.appendChild(li)});
+  l.forEach((p,i)=>{const li=document.createElement("li");if(p.nick===D.nick)li.className="eu";li.innerHTML=`<span class="p">${i+1}</span><span class="n"></span>${seloMini(p.pts)}<span class="v">${fmt(p.pts)} 🍀</span>`;li.querySelector(".n").textContent=p.nick;ol.appendChild(li)});
 }
 function comeca(){
   rodando=true;ptsSessao=0;streak=0;toquesSeg=[];seloAtual="";atualizaSelo(0);
@@ -1064,7 +1072,7 @@ $("btAura").onclick=async()=>{
 $("btExplicaOk").onclick=()=>{som(660,.08);fecha("explicaFarm")};
 function listaJogos(el,jogos,comSelo){
   const [c]=selo(aura());
-  const cor={congelado:"background:#dbe7ff;color:#1a0726",frio:"background:#9fb6dd;color:#1a0726",morno:"background:#3cf0e0;color:#1a0726",quente:"background:#ffb347;color:#1a0726",fogo:"background:linear-gradient(90deg,#ff2f8e,#ff8a3d);color:#fff",chamas:"background:linear-gradient(90deg,#c4122e,#ff5a1a);color:#fff",bencao:"background:#ffd23f;color:#1a0726"}[c];
+  const cor=COR_NIVEL[c];
   (jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="meu"+(comSelo&&c==="bencao"?" bencao":"");
     d.innerHTML=`<span class="n">${i+1}</span><div class="escolhidas"></div><div class="meu-lado"><span class="tag ${j.origem==="aleatorio"?"a":"m"}">${j.origem==="aleatorio"?"🎲 Aleatório":"✎ Manual"}</span>${comSelo?`<span class="bencao-tag" style="${cor}"><img src="${iconeNivel(c)}" alt="">${NOME_SELO[c]}</span>`:""}</div>`;
     bolas(d.querySelector(".escolhidas"),j.nums);el.appendChild(d)});
@@ -1115,7 +1123,7 @@ function mostraRanking(antes,comSubiu){
   const mostrar=l.slice(0,5);if(pos>5)mostrar.push(l[pos-1]);
   if(!mostrar.length)ol.innerHTML='<p class="top3-vazio">Ninguém enviou sorte ainda.</p>';
   mostrar.forEach(p=>{const i=l.indexOf(p)+1;const li=document.createElement("li");if(p.nick===D.nick)li.className="eu";
-    li.innerHTML=`<span class="p">${i}</span><span class="n"></span><span class="v">${fmt(p.pts)}</span>`;li.querySelector(".n").textContent=p.nick+(p.nick===D.nick?" (você)":"");ol.appendChild(li)});
+    li.innerHTML=`<span class="p">${i}</span><span class="n"></span>${seloMini(p.pts)}<span class="v">${fmt(p.pts)}</span>`;li.querySelector(".n").textContent=p.nick;ol.appendChild(li)});
 }
 async function abreRanking(){mostraRanking(posicao(),false);if(CONFIG.API_URL){await pegaRanking();if($("rank").classList.contains("on")&&$("subiu").style.display==="none")mostraRanking(posicao(),false)}}
 
