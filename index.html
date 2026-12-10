@@ -154,8 +154,13 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .ps-txt small{font:800 12px var(--fc);opacity:.8}
 .ps-txt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cota-encerrada{text-align:center;font:800 12px var(--fc);color:var(--txt2);padding:4px 0 8px}
-.pag-status .prazo-linha{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--roxo);color:var(--amarelo);font:900 13px var(--fc);letter-spacing:.2px}
+.pag-status .prazo-linha{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--roxo);color:var(--amarelo);font:900 14px var(--fc);letter-spacing:.2px}
 .prazo-linha em{flex:0 0 auto;font-style:normal;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;background:var(--amarelo);color:var(--roxo);animation:prazoPulsa 1.4s ease-in-out infinite}
+.pz-ic{font-size:22px;line-height:1}
+.pz-txt{flex:1;min-width:0;line-height:1.1}
+.pz-txt small{display:block;white-space:nowrap;font:900 10px var(--fc);letter-spacing:.8px;text-transform:uppercase;color:var(--amarelo);opacity:.9}
+.pz-txt b{display:block;font-family:var(--fd);font-weight:400;font-size:22px;letter-spacing:.5px;color:#fff;text-shadow:2px 2px 0 var(--rosa)}
+.aviso-prazo b{font-family:var(--fd);font-weight:400;font-size:16px;color:#fff}
 @keyframes prazoPulsa{50%{transform:scale(1.07);box-shadow:0 0 10px #ffd23faa}}
 .aviso-prazo{width:100%;text-align:center;margin:6px 0;padding:5px 10px;border-radius:8px;font:800 12.5px var(--fc);color:var(--amarelo);background:#1a072699;border:1px solid #ffd23f55}
 .aviso-prazo b{font-weight:900}
@@ -1229,7 +1234,7 @@ function atualizaPagStatus(){
     "Recusado":["recusado","⚠️","Comprovante recusado","Fala com a Banca ou envie de novo","ENVIAR"]}[st];
   b.className="pag-status ini-card "+m[0];
   b.innerHTML=`<span class="ps-linha"><span class="ps-ic">${m[1]}</span><span class="ps-txt"><b></b><small></small></span>${m[4]?`<span class="mini-bt">${m[4]}</span>`:""}</span>`+
-    (st==="Pendente"||st==="Recusado"?`<span class="prazo-linha"><span>⏰ Jogos e pagamento até ${dataPrazo()}</span><em>${faltaPrazo()}</em></span>`:"");
+    (st==="Pendente"||st==="Recusado"?`<span class="prazo-linha"><span class="pz-ic">⏰</span><span class="pz-txt"><small>Jogos e pagamento</small><b>até ${dataPrazo()}</b></span><em>${faltaPrazo()}</em></span>`:"");
   b.querySelector(".ps-txt b").textContent=m[2];b.querySelector(".ps-txt small").textContent=m[3];
   b.disabled=st==="Pago";
   if(!PIX&&!atualizaPagStatus.buscando){atualizaPagStatus.buscando=1;carregaConfig()}
