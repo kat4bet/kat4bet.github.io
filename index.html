@@ -1224,12 +1224,12 @@ function atualizaPagStatus(){
   const titulo=!so.length?"Pagar cota":!propria?(so.length>1?`Pagar ${so.length} cotas extras`:"Pagar cota extra"):`Pagar ${n} cotas`;
   const sub=so.length?`${valor} · ${propria?"sua + ":""}${nomes}`:valor;
   const m={"Pendente":["pendente","💰",titulo,sub,"PAGAR ›"],
-    "Comprovante enviado":["enviado","🧾","Comprovante enviado","A Banca está conferindo","VER"],
+    "Comprovante enviado":["enviado","⏳","Aguardando confirmação","A Banca está conferindo seu Pix","VER"],
     "Pago":["pago","✅",todas?"Cotas confirmadas":"Cota confirmada","Seus jogos vão pra lotérica!",""],
     "Recusado":["recusado","⚠️","Comprovante recusado","Fala com a Banca ou envie de novo","ENVIAR"]}[st];
   b.className="pag-status ini-card "+m[0];
   b.innerHTML=`<span class="ps-linha"><span class="ps-ic">${m[1]}</span><span class="ps-txt"><b></b><small></small></span>${m[4]?`<span class="mini-bt">${m[4]}</span>`:""}</span>`+
-    (st!=="Pago"?`<span class="prazo-linha"><span>⏰ Jogos e pagamento até ${dataPrazo()}</span><em>${faltaPrazo()}</em></span>`:"");
+    (st==="Pendente"||st==="Recusado"?`<span class="prazo-linha"><span>⏰ Jogos e pagamento até ${dataPrazo()}</span><em>${faltaPrazo()}</em></span>`:"");
   b.querySelector(".ps-txt b").textContent=m[2];b.querySelector(".ps-txt small").textContent=m[3];
   b.disabled=st==="Pago";
   if(!PIX&&!atualizaPagStatus.buscando){atualizaPagStatus.buscando=1;carregaConfig()}
