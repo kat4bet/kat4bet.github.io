@@ -1114,7 +1114,8 @@ console.log("%cO Tigrinho está de olho. A Banca vê cada rodada na planilha (qu
 const MAX_RODADA=1999; // igual ao limite da planilha
 /* 🐯 Espertinho detectado! Mexer aqui não adianta: a planilha confere cada rodada
    e a Banca vê tudo. Sorte de verdade é a da Mega da Virada. Bora tocar no tigrinho! */
-let toquesRodada=[],moedasPegas=0,inicioRodada=0;
+let toquesRodada=[],moedasPegas=0,inicioRodada=0,tokenPronto=null,pedindoToken=false;
+function pedeToken(){if(tokenPronto||pedindoToken||!CONFIG.API_URL||!D.nick)return;pedindoToken=true;api("iniciaFarm",{}).then(r=>{pedindoToken=false;if(r&&r.ok)tokenPronto=r.token})}
 let tokenRodada=null,rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
 /* 7 níveis de sorte: [classe, nome, nome curto, ícone, a partir de] */
 const NIVEIS=[
@@ -1146,7 +1147,7 @@ function atualizaSelo(p){
 }
 function aura(){return D.aura||0}
 function montaFarm(){
-  montaBilhetes();const t=aura();seloAtual="";atualizaSelo(t);
+  pedeToken();montaBilhetes();const t=aura();seloAtual="";atualizaSelo(t);
   $("ptsSessao").textContent="0";$("tempo").textContent=CONFIG.SEGUNDOS_FARM+"s";$("tempo").classList.remove("acabando");$("recordeFarm").textContent=fmt(aura());
   $("barraTempo").style.transform="scaleX(1)";$("chamada").textContent="TOQUE PRA COMEÇAR!";
   pintaTop3();if(CONFIG.API_URL)pegaRanking().then(pintaTop3);
@@ -1159,7 +1160,8 @@ function pintaTop3(){
 function comeca(){
   rodando=true;ptsSessao=0;streak=0;toquesSeg=[];seloAtual="";atualizaSelo(0);
   toquesRodada=[];moedasPegas=0;inicioRodada=performance.now();
-  tokenRodada=null;if(CONFIG.API_URL)api("iniciaFarm",{}).then(r=>{if(r&&r.ok)tokenRodada=r.token});
+  // usa o "ingresso" pedido antes (a planilha pode demorar a responder); se não tiver, pede agora
+  tokenRodada=tokenPronto;tokenPronto=null;if(!tokenRodada&&CONFIG.API_URL)api("iniciaFarm",{}).then(r=>{if(r&&r.ok&&!tokenRodada)tokenRodada=r.token});
   fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="CLICK! CLICK! CLICK!";$("nav").classList.add("travada");
   tick();agendaBonus();
 }
@@ -1212,7 +1214,9 @@ function termina(){
   const r=aura();
   $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua sorte atual (${fmt(r)} 🍀).`:""):`Sua melhor sorte: <b>${fmt(r)} 🍀</b>`;
   antesRodada=posicao();
+  D.aura=Math.max(aura(),ptsSessao);salva(); // já aparece no ranking enquanto a planilha salva
   const salvando=salvaRodada(ptsSessao,tokenRodada,toquesRodada.slice(),moedasPegas);tokenRodada=null;
+  salvando.then(pedeToken);
   abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS,salvando);contaGanho(ptsSessao,CONFIG.TRAVA_FIM_MS*.8);
 }
 /* toda rodada vai pro histórico assim que acaba; no ranking vale a maior */
@@ -1404,7 +1408,7 @@ $("btSairSim").onclick=async()=>{
     const pend=D.pendente||faltaCota||(r&&r.ok&&(r.jogos||[]).length<(D.jogos||[]).length);
     if(!r||pend){bt.disabled=false;$("erroSair").textContent="Sem conexão pra salvar tudo. Tenta sair de novo com internet.";return}}
   const guarda={introVista:D.introVista,explicaVista:D.explicaVista,mudo:D.mudo};
-  D=guarda;salva();cotaAtual=null;bt.disabled=false;
+  D=guarda;salva();cotaAtual=null;tokenPronto=null;bt.disabled=false;
   fecha("sair");$("nav").classList.remove("on");document.querySelectorAll(".tela").forEach(t=>t.classList.toggle("on",t.id==="intro"));
   $("nick").value="";$("pin").value="";modoLogin("entrar");abre("login");som(440,.08);
 };
