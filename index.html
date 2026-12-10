@@ -728,7 +728,7 @@ button.quem::after{content:" ▾";opacity:.8}
       <div class="trava"><i id="travaBarra"></i></div>
       <div class="linha-bts botoes-fim" id="botoesFim" style="margin-top:12px">
         <button class="bt2" id="btTentar" disabled>TENTAR NOVAMENTE</button>
-        <button class="bt" id="btAura" disabled style="font-size:20px">ENVIAR SORTE 🍀</button>
+        <button class="bt" id="btAura" disabled style="font-size:20px">VER RANKING 🏆</button>
       </div>
     </div>
   </div>
@@ -768,7 +768,7 @@ const CONFIG={
   JOGOS_POR_PESSOA:6,
   DEZENAS_POR_JOGO:6,
   SEGUNDOS_FARM:15,
-  TRAVA_FIM_MS:1600,     // tempo antes de liberar os botões no fim do farm
+  TRAVA_FIM_MS:2200,     // tempo antes de liberar os botões no fim do farm (a sorte é salva enquanto isso)
   MAX_TOQUES_SEG:14      // trava contra autoclicker
 };
 
@@ -1094,11 +1094,13 @@ function agendaBonus(){clearTimeout(bonusTimer);if(!rodando)return;bonusTimer=se
   a.appendChild(m);setTimeout(()=>m.remove(),1400);agendaBonus()},1800+Math.random()*2500)}
 
 /* trava os botões por um tempo pra ninguém clicar sem querer */
-function trava(botoes,ms){
+function trava(botoes,ms,espera){
   // os botões só aparecem depois da espera (e já prontos pra tocar)
   const caixa=$("botoesFim");caixa.classList.add("escondido");botoes.forEach(b=>b.disabled=true);
   const barra=$("travaBarra");barra.parentElement.classList.remove("some");barra.classList.remove("anda");void barra.offsetWidth;barra.style.setProperty("--t",ms+"ms");barra.classList.add("anda");
-  setTimeout(()=>{botoes.forEach(b=>b.disabled=false);caixa.classList.remove("escondido");barra.parentElement.classList.add("some");som(760,.06)},ms);
+  const tempo=new Promise(ok=>setTimeout(ok,ms)),limite=new Promise(ok=>setTimeout(ok,ms+6000));
+  // libera quando a barra termina E a sorte já foi salva (no máximo 6 s a mais)
+  Promise.all([tempo,Promise.race([espera||Promise.resolve(),limite])]).then(()=>{botoes.forEach(b=>b.disabled=false);caixa.classList.remove("escondido");barra.parentElement.classList.add("some");som(760,.06)});
 }
 function contaGanho(total,ms){ // número subindo enquanto espera
   const ini=performance.now();const passo=t=>{const f=Math.min(1,(t-ini)/ms);$("ganho").textContent="+"+fmt(Math.round(total*(1-Math.pow(1-f,3))))+" de sorte 🍀";if(f<1)requestAnimationFrame(passo)};requestAnimationFrame(passo)}
@@ -1109,8 +1111,20 @@ function termina(){
   $("ganho").textContent="+"+fmt(ptsSessao)+" de sorte 🍀";
   const r=aura();
   $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua sorte atual (${fmt(r)} 🍀).`:""):`Sua melhor sorte: <b>${fmt(r)} 🍀</b>`;
-  $("btAura").textContent="ENVIAR SORTE 🍀";
-  abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS);contaGanho(ptsSessao,CONFIG.TRAVA_FIM_MS*.8);
+  antesRodada=posicao();
+  const salvando=salvaRodada(ptsSessao,tokenRodada);tokenRodada=null;
+  abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS,salvando);contaGanho(ptsSessao,CONFIG.TRAVA_FIM_MS*.8);
+}
+/* toda rodada vai pro histórico assim que acaba; no ranking vale a maior */
+let antesRodada=0;
+async function salvaRodada(pts,token){
+  if(CONFIG.API_URL){
+    if(!token){$("recorde").textContent="Essa rodada não foi salva (sem internet no começo). Jogue de novo.";return}
+    const r=await api("farm",{pts,token});
+    if(r&&!r.ok){$("recorde").textContent=r.erro;return}
+    if(!r&&(!D.pendente||pts>D.pendente.pts))D.pendente={pts,token}; // sem internet: reenvia depois (fica a melhor)
+  }
+  D.aura=Math.max(aura(),pts);salva();
 }
 const tg=$("tigre");
 tg.addEventListener("pointerdown",e=>{e.preventDefault();tg.classList.add("apertado");toque(e)});
@@ -1118,18 +1132,9 @@ tg.addEventListener("pointerdown",e=>{e.preventDefault();tg.classList.add("apert
 
 $("btTentar").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
 $("btAura").onclick=async()=>{
-  if($("btAura").disabled)return;$("btAura").disabled=true;$("btTentar").disabled=true;$("btAura").textContent="ENVIANDO…";
-  if(CONFIG.API_URL){
-    if(!tokenRodada){$("recorde").textContent="Essa rodada não foi validada (sem internet no começo). Jogue de novo.";$("btTentar").disabled=false;$("btAura").textContent="ENVIAR SORTE 🍀";return}
-    const r=await api("farm",{pts:ptsSessao,token:tokenRodada});
-    if(r&&!r.ok){$("recorde").textContent=r.erro;$("btTentar").disabled=false;$("btAura").textContent="ENVIAR SORTE 🍀";return}
-    if(!r)D.pendente={pts:ptsSessao,token:tokenRodada}; // sem internet: reenvia depois
-    tokenRodada=null;
-  }
-  const antes=posicao();
-  D.aura=Math.max(aura(),ptsSessao);salva();   // no ranking vale a maior sorte enviada
+  if($("btAura").disabled)return;$("btAura").disabled=true;$("btTentar").disabled=true;
   som(990,.15,"triangle",.08);vibra(30);
-  await pegaRanking();fecha("ranking");vai("rank");mostraRanking(antes,true);
+  await pegaRanking();fecha("ranking");vai("rank");mostraRanking(antesRodada,true);
 };
 $("btExplicaOk").onclick=()=>{som(660,.08);fecha("explicaFarm")};
 function listaJogos(el,jogos,comSelo){
