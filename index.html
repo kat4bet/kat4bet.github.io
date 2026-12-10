@@ -36,9 +36,7 @@
 <link rel="preload" as="image" href="img/vice/carimbo_b.webp">
 <link rel="preload" as="image" href="img/vice/dados_a.webp">
 <link rel="preload" as="image" href="img/vice/dados_b.webp">
-<link rel="preload" as="image" href="img/fx/moeda_1.webp">
-<link rel="preload" as="image" href="img/fx/moeda_2.webp">
-<link rel="preload" as="image" href="img/fx/moeda_3.webp">
+<link rel="preload" as="image" href="img/fx/trevo.svg">
 <link rel="preload" as="image" href="img/fx/brilho_1.webp">
 <link rel="preload" as="image" href="img/fx/brilho_2.webp">
 <link rel="preload" as="image" href="img/fx/brilho_3.webp">
@@ -392,10 +390,12 @@ button.quem::after{content:" ▾";opacity:.8}
 .flutua{position:absolute;pointer-events:none;font-family:var(--fd);font-size:28px;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo);animation:voa .8s ease-out forwards;z-index:3}
 .flutua.grande{font-size:40px;color:#fff;text-shadow:3px 3px 0 var(--rosa),6px 6px 0 var(--roxo)}
 @keyframes voa{to{transform:translateY(-90px) scale(1.25);opacity:0}}
-.moeda-bonus{position:absolute;width:64px;height:68px;z-index:4;background:url(img/fx/moeda_1.webp) center/contain no-repeat;filter:drop-shadow(0 0 12px var(--amarelo));font-family:var(--fd);font-size:20px;color:#fff;text-shadow:2px 2px 0 var(--roxo);display:flex;align-items:flex-end;justify-content:center;padding-bottom:0;animation:surge 1.4s ease-out forwards,roda .45s steps(1) infinite}
-.moeda-bonus span{transform:translateY(16px)}
+.moeda-bonus{position:absolute;width:74px;height:74px;z-index:4;background:url(img/fx/trevo.svg) center/contain no-repeat;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 14px #5dff7a);font-family:var(--fd);font-size:22px;color:#fff;text-shadow:2px 2px 0 var(--roxo),-1px -1px 0 var(--roxo);display:flex;align-items:flex-end;justify-content:center;padding-bottom:0;animation:surge 1.4s ease-out forwards}
+.moeda-bonus::before{content:"";position:absolute;inset:0;background:inherit;animation:balancaTrevo .5s ease-in-out infinite alternate}
+.moeda-bonus{background:none}.moeda-bonus::before{background:url(img/fx/trevo.svg) center/contain no-repeat}
+.moeda-bonus span{position:relative;transform:translateY(18px)}
+@keyframes balancaTrevo{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
 @keyframes surge{0%{transform:scale(0)}15%{transform:scale(1.15)}25%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(.6)}}
-@keyframes roda{0%{background-image:url(img/fx/moeda_1.webp)}25%{background-image:url(img/fx/moeda_2.webp)}50%{background-image:url(img/fx/moeda_3.webp)}75%{background-image:url(img/fx/moeda_2.webp)}}
 .brilho{position:absolute;width:var(--t,90px);height:var(--t,90px);margin:calc(var(--t,90px)/-2) 0 0 calc(var(--t,90px)/-2);pointer-events:none;z-index:3;background:url(img/fx/brilho_1.webp) center/contain no-repeat;animation:estoura .36s steps(1) forwards}
 @keyframes estoura{0%{background-image:url(img/fx/brilho_1.webp)}25%{background-image:url(img/fx/brilho_2.webp)}50%{background-image:url(img/fx/brilho_3.webp)}75%{background-image:url(img/fx/brilho_4.webp);opacity:1}100%{background-image:url(img/fx/brilho_4.webp);opacity:0}}
 .combo{position:absolute;top:0;right:0;display:flex;flex-direction:column;align-items:center;transform:rotate(8deg);opacity:0;transition:opacity .2s;pointer-events:none}
