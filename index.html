@@ -154,12 +154,13 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .ps-txt small{font:800 12px var(--fc);opacity:.8}
 .ps-txt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cota-encerrada{text-align:center;font:800 12px var(--fc);color:var(--txt2);padding:4px 0 8px}
-.pag-status .prazo-linha{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--roxo);color:var(--amarelo);font:900 14px var(--fc);letter-spacing:.2px}
+.pag-status .prazo-linha{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 12px;background:var(--roxo);color:var(--amarelo);font:900 14px var(--fc);letter-spacing:.2px}
 .prazo-linha em{flex:0 0 auto;font-style:normal;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;background:var(--amarelo);color:var(--roxo);animation:prazoPulsa 1.4s ease-in-out infinite}
-.pz-ic{font-size:22px;line-height:1}
+.pz-ic{font-size:18px;line-height:1}
 .pz-txt{flex:1;min-width:0;line-height:1.1}
-.pz-txt small{display:block;white-space:nowrap;font:900 10px var(--fc);letter-spacing:.8px;text-transform:uppercase;color:var(--amarelo);opacity:.9}
-.pz-txt b{display:block;font-family:var(--fd);font-weight:400;font-size:22px;letter-spacing:.5px;color:#fff;text-shadow:2px 2px 0 var(--rosa)}
+.pz-txt{white-space:nowrap;overflow:hidden;text-overflow:clip}
+.pz-txt small{display:inline;font:900 10px var(--fc);letter-spacing:.6px;text-transform:uppercase;color:var(--amarelo);opacity:.9}
+.pz-txt b{display:inline;font-family:var(--fd);font-weight:400;font-size:20px;vertical-align:-2px;letter-spacing:.5px;color:#fff;text-shadow:2px 2px 0 var(--rosa)}
 .aviso-prazo b{font-family:var(--fd);font-weight:400;font-size:16px;color:#fff}
 @keyframes prazoPulsa{50%{transform:scale(1.07);box-shadow:0 0 10px #ffd23faa}}
 .aviso-prazo{width:100%;text-align:center;margin:6px 0;padding:5px 10px;border-radius:8px;font:800 12.5px var(--fc);color:var(--amarelo);background:#1a072699;border:1px solid #ffd23f55}
@@ -197,12 +198,55 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .contagem{display:flex;gap:6px;justify-content:center;margin-top:6px}
 .contagem div{background:var(--roxo);border:2px solid var(--amarelo);border-radius:8px;padding:4px 9px;text-align:center;font:900 10px var(--fc);color:var(--txt2);min-width:52px}
 .contagem b{display:block;font-family:var(--fd);font-weight:400;font-size:24px;color:#fff;line-height:1.1}
-#inicio .coluna{flex:1;justify-content:space-evenly;gap:10px;min-height:min-content}
-#inicio .coluna>*{margin-top:0!important}
+#inicio .coluna{flex:1;justify-content:space-evenly;gap:clamp(6px,1.2vh,12px);min-height:0}
+#inicio .titulo{font-size:clamp(22px,3.4vh,28px);margin:0}
+#inicio .topo-mini{margin-bottom:0}
+#inicio .topo-mini img{width:min(110px,30vw)}
+#inicio .card{padding:clamp(8px,1.4vh,14px) 14px}
+.ps-linha{padding:8px 12px}
+.ps-ic{width:32px;height:32px;font-size:17px}
+.ini-cont{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.ini-cont .contagem{margin:0}
+#inicio .contagem div{padding:2px 7px;min-width:44px;font-size:9px}
+#inicio .contagem b{font-size:clamp(17px,2.6vh,22px)}
+#inicio .ini-big{font-size:clamp(22px,3.4vh,30px)}
+#inicio .selo.selo-grande{margin-top:6px;padding:6px 10px;font-size:14px}
+#inicio .selo.selo-grande img{width:24px;height:24px}
+#inicio .ini-jogos-lista{margin-top:6px;gap:4px 10px}
+#inicio .ini-jogos-lista span{height:clamp(17px,2.5vh,21px);max-width:clamp(17px,2.5vh,21px);font-size:9px;border-width:1.5px}
+#inicio .ini-farm{padding:clamp(8px,1.3vh,13px) 10px;font-size:clamp(19px,2.8vh,24px)}
+#inicio #btInstalar{margin-top:0!important;font-size:12px;padding:2px}
+/* telas baixas: tudo cabe sem rolar */
+@media (max-height:780px){
+  #jogos .titulo{font-size:24px}
+  #jogos .aviso-prazo{margin:4px 0;padding:3px 8px}
+  #jogos .passos{margin:4px 0 0}
+  #jogos .passos i{width:26px;height:26px;font-size:12px}
+  #jogos .cartela{margin-top:6px}
+  #jogos .grade{padding:6px 8px;gap:3px}
+  #jogos .num{aspect-ratio:1/1}
+  #jogos .escolhidas{min-height:38px;padding-bottom:6px}
+  #jogos .escolhidas .bola{width:32px;height:32px;font-size:13px}
+  #jogos .acoes{margin-top:8px;gap:8px}
+  #jogos .bt{padding:10px;font-size:22px}
+  #jogos .bt2{padding:8px;font-size:16px}
+  #meus .meu{padding:5px 8px}
+  #meus .meu .bola{width:28px;height:28px;font-size:11px}
+  #meus .meu+.meu{margin-top:4px}
+}
+@media (max-height:680px){
+  #jogos .topo .logo-p{width:min(150px,34vw)}
+  #jogos .titulo{display:none}
+  #jogos .num{font-size:12px}
+  #meus .titulo{font-size:24px}
+  #meus .sub{display:none}
+}
+@media (max-height:700px){#inicio .lbl-premio{display:none}#inicio .titulo{display:none}}
+#inicio .coluna>*{margin-top:0!important;flex-shrink:0}
 .ini-premio{width:100%;position:relative;text-align:center;padding-top:14px;overflow:visible}
-.ini-saco{position:absolute;right:-8px;top:-18px;width:clamp(62px,18vw,84px);transform:rotate(8deg);filter:drop-shadow(3px 4px 0 rgba(26,7,38,.6));animation:saco 2.6s ease-in-out infinite}
+.ini-saco{position:absolute;right:-8px;top:-14px;width:clamp(56px,min(16vw,9vh),80px);transform:rotate(8deg);filter:drop-shadow(3px 4px 0 rgba(26,7,38,.6));animation:saco 2.6s ease-in-out infinite}
 @keyframes saco{50%{transform:rotate(3deg) translateY(-4px)}}
-.ini-bilhao{font-family:var(--fd);font-size:clamp(34px,10vw,46px);line-height:1;color:var(--amarelo);text-shadow:3px 3px 0 var(--roxo),0 0 18px rgba(255,210,63,.45)}
+.ini-bilhao{font-family:var(--fd);font-size:clamp(30px,min(9vw,5vh),44px);line-height:1;color:var(--amarelo);text-shadow:3px 3px 0 var(--roxo),0 0 18px rgba(255,210,63,.45)}
 .ini-data{display:block;margin-top:8px;font:800 11px var(--fc);color:var(--txt2)}
 .ini-jogos{width:100%;display:block;text-align:left}
 .ini-jogos-lista{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px}
@@ -570,23 +614,19 @@ button.quem::after{content:" ▾";opacity:.8}
     <button class="pag-status pendente ini-card" id="pagStatus" style="display:none"></button>
     <div class="card ini-premio">
       <img class="ini-saco" src="img/fx/premio.webp" alt="">
-      <div class="ini-lbl">Prêmio estimado</div>
+      <div class="ini-lbl lbl-premio">Prêmio estimado</div>
       <div class="ini-bilhao">R$ 1 BILHÃO</div>
-      <div class="ini-lbl" style="margin-top:8px">Falta pro sorteio</div>
-      <div class="contagem" id="contagem"></div>
-      <small class="ini-data">Mega da Virada · 1º de janeiro de 2027</small>
+      <div class="ini-cont"><span class="ini-lbl">Sorteio em</span><div class="contagem" id="contagem"></div></div>
     </div>
     <button class="card ini-sorte" id="iniRank">
       <div class="ini-linha">
         <div><div class="ini-lbl">Sua melhor sorte</div><div class="ini-big" id="iniSorte">—</div></div>
-        <div style="text-align:right"><div class="ini-lbl">Ranking</div><div class="ini-big" id="iniPos">—</div></div>
+        <div style="text-align:right"><div class="ini-lbl">Ranking ›</div><div class="ini-big" id="iniPos">—</div></div>
       </div>
       <div class="selo selo-grande congelado" id="farmSelo">Zika do grupo</div>
-      <span class="ini-ver">Ver ranking ›</span>
     </button>
-
     <button class="card ini-jogos" id="iniJogos">
-      <div class="ini-linha"><div class="ini-lbl" id="iniJogosLbl">Seus jogos</div><span class="ini-ver" style="margin:0">Ver todos ›</span></div>
+      <div class="ini-lbl" id="iniJogosLbl">Seus jogos</div>
       <div class="ini-jogos-lista" id="iniJogosLista"></div>
     </button>
     <button class="bt ini-farm" id="iniFarm">🍀 FARMAR SORTE</button>
@@ -1167,7 +1207,7 @@ function montaInicio(){
   const pos=posicao();$("iniPos").textContent=aura()>0?pos+"º":"—";
   contagem();
   const js=D.jogos||[],nc=(D.cotas||[]).length;
-  $("iniJogosLbl").textContent=js.length?`Seus ${js.length} jogos${nc?` · +${nc} cota${nc>1?"s":""} extra`:""}`:"Seus jogos";
+  $("iniJogosLbl").textContent=(js.length?`Seus ${js.length} jogos${nc?` · +${nc} cota${nc>1?"s":""} extra`:""}`:"Seus jogos")+" ›";
   $("iniJogosLista").innerHTML=js.map((j,i)=>`<div><i>J${i+1}</i>${(j.nums||[]).map(n=>`<span>${String(n).padStart(2,"0")}</span>`).join("")}</div>`).join("");
   if(CONFIG.API_URL)pegaRanking().then(()=>{if(aura()>0&&$("inicio").classList.contains("on"))$("iniPos").textContent=posicao()+"º"});
 }
@@ -1217,7 +1257,7 @@ const prazo=()=>new Date(PIX&&PIX.fim||FIM_PADRAO);
 const encerrado=()=>Date.now()>prazo();
 const diaSP=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"America/Sao_Paulo"}); // AAAA-MM-DD no horário de Brasília
 const dataPrazo=()=>prazo().toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",timeZone:"America/Sao_Paulo"});
-function faltaPrazo(){if(encerrado())return"encerrado";const d=Math.round((Date.parse(diaSP(prazo()))-Date.parse(diaSP(Date.now())))/864e5);return d>1?`faltam ${d} dias`:d===1?"é amanhã!":"é hoje!"}
+function faltaPrazo(){if(encerrado())return"encerrado";const d=Math.round((Date.parse(diaSP(prazo()))-Date.parse(diaSP(Date.now())))/864e5);return d>1?`${d} dias`:d===1?"amanhã!":"é hoje!"}
 function pintaPrazos(){document.querySelectorAll(".aviso-prazo").forEach(e=>{e.innerHTML=encerrado()?"⏰ Prazo encerrado. Fala com a Banca.":`⏰ ${e.dataset.msg} <b>${dataPrazo()}</b>`})}
 async function carregaConfig(){if(PIX)return PIX;const r=await api("config",{});if(r&&r.ok){PIX=r;pintaPrazos();atualizaPagStatus();if($("meus").classList.contains("on"))montaMeus();if($("jogos").classList.contains("on"))atualizaJogo()}return PIX}
 function atualizaPagStatus(){
@@ -1234,7 +1274,7 @@ function atualizaPagStatus(){
     "Recusado":["recusado","⚠️","Comprovante recusado","Fala com a Banca ou envie de novo","ENVIAR"]}[st];
   b.className="pag-status ini-card "+m[0];
   b.innerHTML=`<span class="ps-linha"><span class="ps-ic">${m[1]}</span><span class="ps-txt"><b></b><small></small></span>${m[4]?`<span class="mini-bt">${m[4]}</span>`:""}</span>`+
-    (st==="Pendente"||st==="Recusado"?`<span class="prazo-linha"><span class="pz-ic">⏰</span><span class="pz-txt"><small>Jogos e pagamento</small><b>até ${dataPrazo()}</b></span><em>${faltaPrazo()}</em></span>`:"");
+    (st==="Pendente"||st==="Recusado"?`<span class="prazo-linha"><span class="pz-ic">⏰</span><span class="pz-txt"><small>Jogos e pagamento até</small> <b>${dataPrazo()}</b></span><em>${faltaPrazo()}</em></span>`:"");
   b.querySelector(".ps-txt b").textContent=m[2];b.querySelector(".ps-txt small").textContent=m[3];
   b.disabled=st==="Pago";
   if(!PIX&&!atualizaPagStatus.buscando){atualizaPagStatus.buscando=1;carregaConfig()}
