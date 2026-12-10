@@ -1033,6 +1033,7 @@ console.log("%cO Tigrinho está de olho. A Banca vê cada rodada na planilha (qu
 const MAX_RODADA=1999; // igual ao limite da planilha
 /* 🐯 Espertinho detectado! Mexer aqui não adianta: a planilha confere cada rodada
    e a Banca vê tudo. Sorte de verdade é a da Mega da Virada. Bora tocar no tigrinho! */
+let toquesRodada=[],moedasPegas=0,inicioRodada=0;
 let tokenRodada=null,rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
 /* 7 níveis de sorte: [classe, nome, nome curto, ícone, a partir de] */
 const NIVEIS=[
@@ -1076,6 +1077,7 @@ function pintaTop3(){
 }
 function comeca(){
   rodando=true;ptsSessao=0;streak=0;toquesSeg=[];seloAtual="";atualizaSelo(0);
+  toquesRodada=[];moedasPegas=0;inicioRodada=performance.now();
   tokenRodada=null;if(CONFIG.API_URL)api("iniciaFarm",{}).then(r=>{if(r&&r.ok)tokenRodada=r.token});
   fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="CLICK! CLICK! CLICK!";$("nav").classList.add("travada");
   tick();agendaBonus();
@@ -1093,6 +1095,7 @@ function toque(e){
   if(!rodando){if(podeComecar&&!$("ranking").classList.contains("on")&&!$("explicaFarm").classList.contains("on"))comeca();else return}
   const agora=Date.now();toquesSeg=toquesSeg.filter(t=>agora-t<1000);
   if(toquesSeg.length>=CONFIG.MAX_TOQUES_SEG)return;toquesSeg.push(agora);
+  toquesRodada.push(Math.round(performance.now()-inicioRodada));
   streak=agora-ultimoToque<450?streak+1:1;ultimoToque=agora;
   const mult=streak>=40?4:streak>=25?3:streak>=10?2:1;
   const sorte=Math.random()<.04;const v=(sorte?10:1)*mult;
@@ -1106,7 +1109,7 @@ function toque(e){
 function agendaBonus(){clearTimeout(bonusTimer);if(!rodando)return;bonusTimer=setTimeout(()=>{if(!rodando)return;
   const m=document.createElement("button");m.className="moeda-bonus";m.innerHTML="<span>+50</span>";const a=$("arena");
   m.style.left=(10+Math.random()*(a.clientWidth-80))+"px";m.style.top=(10+Math.random()*(a.clientHeight-90))+"px";
-  m.onpointerdown=ev=>{ev.stopPropagation();ptsSessao=Math.min(MAX_RODADA,ptsSessao+50);$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);flutua("+50",parseFloat(m.style.left),parseFloat(m.style.top),true);brilho(parseFloat(m.style.left)+32,parseFloat(m.style.top)+34,130);som(1400,.15,"triangle",.08);vibra(40);m.remove()};
+  m.onpointerdown=ev=>{ev.stopPropagation();moedasPegas++;ptsSessao=Math.min(MAX_RODADA,ptsSessao+50);$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);flutua("+50",parseFloat(m.style.left),parseFloat(m.style.top),true);brilho(parseFloat(m.style.left)+32,parseFloat(m.style.top)+34,130);som(1400,.15,"triangle",.08);vibra(40);m.remove()};
   a.appendChild(m);setTimeout(()=>m.remove(),1400);agendaBonus()},1800+Math.random()*2500)}
 
 /* trava os botões por um tempo pra ninguém clicar sem querer */
@@ -1128,19 +1131,19 @@ function termina(){
   const r=aura();
   $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua sorte atual (${fmt(r)} 🍀).`:""):`Sua melhor sorte: <b>${fmt(r)} 🍀</b>`;
   antesRodada=posicao();
-  const salvando=salvaRodada(ptsSessao,tokenRodada);tokenRodada=null;
+  const salvando=salvaRodada(ptsSessao,tokenRodada,toquesRodada.slice(),moedasPegas);tokenRodada=null;
   abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS,salvando);contaGanho(ptsSessao,CONFIG.TRAVA_FIM_MS*.8);
 }
 /* toda rodada vai pro histórico assim que acaba; no ranking vale a maior */
 /* 🐯 Pensando em burlar nosso ranking? O Tigrinho anota tudo na planilha:
    quem, quando e quanto. A Banca tá de olho. */
 let antesRodada=0;
-async function salvaRodada(pts,token){
+async function salvaRodada(pts,token,t,m){
   if(CONFIG.API_URL){
     if(!token){$("recorde").textContent="Essa rodada não foi salva (sem internet no começo). Jogue de novo.";return}
-    const r=await api("farm",{pts,token});
+    const r=await api("farm",{pts,token,t,m});
     if(r&&!r.ok){$("recorde").textContent=r.erro;return}
-    if(!r&&(!D.pendente||pts>D.pendente.pts))D.pendente={pts,token}; // sem internet: reenvia depois (fica a melhor)
+    if(!r&&(!D.pendente||pts>D.pendente.pts))D.pendente={pts,token,t,m}; // sem internet: reenvia depois (fica a melhor)
   }
   D.aura=Math.max(aura(),pts);salva();
 }

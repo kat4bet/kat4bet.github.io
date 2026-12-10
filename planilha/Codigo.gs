@@ -16,7 +16,7 @@ const DEZENAS = 6;
 const ABAS = {
   Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6', 'E-mail', 'Pagamento', 'Comprovante', 'Comprovante em', 'Titular (cota extra)', 'Cota nº'],
   Jogos: ['Enviado em', 'Nick', 'Nome', 'Jogo nº', 'Origem', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'Dezenas', 'Cota nº'],
-  Sortes: ['Enviada em', 'Nick', 'Nome', 'Sorte 🍀'],
+  Sortes: ['Enviada em', 'Nick', 'Nome', 'Sorte 🍀', 'Toques', '⚠️ Suspeito'],
   Codigos: ['Pedido em', 'E-mail', 'Nome', 'Motivo', 'Resultado']
 };
 
@@ -119,6 +119,44 @@ function nickValido(n) { return /^[\p{L}\p{N}][\p{L}\p{N} _.\-]{2,15}$/u.test(n)
 function seguro(v) { v = String(v == null ? '' : v); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; }
 const MAX_SORTE = 1999;      // máximo aceito numa rodada de 15 s
 const MIN_RODADA_MS = 14000; // a rodada tem que ter durado de verdade
+const LIMITE_HUMANO = 1400;   // acima disso a rodada fica marcada pra Banca conferir
+const MAX_RODADAS_HORA = 60;  // mais rodadas que isso numa hora fica marcado
+
+/**
+ * Confere uma rodada do farm a partir dos toques que o app mandou.
+ * Devolve os motivos de suspeita e se a rodada é impossível (essa não conta no ranking).
+ */
+function analisaRodada(nick, pts, t, m) {
+  const motivos = []; let impossivel = false;
+  const marca = (txt, grave) => { motivos.push(txt); if (grave) impossivel = true; };
+  const hora = CacheService.getScriptCache(), kh = 'r:' + chave(nick), n = Number(hora.get(kh) || 0) + 1;
+  hora.put(kh, String(n), 3600);
+  if (n > MAX_RODADAS_HORA) marca(n + ' rodadas na última hora');
+  if (pts > LIMITE_HUMANO) marca('sorte acima de ' + LIMITE_HUMANO);
+  if (!Array.isArray(t) || !t.length) { marca('enviada sem toques', true); return { toques: 0, motivos, impossivel }; }
+  t = t.slice(0, 400).map(Number);
+  if (t.some(x => !(x >= 0 && x <= 15600))) marca('toques fora do tempo da rodada', true);
+  for (let i = 1; i < t.length; i++) if (t[i] < t[i - 1]) { marca('toques fora de ordem', true); break; }
+  for (let i = 14; i < t.length; i++) if (t[i] - t[i - 14] < 980) { marca('mais de 14 toques por segundo', true); break; }
+  // recalcula o combo: x2 a partir de 10 toques seguidos, x3 a partir de 25, x4 a partir de 40
+  // (margem de alguns ms pra diferença de relógio do celular)
+  const somaCombo = lim => { let st = 0, pv = -1e9, b = 0; t.forEach(x => { st = x - pv < lim ? st + 1 : 1; pv = x; b += st >= 40 ? 4 : st >= 25 ? 3 : st >= 10 ? 2 : 1; }); return b; };
+  const baseMin = somaCombo(440), baseMax = somaCombo(460), base = somaCombo(450);
+  const moedas = Math.max(0, Math.round(Number(m) || 0));
+  if (moedas > 9) marca(moedas + ' moedas bônus (máx. 9)', true);
+  if (pts > Math.min(MAX_SORTE, baseMax * 10 + moedas * 50)) marca('sorte maior que os toques permitem', true);
+  else if (pts < Math.min(MAX_SORTE, baseMin)) marca('sorte menor que os toques', true);
+  const x10 = (pts - baseMin - moedas * 50) / (9 * baseMax / t.length);
+  // a sorte x10 sai em 4% dos toques; bem acima disso é estatisticamente impossível
+  const esperado = t.length * 0.04, limiteX10 = esperado + 5 * Math.sqrt(esperado * 0.96) + 2;
+  if (x10 > limiteX10) marca('sorte x10 demais (' + Math.round(x10) + ' em ' + t.length + ' toques, o normal é ' + Math.round(esperado) + ')', true);
+  if (t.length >= 40) {
+    const iv = t.slice(1).map((x, i) => x - t[i]), med = iv.reduce((a, b) => a + b, 0) / iv.length;
+    const dp = Math.sqrt(iv.reduce((a, b) => a + (b - med) * (b - med), 0) / iv.length);
+    if (med > 0 && dp / med < 0.08) marca('toques regulares demais (robô?)');
+  }
+  return { toques: t.length, motivos, impossivel };
+}
 function chave(n) { return limpaNick(n).toLowerCase(); }
 
 const COL_EMAIL = 13; // coluna M da aba Jogadores
@@ -361,8 +399,12 @@ function doPost(e) {
         const agora = Date.now();
         if (ultimas.some(l => chave(l[1]) === chave(a.nick) && Number(l[3]) === pts && agora - new Date(l[0]).getTime() < 20000)) return resposta({ ok: true, repetido: true });
       }
-      sh.appendRow([new Date(), seguro(a.nick), seguro(j.dados[1]), pts]);
-      if (pts > (Number(j.dados[4]) || 0)) {
+      const an = analisaRodada(a.nick, pts, p.t, p.m);
+      const obs = an.motivos.length ? (an.impossivel ? '❌ NÃO CONTA: ' : '⚠️ ') + an.motivos.join('; ') : '';
+      sh.appendRow([new Date(), seguro(a.nick), seguro(j.dados[1]), pts, an.toques, obs]);
+      if (obs) sh.getRange(sh.getLastRow(), 1, 1, ABAS.Sortes.length).setBackground(an.impossivel ? '#f4b4b4' : '#fff0b3');
+      // rodada impossível fica registrada, mas não entra no ranking (o app não avisa, pra não ensinar o espertinho)
+      if (!an.impossivel && pts > (Number(j.dados[4]) || 0)) {
         aba('Jogadores').getRange(j.linha, 5, 1, 2).setValues([[pts, new Date()]]);
       }
       return resposta({ ok: true });
