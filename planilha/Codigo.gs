@@ -43,7 +43,8 @@ const CONFIG_PADRAO = [
   ['Valor da cota (R$)', 60],
   ['Prazo pra pagar', '30/12 às 18h'],
   ['Pasta dos comprovantes (não mexer)', ''],
-  ['Último dia pros jogos e pagamento', '28/12/2026']
+  ['Último dia pros jogos e pagamento', '28/12/2026'],
+  ['E-mails da Banca (separados por vírgula)', '']
 ];
 function abaConfig() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -60,7 +61,8 @@ function abaConfig() {
 }
 function lerConfig() {
   const v = abaConfig().getRange(2, 2, CONFIG_PADRAO.length, 1).getValues().map(l => l[0]);
-  return { chave: String(v[0] || '').trim(), nome: String(v[1] || '').trim(), cidade: String(v[2] || '').trim(), valor: Number(v[3]) || 0, prazo: String(v[4] || '').trim(), pasta: String(v[5] || '').trim(), fim: fimDoPrazo(v[6]) };
+  return { chave: String(v[0] || '').trim(), nome: String(v[1] || '').trim(), cidade: String(v[2] || '').trim(), valor: Number(v[3]) || 0, prazo: String(v[4] || '').trim(), pasta: String(v[5] || '').trim(), fim: fimDoPrazo(v[6]),
+    banca: String(v[7] || '').split(/[,;\s]+/).map(limpaEmail).filter(emailValido) };
 }
 /** Fim do último dia (23:59:59, horário de Brasília). Aceita data da planilha ou texto dd/mm/aaaa. */
 function fimDoPrazo(v) {
@@ -71,6 +73,35 @@ function fimDoPrazo(v) {
 }
 function prazoEncerrado() { return Date.now() > new Date(lerConfig().fim).getTime(); }
 const MSG_PRAZO = 'Prazo encerrado. Fala com a Banca.';
+
+/** Quem entrou é da Banca? (e-mail do cadastro listado na aba Config) */
+function ehBanca(nick) {
+  const j = acharJogador(nick);
+  return !!j && lerConfig().banca.indexOf(limpaEmail(j.dados[COL_EMAIL - 1])) >= 0;
+}
+
+/** Painel da Banca: todos os cadastros, cotas, pagamentos e alertas do farm. Só pra quem é da Banca. */
+function painelBanca() {
+  const dados = aba('Jogadores').getDataRange().getValues().slice(1);
+  const iso = d => (d instanceof Date && !isNaN(d)) ? d.getTime() : null;
+  const jogosNaLinha = l => l.slice(6, 12).filter(x => String(x).trim()).length;
+  const cota = (l, n) => ({ n: n, nome: String(l[1] || ''), pagamento: String(l[COL_PAG - 1] || 'Pendente'), comprovante: String(l[COL_PAG] || ''), comprovanteEm: iso(l[COL_PAG + 1]), jogos: jogosNaLinha(l) });
+  const pessoas = {};
+  dados.forEach(l => {
+    if (!l[0] || l[COL_TITULAR - 1]) return;
+    pessoas[chave(l[0])] = { nick: String(l[0]), nome: String(l[1] || ''), email: String(l[COL_EMAIL - 1] || ''), cadastro: iso(l[3]), sorte: Number(l[4]) || 0, sorteEm: iso(l[5]), cotas: [cota(l, 1)], rodadas: 0, naoConta: 0, alertas: 0 };
+  });
+  dados.forEach(l => { const p = l[COL_TITULAR - 1] && pessoas[chave(l[COL_TITULAR - 1])]; if (p) p.cotas.push(cota(l, Number(l[COL_COTA - 1]) || p.cotas.length + 1)); });
+  const so = aba('Sortes'), ult = so.getLastRow();
+  if (ult > 1) so.getRange(2, 2, ult - 1, 5).getValues().forEach(l => {
+    const p = pessoas[chave(l[0])]; if (!p) return;
+    p.rodadas++; const obs = String(l[4] || '');
+    if (obs.indexOf('❌') === 0) p.naoConta++; else if (obs) p.alertas++;
+  });
+  Object.keys(pessoas).forEach(k => pessoas[k].cotas.sort((a, b) => a.n - b.n));
+  const c = lerConfig();
+  return { ok: true, valor: c.valor, fim: c.fim, jogadores: Object.keys(pessoas).map(k => pessoas[k]) };
+}
 
 function pastaComprovantes() {
   const c = lerConfig();
@@ -365,7 +396,8 @@ function doPost(e) {
     }
 
     if (p.acao === 'novaCota') return resposta(prazoEncerrado() ? { ok: false, erro: MSG_PRAZO } : novaCota(a, p));
-    if (p.acao === 'login') return resposta(Object.assign({ ok: true, nome: a.nome }, dadosDoJogador(a.nick)));
+    if (p.acao === 'login') return resposta(Object.assign({ ok: true, nome: a.nome, banca: ehBanca(a.nick) }, dadosDoJogador(a.nick)));
+    if (p.acao === 'banca') return resposta(ehBanca(a.nick) ? painelBanca() : { ok: false, erro: 'Essa área é só da Banca.' });
 
     if (p.acao === 'jogo') {
       if (prazoEncerrado()) return resposta({ ok: false, erro: MSG_PRAZO });

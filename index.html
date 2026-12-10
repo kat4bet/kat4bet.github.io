@@ -460,6 +460,31 @@ button.quem::after{content:" ▾";opacity:.8}
 .bloco-cota:first-child{margin-top:0;padding-top:0;border-top:0}
 .cota-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .cota-cab b{font-family:var(--fd);font-weight:400;font-size:20px;letter-spacing:.5px;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo);text-align:left}
+.bt-banca{margin:12px 0 2px;color:var(--amarelo);border-color:var(--amarelo)}
+#banca .coluna{max-width:640px;padding-bottom:30px}
+.banca-topo{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
+.banca-topo .titulo{margin:0;font-size:28px}
+.banca-topo .link{font-size:16px;padding:8px}
+.banca-resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+.banca-resumo div{background:#1d0830dd;border:2px solid #8a3a9a;border-radius:10px;padding:7px 4px;text-align:center}
+.banca-resumo b{display:block;font-family:var(--fd);font-weight:400;font-size:22px;color:var(--amarelo);line-height:1.1}
+.banca-resumo span{font:800 10px var(--fc);color:var(--txt2);text-transform:uppercase;letter-spacing:.5px}
+.banca-busca{width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:2px solid var(--ciano);background:#1d0830;color:#fff;font:700 15px var(--fc)}
+.banca-filtros{display:flex;gap:6px;width:100%;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none}
+.banca-filtros button{flex:0 0 auto;font:900 12px var(--fc);padding:6px 11px;border-radius:99px;background:#1d0830;color:var(--txt2);border:2px solid #8a3a9a}
+.banca-filtros button.on{background:var(--ciano);color:var(--roxo);border-color:var(--ciano)}
+.bj{background:#1d0830e6;border:2px solid #8a3a9a;border-radius:12px;padding:10px 12px;margin-top:8px;text-align:left}
+.bj-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.bj-cab b{font:900 16px var(--fc);color:#fff}
+.bj-cab small{display:block;font:700 12px var(--fc);color:var(--txt2);word-break:break-all}
+.bj-sorte{text-align:right;font:900 13px var(--fc);color:var(--amarelo);white-space:nowrap}
+.bj-info{font:700 11px var(--fc);color:var(--txt2);margin-top:4px}
+.bj-alerta{display:inline-block;margin-top:5px;font:900 11px var(--fc);padding:3px 7px;border-radius:6px}
+.bj-alerta.v{background:#ff5a5a;color:#fff}.bj-alerta.a{background:#ffd23f;color:#1a0726}
+.bj-cota{display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed #8a3a9a66;font:800 12px var(--fc);color:#fff}
+.bj-cota .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bj-cota .jg{color:var(--txt2);white-space:nowrap}.bj-cota .jg.falta{color:#ff8a8a}
+.bj-cota a{color:var(--ciano);white-space:nowrap}
 .chip-pag{font:900 10px var(--fc);text-transform:uppercase;padding:4px 7px;border-radius:99px;border:2px solid var(--roxo);white-space:nowrap}
 .chip-pag.pendente{background:#ffd23f;color:#1a0726}.chip-pag.enviado{background:#3cf0e0;color:#1a0726}.chip-pag.pago{background:#4be37a;color:#1a0726}.chip-pag.recusado{background:#ff5a5a;color:#fff}
 .cota-bt{margin-top:8px;font-size:15px!important;padding:9px 8px!important}
@@ -676,6 +701,20 @@ button.quem::after{content:" ▾";opacity:.8}
 </section>
 
 <!-- ============ 7 · RANKING ============ -->
+<section class="tela" id="banca">
+  <div class="coluna">
+    <div class="banca-topo"><button class="link" id="btBancaVoltar">‹ Voltar</button><h2 class="titulo">🏦 A Banca</h2><button class="link" id="btBancaAtualiza">↻</button></div>
+    <p class="sub" style="margin:0 0 8px">Só quem é da Banca vê esta tela. Os dados são da planilha.</p>
+    <div class="banca-resumo" id="bancaResumo"></div>
+    <input class="banca-busca" id="bancaBusca" placeholder="🔎 Buscar nick, nome ou e-mail" autocomplete="off">
+    <div class="banca-filtros" id="bancaFiltros">
+      <button data-f="todos" class="on">Todos</button><button data-f="pendente">Pendentes</button><button data-f="enviado">Aguardando</button><button data-f="pago">Pagos</button><button data-f="jogos">Jogos faltando</button><button data-f="suspeito">⚠️ Farm</button>
+    </div>
+    <p class="erro" id="erroBanca"></p>
+    <div id="bancaLista" style="width:100%"></div>
+  </div>
+</section>
+
 <section class="tela com-nav" id="rank">
   <div class="coluna">
     <h2 class="titulo">Ranking de Sorte 🍀</h2>
@@ -749,8 +788,9 @@ button.quem::after{content:" ▾";opacity:.8}
 <!-- sair da conta -->
 <div class="modal" id="sair">
   <div class="card" style="text-align:center">
-    <h2 class="titulo">Sair da conta?</h2>
-    <p class="sub" style="margin-top:8px">Você entra de novo com seu nick e PIN. Seus jogos e sua sorte continuam salvos na Banca.</p>
+    <h2 class="titulo" id="tituloSair">Sair da conta?</h2>
+    <p class="sub" id="subSair" style="margin-top:8px">Você entra de novo com seu nick e PIN. Seus jogos e sua sorte continuam salvos na Banca.</p>
+    <button class="bt2 bt-banca" id="btBanca" style="display:none">🏦 A BANCA</button>
     <p class="erro" id="erroSair"></p>
     <button class="bt" id="btSairSim" style="margin-top:6px;font-size:21px">SAIR</button>
     <button class="link" id="btSairNao">Cancelar</button>
@@ -875,7 +915,7 @@ function entrou(r,pinHash,nome){
   if(D.nick&&D.nick.toLowerCase()!==(r.nick||"").toLowerCase()){D={introVista:1}}
   if(r.jogos&&r.jogos.length>=(D.jogos||[]).length)D.jogos=r.jogos;
   if(r.aura!=null&&r.aura>0)D.aura=Math.max(D.aura||0,r.aura);
-  D.nick=r.nick;D.nome=nome||r.nome||D.nome;D.pinHash=pinHash;D.hv=2;if(r.pagamento)D.pagamento=r.pagamento;juntaCotas(r.cotas);salva();
+  D.nick=r.nick;D.nome=nome||r.nome||D.nome;D.pinHash=pinHash;D.hv=2;D.banca=!!r.banca;if(r.pagamento)D.pagamento=r.pagamento;juntaCotas(r.cotas);salva();
   fecha("login");fecha("esqueci");som(880,.1);proximaTela();
 }
 $("btLogin").onclick=async()=>{
@@ -1241,7 +1281,55 @@ $("iniRank").onclick=()=>vai("rank");
 $("iniJogos").onclick=()=>vai("meus");
 $("iniFarm").onclick=()=>vai("farm");
 /* sair da conta: toque no nick lá em cima */
-["quem1","quemIni"].forEach(id=>$(id).onclick=()=>{if(rodando||sorteando)return;$("erroSair").textContent="";abre("sair")});
+["quem1","quemIni"].forEach(id=>$(id).onclick=()=>{if(rodando||sorteando)return;$("erroSair").textContent="";$("btBanca").style.display=D.banca?"":"none";$("tituloSair").textContent=D.banca?D.nick:"Sair da conta?";$("subSair").style.display=D.banca?"none":"";$("btSairSim").textContent=D.banca?"SAIR DA CONTA":"SAIR";abre("sair")});
+
+/* ---------- painel da Banca (a planilha confere se o e-mail é da Banca) ---------- */
+let BANCA=null,filtroBanca="todos";
+$("btBanca").onclick=()=>{fecha("sair");vai("banca");carregaBanca()};
+$("btBancaVoltar").onclick=()=>vai("inicio");
+$("btBancaAtualiza").onclick=()=>carregaBanca();
+$("bancaBusca").oninput=()=>montaBanca();
+$("bancaFiltros").onclick=e=>{const b=e.target.closest("button");if(!b)return;filtroBanca=b.dataset.f;$("bancaFiltros").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));montaBanca()};
+async function carregaBanca(){
+  $("erroBanca").textContent="Carregando…";
+  const r=await api("banca",{});
+  if(!r){$("erroBanca").textContent="Sem conexão com a planilha.";return}
+  if(!r.ok){$("erroBanca").textContent=r.erro||"Não deu certo.";if(/só da Banca/.test(r.erro||"")){D.banca=false;salva()}return}
+  $("erroBanca").textContent="";BANCA=r;montaBanca();
+}
+const PAG_CLASSE={"Pendente":"pendente","Comprovante enviado":"enviado","Pago":"pago","Recusado":"recusado"};
+const PAG_NOME={"Pendente":"Pendente","Comprovante enviado":"Aguardando","Pago":"Pago","Recusado":"Recusado"};
+const dataBR=t=>t?new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"America/Sao_Paulo"}):"—";
+function montaBanca(){
+  if(!BANCA)return;const js=BANCA.jogadores||[],v=Number(BANCA.valor)||0;
+  const cotas=js.flatMap(j=>j.cotas),pagas=cotas.filter(c=>c.pagamento==="Pago").length,agu=cotas.filter(c=>c.pagamento==="Comprovante enviado").length;
+  const jogosFeitos=cotas.reduce((a,c)=>a+c.jogos,0);
+  $("bancaResumo").innerHTML=[[js.length,"Cadastros"],[cotas.length,"Cotas"],[jogosFeitos+"/"+cotas.length*6,"Jogos feitos"],[pagas,"Cotas pagas"],[agu,"Aguardando"],[fmtReal(pagas*v),"Recebido"]].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join("");
+  const q=$("bancaBusca").value.trim().toLowerCase();
+  const passa=j=>{
+    if(q&&![j.nick,j.nome,j.email,...j.cotas.map(c=>c.nome)].join(" ").toLowerCase().includes(q))return false;
+    const st=j.cotas.map(c=>PAG_CLASSE[c.pagamento]||"pendente");
+    if(filtroBanca==="pendente")return st.includes("pendente")||st.includes("recusado");
+    if(filtroBanca==="enviado")return st.includes("enviado");
+    if(filtroBanca==="pago")return st.every(x=>x==="pago");
+    if(filtroBanca==="jogos")return j.cotas.some(c=>c.jogos<6);
+    if(filtroBanca==="suspeito")return j.naoConta>0||j.alertas>0;
+    return true};
+  const l=js.filter(passa).sort((a,b)=>a.nick.localeCompare(b.nick,"pt-BR"));
+  const box=$("bancaLista");box.innerHTML=l.length?"":'<p class="sub" style="margin-top:14px">Ninguém nesse filtro.</p>';
+  l.forEach(j=>{
+    const d=document.createElement("div");d.className="bj";
+    d.innerHTML=`<div class="bj-cab"><div><b></b><small class="nm"></small><small class="em"></small></div><div class="bj-sorte">${fmt(j.sorte)} 🍀<br><small style="font-weight:700;color:var(--txt2)">${j.rodadas} rodada${j.rodadas===1?"":"s"}</small></div></div>
+      <div class="bj-info">Cadastro: ${dataBR(j.cadastro)}</div>
+      ${j.naoConta?`<span class="bj-alerta v">❌ ${j.naoConta} rodada${j.naoConta>1?"s":""} que não conta${j.naoConta>1?"m":""}</span> `:""}${j.alertas?`<span class="bj-alerta a">⚠️ ${j.alertas} alerta${j.alertas>1?"s":""} no farm</span>`:""}`;
+    d.querySelector("b").textContent=j.nick;d.querySelector(".nm").textContent=j.nome;d.querySelector(".em").textContent=j.email;
+    j.cotas.forEach(c=>{const r=document.createElement("div");r.className="bj-cota";
+      r.innerHTML=`<span class="nm"></span><span class="jg${c.jogos<6?" falta":""}">${c.jogos}/6 jogos</span><span class="chip-pag ${PAG_CLASSE[c.pagamento]||"pendente"}">${PAG_NOME[c.pagamento]||c.pagamento}</span>`;
+      r.querySelector(".nm").textContent=(c.n===1?"Cota 1 · própria":`Cota ${c.n} · ${c.nome}`);
+      if(/^https:\/\/(drive|docs)\.google\.com\//.test(c.comprovante)){const a=document.createElement("a");a.href=c.comprovante;a.target="_blank";a.rel="noopener";a.textContent="🧾";a.title="Comprovante de "+dataBR(c.comprovanteEm);r.appendChild(a)}
+      d.appendChild(r)});
+    box.appendChild(d)});
+}
 $("btSairNao").onclick=()=>fecha("sair");
 $("btSairSim").onclick=async()=>{
   const bt=$("btSairSim");bt.disabled=true;
@@ -1390,6 +1478,7 @@ async function sincroniza(){
   try{
     const r=await api("login",{});
     if(!r||!r.ok)return;
+    if(!!r.banca!==!!D.banca){D.banca=!!r.banca;salva()}
     if(r.pagamento&&r.pagamento!==D.pagamento){D.pagamento=r.pagamento;salva();atualizaPagStatus()}
     const naPlanilha=(r.jogos||[]).length,locais=D.jogos||[];
     for(let k=naPlanilha;k<locais.length&&k<CONFIG.JOGOS_POR_PESSOA;k++){
