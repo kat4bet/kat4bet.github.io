@@ -479,12 +479,10 @@ button.quem::after{content:" ▾";opacity:.8}
 .bj-cab small{display:block;font:700 12px var(--fc);color:var(--txt2);word-break:break-all}
 .bj-sorte{text-align:right;font:900 13px var(--fc);color:var(--amarelo);white-space:nowrap}
 .bj-info{font:700 11px var(--fc);color:var(--txt2);margin-top:4px}
-.bj-alerta{display:inline-block;margin-top:5px;font:900 11px var(--fc);padding:3px 7px;border-radius:6px}
-.bj-alerta.v{background:#ff5a5a;color:#fff}.bj-alerta.a{background:#ffd23f;color:#1a0726}
 .bj-cota{display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed #8a3a9a66;font:800 12px var(--fc);color:#fff}
 .bj-cota .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bj-cota .jg{color:var(--txt2);white-space:nowrap}.bj-cota .jg.falta{color:#ff8a8a}
-.bj-cota a{color:var(--ciano);white-space:nowrap}
+.bj-comp{display:block;margin:5px 0 2px;padding:6px 10px;border-radius:8px;border:2px solid var(--ciano);color:var(--ciano);font:900 12px var(--fc);text-align:center;text-decoration:none}
 .chip-pag{font:900 10px var(--fc);text-transform:uppercase;padding:4px 7px;border-radius:99px;border:2px solid var(--roxo);white-space:nowrap}
 .chip-pag.pendente{background:#ffd23f;color:#1a0726}.chip-pag.enviado{background:#3cf0e0;color:#1a0726}.chip-pag.pago{background:#4be37a;color:#1a0726}.chip-pag.recusado{background:#ff5a5a;color:#fff}
 .cota-bt{margin-top:8px;font-size:15px!important;padding:9px 8px!important}
@@ -707,7 +705,7 @@ button.quem::after{content:" ▾";opacity:.8}
     <div class="banca-resumo" id="bancaResumo"></div>
     <input class="banca-busca" id="bancaBusca" placeholder="🔎 Buscar nick, nome ou e-mail" autocomplete="off">
     <div class="banca-filtros" id="bancaFiltros">
-      <button data-f="todos" class="on">Todos</button><button data-f="pendente">Pendentes</button><button data-f="enviado">Aguardando</button><button data-f="pago">Pagos</button><button data-f="jogos">Jogos faltando</button><button data-f="suspeito">⚠️ Farm</button>
+      <button data-f="todos" class="on">Todos</button><button data-f="pendente">Pendentes</button><button data-f="enviado">Aguardando</button><button data-f="pago">Pagos</button><button data-f="jogos">Jogos faltando</button>
     </div>
     <p class="erro" id="erroBanca"></p>
     <div id="bancaLista" style="width:100%"></div>
@@ -1312,21 +1310,19 @@ function montaBanca(){
     if(filtroBanca==="enviado")return st.includes("enviado");
     if(filtroBanca==="pago")return st.every(x=>x==="pago");
     if(filtroBanca==="jogos")return j.cotas.some(c=>c.jogos<6);
-    if(filtroBanca==="suspeito")return j.naoConta>0||j.alertas>0;
     return true};
   const l=js.filter(passa).sort((a,b)=>a.nick.localeCompare(b.nick,"pt-BR"));
   const box=$("bancaLista");box.innerHTML=l.length?"":'<p class="sub" style="margin-top:14px">Ninguém nesse filtro.</p>';
   l.forEach(j=>{
     const d=document.createElement("div");d.className="bj";
     d.innerHTML=`<div class="bj-cab"><div><b></b><small class="nm"></small><small class="em"></small></div><div class="bj-sorte">${fmt(j.sorte)} 🍀<br><small style="font-weight:700;color:var(--txt2)">${j.rodadas} rodada${j.rodadas===1?"":"s"}</small></div></div>
-      <div class="bj-info">Cadastro: ${dataBR(j.cadastro)}</div>
-      ${j.naoConta?`<span class="bj-alerta v">❌ ${j.naoConta} rodada${j.naoConta>1?"s":""} que não conta${j.naoConta>1?"m":""}</span> `:""}${j.alertas?`<span class="bj-alerta a">⚠️ ${j.alertas} alerta${j.alertas>1?"s":""} no farm</span>`:""}`;
+      <div class="bj-info">Cadastro: ${dataBR(j.cadastro)}</div>`;
     d.querySelector("b").textContent=j.nick;d.querySelector(".nm").textContent=j.nome;d.querySelector(".em").textContent=j.email;
     j.cotas.forEach(c=>{const r=document.createElement("div");r.className="bj-cota";
       r.innerHTML=`<span class="nm"></span><span class="jg${c.jogos<6?" falta":""}">${c.jogos}/6 jogos</span><span class="chip-pag ${PAG_CLASSE[c.pagamento]||"pendente"}">${PAG_NOME[c.pagamento]||c.pagamento}</span>`;
       r.querySelector(".nm").textContent=(c.n===1?"Cota 1 · própria":`Cota ${c.n} · ${c.nome}`);
-      if(/^https:\/\/(drive|docs)\.google\.com\//.test(c.comprovante)){const a=document.createElement("a");a.href=c.comprovante;a.target="_blank";a.rel="noopener";a.textContent="🧾";a.title="Comprovante de "+dataBR(c.comprovanteEm);r.appendChild(a)}
-      d.appendChild(r)});
+      d.appendChild(r);
+      if(/^https:\/\/(drive|docs)\.google\.com\//.test(c.comprovante)){const a=document.createElement("a");a.className="bj-comp";a.href=c.comprovante;a.target="_blank";a.rel="noopener";a.textContent=`🧾 Ver comprovante · enviado ${dataBR(c.comprovanteEm)}`;d.appendChild(a)}});
     box.appendChild(d)});
 }
 $("btSairNao").onclick=()=>fecha("sair");
