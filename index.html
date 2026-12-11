@@ -62,6 +62,14 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .cena.chao{background-image:url(img/fundo/chao.webp)}
 .cena.coqueiros{background-image:url(img/fundo/coqueiros.webp?v=3);inset:-1.5% -7%;transform-origin:50% 100%;animation:balanca 7s ease-in-out infinite;will-change:transform;backface-visibility:hidden}
 @keyframes balanca{0%,100%{transform:skewX(0deg)}50%{transform:skewX(-1.2deg)}}
+/* tela larga (computador): o cenário vira uma coluna em pé no meio, igual ao celular; dos lados, o céu desfocado */
+@media (min-aspect-ratio:3/5){
+  html{background:#2a0a45}
+  body::before{content:"";position:fixed;inset:-40px;z-index:0;background:url(img/fundo/ceu.webp) center/cover;filter:blur(24px) brightness(.55);pointer-events:none}
+  .cena{left:calc(50% - 100vh*9/32*1.08);right:auto;width:calc(100vh*9/16*1.08)}
+  .cena.coqueiros{left:calc(50% - 100vh*9/32*1.16);width:calc(100vh*9/16*1.16)}
+  .cena.ceu{box-shadow:0 0 60px 20px #1a0726}
+}
 .cena.escurece{background:linear-gradient(#0000 40%,#1a072655 100%)}
 .grana{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .grana i{position:absolute;top:-50px;width:var(--w,34px);height:var(--w,34px);background:var(--img) center/contain no-repeat;animation:cai var(--d) linear infinite;animation-delay:var(--dl);opacity:.9;filter:drop-shadow(0 2px 2px #0006)}
