@@ -21,6 +21,7 @@ const PACOTES = {
 };
 const COL_PACOTE = 19; // S: tipo do pacote (galo / gato / gato7)
 const COL_JOGO7 = 20;  // T: 7º jogo do pacote Gato
+const COL_REMOVIDO = 22; // V: quando o jogador removeu o próprio pacote (o app de outro aparelho limpa os jogos)
 const COL_CONFERIDO = 21; // U: quando quem confirma o Pix marcou Pago/Recusado pelo app
 /** Pacote da linha; quem fez jogos antes dos pacotes vira um Gato (7 jogos). */
 function pacoteDaLinha(l, nJogos) {
@@ -31,7 +32,7 @@ function colunaDoJogo(i) { return i <= 6 ? 6 + i : COL_JOGO7; }
 
 /* ---------- abas ---------- */
 const ABAS = {
-  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6', 'E-mail', 'Pagamento', 'Comprovante', 'Comprovante em', 'Titular (pacote extra)', 'Pacote nº', 'Pacote', 'Jogo 7', 'Pix conferido em'],
+  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6', 'E-mail', 'Pagamento', 'Comprovante', 'Comprovante em', 'Titular (pacote extra)', 'Pacote nº', 'Pacote', 'Jogo 7', 'Pix conferido em', 'Pacote removido em'],
   Jogos: ['Enviado em', 'Nick', 'Nome', 'Jogo nº', 'Origem', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'Dezenas', 'Pacote nº', 'D7', 'Editado em'],
   Sortes: ['Enviada em', 'Nick', 'Nome', 'Sorte 🍀', 'Toques', '⚠️ Suspeito'],
   Codigos: ['Pedido em', 'E-mail', 'Nome', 'Motivo', 'Resultado']
@@ -101,6 +102,33 @@ const MSG_PRAZO = 'Prazo encerrado. Fala com a Banca.';
 function ehBanca(nick) {
   const j = acharJogador(nick);
   return !!j && lerConfig().banca.indexOf(limpaEmail(j.dados[COL_EMAIL - 1])) >= 0;
+}
+
+/** Apaga um pacote inteiro (jogos incluídos). Só antes de mandar comprovante e antes do prazo.
+ *  Pacote extra: a linha some. Pacote nº 1 (do próprio jogador): volta pra "escolher pacote". */
+function removePacote(a, p) {
+  if (prazoEncerrado()) return { ok: false, erro: MSG_PRAZO };
+  const j = acharCota(a.nick, p.cota);
+  if (!j) return { ok: false, erro: 'Pacote não encontrado.' };
+  const st = String(j.dados[COL_PAG - 1] || 'Pendente');
+  if (st === 'Pago') return { ok: false, erro: 'Esse pacote já foi pago. Fala com a Banca.' };
+  if (st === 'Comprovante enviado') return { ok: false, erro: 'Você já mandou o comprovante desse pacote. Fala com a Banca pra remover.' };
+  const nomeTit = acharJogador(a.nick).dados[0];
+  const jogos = jogosDo(a.nick, j.n);
+  const pac = PACOTES[pacoteDaLinha(j.dados, jogos.length)];
+  // apaga os jogos (de baixo pra cima, pra não bagunçar as linhas)
+  const sj = aba('Jogos'), dj = sj.getDataRange().getValues();
+  for (let i = dj.length - 1; i >= 1; i--) if (chave(dj[i][1]) === chave(a.nick) && (Number(dj[i][12]) || 1) === j.n) sj.deleteRow(i + 1);
+  const sh = aba('Jogadores'), agora = new Date();
+  if (j.n === 1) {
+    sh.getRange(j.linha, 7, 1, 6).clearContent();
+    sh.getRange(j.linha, COL_PAG, 1, 3).setValues([['Pendente', '', '']]);
+    sh.getRange(j.linha, COL_PACOTE, 1, 4).setValues([['', '', '', agora]]); // S pacote, T jogo 7, U conferido, V removido em
+  } else {
+    sh.deleteRow(j.linha);
+  }
+  avisaPacotePorEmail(j.dados[1] + ' (' + nomeTit + ')', (pac ? pac.nome : 'Pacote') + ' nº ' + j.n + ' REMOVIDO pelo jogador', jogos.map(l => String(l[11] || '')));
+  return { ok: true, removido: j.n === 1 ? agora.getTime() : null };
 }
 
 /** Troca as dezenas de um jogo já enviado. Só enquanto o pacote não foi pago e o prazo não acabou. */
@@ -367,7 +395,8 @@ function dadosDoJogador(nick) {
   const j = acharJogador(nick);
   const jg = jogosFormatados(j.dados[0], 1);
   const cotas = cotasExtras(j.dados[0]).map(c => { const cj = jogosFormatados(j.dados[0], c.n); return { n: c.n, nome: c.dados[1], jogos: cj, pacote: pacoteDaLinha(c.dados, cj.length), pagamento: String(c.dados[COL_PAG - 1] || 'Pendente') }; });
-  return { nick: j.dados[0], jogos: jg, pacote: pacoteDaLinha(j.dados, jg.length), aura: Number(j.dados[4]) || 0, pagamento: String(j.dados[COL_PAG - 1] || 'Pendente'), cotas: cotas };
+  const rem = j.dados[COL_REMOVIDO - 1];
+  return { nick: j.dados[0], removido: rem instanceof Date ? rem.getTime() : null, jogos: jg, pacote: pacoteDaLinha(j.dados, jg.length), aura: Number(j.dados[4]) || 0, pagamento: String(j.dados[COL_PAG - 1] || 'Pendente'), cotas: cotas };
 }
 function acharJogador(nick) {
   const sh = aba('Jogadores');
@@ -545,6 +574,7 @@ function processa(p) {
     }
 
     if (p.acao === 'editaJogo') return resposta(editaJogo(a, p));
+    if (p.acao === 'removePacote') return resposta(removePacote(a, p));
 
     if (p.acao === 'farm') {
       const pts = Math.round(Number(p.pts) || 0);

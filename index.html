@@ -496,6 +496,8 @@ button.quem::after{content:" ▾";opacity:.8}
 .meu+.meu{margin-top:7px}
 .meu.toca{cursor:pointer}.meu.toca:active{transform:scale(.98)}
 #praQuem{margin:10px 0 0}#quemOp{padding:0}#quemOp button{padding:11px 4px;font-size:14px}#praQuem .campo{font-size:17px;padding:9px 12px;margin-top:8px}
+.lixo{background:none;border:2px solid #ff5a6a;border-radius:99px;font-size:15px;padding:4px 8px;margin-right:8px;cursor:pointer;line-height:1}
+.bt-perigo{background:linear-gradient(90deg,#ff3b5c,#ff6a3d)}
 .dica-edit{font:800 11px var(--fc);color:var(--txt2);margin:6px 0 0;text-align:center}
 #btCancelaEdit{margin-top:4px}#erroEdit:empty{display:none}
 .bloco-cota{margin-top:16px;padding-top:12px;border-top:2px dashed #8a3a9a}
@@ -684,7 +686,7 @@ button.quem::after{content:" ▾";opacity:.8}
 
 <!-- ============ 2 · FAÇA SEUS JOGOS ============ -->
 <section class="tela" id="jogos">
-  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><button class="link" id="btSairCota" style="display:none">‹ Voltar</button><button class="quem" id="quem1" aria-label="Conta"></button></div>
+  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><button class="link" id="btSairCota" style="display:none">‹ Voltar</button><button class="lixo" id="btRemovePac" style="display:none" aria-label="Remover pacote">🗑️</button><button class="quem" id="quem1" aria-label="Conta"></button></div>
   <div class="coluna">
     <h2 class="titulo" id="tituloJogos">Faça seus jogos</h2>
     <div class="aviso-prazo" data-msg="Jogos e pagamento até o fim do dia">⏰ Jogos e pagamento até o fim do dia <b>28/12</b></div>
@@ -896,6 +898,15 @@ button.quem::after{content:" ▾";opacity:.8}
 </div>
 
 <!-- sair da conta -->
+<div class="modal" id="removePac">
+  <div class="card" style="text-align:center">
+    <h2 class="titulo">Remover pacote?</h2>
+    <p class="sub" id="subRemovePac" style="margin-top:8px"></p>
+    <p class="erro" id="erroRemovePac"></p>
+    <button class="bt bt-perigo" id="btRemovePacSim" style="margin-top:6px">REMOVER PACOTE</button>
+    <button class="link" id="btRemovePacNao">Cancelar</button>
+  </div>
+</div>
 <div class="modal" id="sair">
   <div class="card" style="text-align:center">
     <h2 class="titulo" id="tituloSair">Sair da conta?</h2>
@@ -1029,6 +1040,7 @@ async function pede(btn,erroEl,acao,dados,msg){
 }
 function entrou(r,pinHash,nome){
   if(D.nick&&D.nick.toLowerCase()!==(r.nick||"").toLowerCase()){D={introVista:1}}
+  if(r.removido&&r.removido!==D.removidoVisto){D.removidoVisto=r.removido;D.jogos=r.jogos||[];D.pacote=r.pacote||""}
   if(r.jogos&&r.jogos.length>=(D.jogos||[]).length)D.jogos=r.jogos;
   if(r.aura!=null&&r.aura>0)D.aura=Math.max(D.aura||0,r.aura);
   D.nick=r.nick;D.nome=nome||r.nome||D.nome;D.pinHash=pinHash;D.hv=2;D.banca=!!r.banca;if(r.pagamento)D.pagamento=r.pagamento;if(r.pacote)D.pacote=r.pacote;juntaCotas(r.cotas);salva();
@@ -1159,9 +1171,23 @@ async function salvaEdicao(){
   som(990,.12);vibra([20,30,20]);saiEdicao();$("avisoVer").textContent=`✅ Jogo ${k+1} alterado e salvo na Banca.`;
 }
 $("btSairCota").onclick=()=>{paraSorteio();cotaAtual=null;vai("meus")};
+/* remover o pacote inteiro: só antes de mandar comprovante e antes do prazo */
+const stC=()=>(C()===D?D.pagamento:C().pagamento)||"Pendente";
+const podeRemover=()=>!!CONFIG.API_URL&&!encerrado()&&["Pendente","Recusado"].includes(stC())&&!!specDe(C())&&specDe(C()).cotas>0;
+function mostraLixo(){$("btRemovePac").style.display=podeRemover()?"":"none"}
+$("btRemovePac").onclick=()=>{if(!podeRemover())return;paraSorteio();const sp=specDe(C()),n=(C().jogos||[]).length;
+  $("subRemovePac").textContent=`${C()===D?"Seu pacote":"Pacote "+C().n} · ${descPac(pacoteDe(C()))}${C()!==D&&C().nome&&C().nome!==D.nome?" ("+C().nome+")":""} vai sumir${n?` junto com ${n===1?"o jogo feito":"os "+n+" jogos feitos"}`:""}. Não dá pra desfazer.`;
+  $("erroRemovePac").textContent="";$("btRemovePacSim").disabled=false;$("btRemovePacSim").textContent="REMOVER PACOTE";abre("removePac")};
+$("btRemovePacNao").onclick=()=>fecha("removePac");
+$("btRemovePacSim").onclick=async()=>{const bt=$("btRemovePacSim");bt.disabled=true;bt.textContent="REMOVENDO…";
+  const titular=C()===D,n=titular?1:C().n;
+  const r=await api("removePacote",{cota:n});
+  if(!r||!r.ok){$("erroRemovePac").textContent=r?r.erro:"Sem conexão. Tenta de novo.";bt.disabled=false;bt.textContent="REMOVER PACOTE";return}
+  if(titular){D.jogos=[];D.pacote="";D.pagamento="Pendente";if(r.removido)D.removidoVisto=r.removido}else D.cotas=(D.cotas||[]).filter(c=>c.n!==n);
+  salva();fecha("removePac");cotaAtual=null;atualizaPagStatus();vai("meus");vibra([20,30,20])};
 function tituloJogo(i){const p=SP();return p.jogos===1?`JOGO DE ${p.dezenas} DEZENAS`:`JOGO ${i+1} DE ${p.jogos}`}
 function montaJogo(){
-  pintaPrazos();carregaConfig();
+  pintaPrazos();carregaConfig();mostraLixo();
   const c=C();c.jogos=c.jogos||[];const i=c.jogos.length;vendo=null;editando=null;selAntes=null;$("btCancelaEdit").style.display="none";$("erroEdit").textContent="";document.querySelector(".cartela").classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
   $("quem1").textContent="🐯 "+(D.nick||"");$("tituloJogos").textContent=cotaAtual==null?"Faça seus jogos":(C().nome&&D.nome&&C().nome!==D.nome?"Jogos de "+C().nome:`Pacote ${C().n} · ${(specDe(C())||PACOTES.gato).nome}`);$("btSairCota").style.display=cotaAtual==null?"none":"";
   $("nomeJogo").textContent=tituloJogo(i);
@@ -1727,6 +1753,7 @@ async function sincroniza(){
     const r=await api("login",{});
     if(!r||!r.ok)return;
     if(!!r.banca!==!!D.banca){D.banca=!!r.banca;salva()}
+    if(r.removido&&r.removido!==D.removidoVisto){D.removidoVisto=r.removido;D.jogos=r.jogos||[];D.pacote=r.pacote||"";salva()} // pacote removido em outro aparelho
     if(r.pacote&&r.pacote!==D.pacote){D.pacote=r.pacote;salva()}
     if(r.pagamento&&r.pagamento!==D.pagamento){D.pagamento=r.pagamento;salva();atualizaPagStatus()}
     const naPlanilha=(r.jogos||[]).length,locais=D.jogos||[];
@@ -1746,7 +1773,7 @@ async function sincroniza(){
 function enviaParaBanca(){sincroniza()}
 /* junta as cotas extras da planilha com as deste aparelho (o aparelho pode ter jogo ainda não enviado) */
 function juntaCotas(sv){
-  if(!Array.isArray(sv))return;D.cotas=D.cotas||[];
+  if(!Array.isArray(sv))return;D.cotas=(D.cotas||[]).filter(c=>sv.some(x=>x.n===c.n)); // pacote removido: some daqui também
   sv.forEach(x=>{const c=D.cotas.find(l=>l.n===x.n);
     if(!c)D.cotas.push({n:x.n,nome:x.nome,jogos:x.jogos||[],pacote:x.pacote||"",pagamento:x.pagamento});
     else{c.nome=x.nome;c.pagamento=x.pagamento;if(x.pacote)c.pacote=x.pacote;if((c.jogos||[]).length<=(x.jogos||[]).length)c.jogos=x.jogos}});
