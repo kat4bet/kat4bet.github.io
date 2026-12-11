@@ -14,6 +14,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark"><!-- o app já é escuro: impede o "modo escuro" do Samsung Internet/Chrome de repintar as cores -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#2b0b4a">
 <link rel="manifest" href="manifest.webmanifest">
@@ -516,8 +517,8 @@ button.quem::after{content:" ▾";opacity:.8}
 .bj-pix{display:flex;gap:6px;margin:5px 0 2px}
 .bj-pixbt{flex:1;padding:7px 8px;border-radius:8px;font:900 12px var(--fc);border:2px solid #1a0726;cursor:pointer}
 .bj-pixbt.ok{background:#3ce07a;color:#1a0726}.bj-pixbt.nao{background:#ff5a6a;color:#fff;flex:0 0 auto}.bj-pixbt.des{background:transparent;color:var(--txt2);border-color:#8a3a9a}
-.bj-pixbt.armado{background:var(--amarelo);color:#1a0726;animation:pisca .6s ease-in-out infinite}.bj-pixbt:disabled{opacity:.6}
-@keyframes pisca{50%{filter:brightness(1.25)}}
+.bj-pixbt.armado{background:var(--amarelo);color:#1a0726;animation:piscaPix .6s ease-in-out infinite}.bj-pixbt:disabled{opacity:.6}
+@keyframes piscaPix{50%{filter:brightness(1.25)}}
 .bj-pixbt:disabled{opacity:.6}
 .bj-comp{display:block;margin:5px 0 2px;padding:6px 10px;border-radius:8px;border:2px solid var(--ciano);color:var(--ciano);font:900 12px var(--fc);text-align:center;text-decoration:none}
 #pacotes .coluna{gap:clamp(7px,1.2vh,10px);justify-content:flex-start}
@@ -560,6 +561,7 @@ button.quem::after{content:" ▾";opacity:.8}
 .meu .tag.a{background:var(--lilas);color:#fff}
 .zoeira{font-size:11px;color:#fff;opacity:.6;text-align:center;margin-top:14px;text-shadow:0 1px 2px #000}
 .teste-burro{background:#ffcc33;color:#2a1240;font:900 12px Nunito,sans-serif;text-align:center;border-radius:10px;padding:5px 8px;margin-bottom:6px;letter-spacing:.5px}
+:root{color-scheme:dark}
 </style>
 </head>
 <body>
