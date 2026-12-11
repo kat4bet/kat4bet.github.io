@@ -806,7 +806,7 @@ button.quem::after{content:" ▾";opacity:.8}
         <p class="combo-tot" id="comboTot">Escolha os pacotes do combo</p></div></div>
     </div>
     <p class="erro" id="erroPac"></p>
-    <button class="bt" id="btPacote" disabled>MONTAR MEUS JOGOS ›</button>
+    <button class="bt" id="btPacote" disabled>ESCOLHA UM PACOTE</button>
   </div>
 </section>
 
@@ -1407,7 +1407,7 @@ function montaPacotes(){
   $("comboTot").innerHTML=ts.length?`${[nG?nG+" Galo"+(nG>1?"s":""):"",nC?nC+" Gato"+(nC>1?"s":""):""].filter(Boolean).join(" + ")} = <b>${cot} cotas · ${fmtReal(cot*valorCota())}</b>`:"Escolha os pacotes do combo";
   const tipos=tiposEscolhidos();
   $("btPacote").disabled=!tipos.length||encerrado()||pacAlvo==="ver";
-  $("btPacote").textContent=pacAlvo==="ver"?"SÓ PRA VER 👀":encerrado()?"PRAZO ENCERRADO":tipos[0]==="burro"?"FICAR DE FORA":"MONTAR MEUS JOGOS ›";
+  $("btPacote").textContent=pacAlvo==="ver"?"SÓ PRA VER 👀":encerrado()?"PRAZO ENCERRADO":!tipos.length?"ESCOLHA UM PACOTE":tipos[0]==="burro"?"FICAR DE FORA":pacAlvo==="nova"?(tipos.length>1?`ADICIONAR ${tipos.length} PACOTES ›`:"ADICIONAR PACOTE ›"):"MONTAR MEUS JOGOS ›";
 }
 document.querySelectorAll("#pacotes .pk>.pc").forEach(b=>b.onclick=()=>{const p=b.parentElement.dataset.p;pacEscolha=pacEscolha===p?"":p;som(620,.05);montaPacotes();
   if(pacEscolha)setTimeout(()=>$("btPacote").scrollIntoView({block:"nearest",behavior:"smooth"}),320)});
