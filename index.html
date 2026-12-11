@@ -60,7 +60,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .cena.ceu{background-image:url(img/fundo/ceu.webp);background-color:#42007a}
 .cena.cidade{background-image:url(img/fundo/cidade.webp)}
 .cena.chao{background-image:url(img/fundo/chao.webp)}
-.cena.coqueiros{background-image:url(img/fundo/coqueiros.webp);transform-origin:50% 100%;animation:balanca 7s ease-in-out infinite}
+.cena.coqueiros{background-image:url(img/fundo/coqueiros.webp);transform-origin:50% 100%;animation:balanca 7s ease-in-out infinite;will-change:transform;backface-visibility:hidden}
 @keyframes balanca{0%,100%{transform:skewX(0deg)}50%{transform:skewX(-1.2deg)}}
 .cena.escurece{background:linear-gradient(#0000 40%,#1a072655 100%)}
 .grana{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
