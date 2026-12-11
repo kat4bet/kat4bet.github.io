@@ -398,7 +398,7 @@ function jogosFormatados(nick, n) {
 function novaCota(a, p) {
   const tipo = String(p.tipo || '');
   const titular = acharJogador(a.nick);
-  // pacote extra é da própria pessoa; app antigo ainda manda o nome de outra pessoa
+  // pacote extra pode ser pra outra pessoa (campo "Pra quem é?"); vazio = da própria pessoa
   const nome = String(p.pessoa || titular.dados[1] || '').trim().replace(/\s+/g, ' ').slice(0, 40);
   if (p.tipo != null && !PACOTES[tipo]) return { ok: false, erro: 'Escolha um pacote.' };
   if (nome.length < 2) return { ok: false, erro: 'Coloque o nome da pessoa.' };
