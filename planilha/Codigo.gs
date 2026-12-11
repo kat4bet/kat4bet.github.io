@@ -32,7 +32,7 @@ function colunaDoJogo(i) { return i <= 6 ? 6 + i : COL_JOGO7; }
 /* ---------- abas ---------- */
 const ABAS = {
   Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6', 'E-mail', 'Pagamento', 'Comprovante', 'Comprovante em', 'Titular (pacote extra)', 'Pacote nº', 'Pacote', 'Jogo 7', 'Pix conferido em'],
-  Jogos: ['Enviado em', 'Nick', 'Nome', 'Jogo nº', 'Origem', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'Dezenas', 'Pacote nº', 'D7'],
+  Jogos: ['Enviado em', 'Nick', 'Nome', 'Jogo nº', 'Origem', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'Dezenas', 'Pacote nº', 'D7', 'Editado em'],
   Sortes: ['Enviada em', 'Nick', 'Nome', 'Sorte 🍀', 'Toques', '⚠️ Suspeito'],
   Codigos: ['Pedido em', 'E-mail', 'Nome', 'Motivo', 'Resultado']
 };
@@ -101,6 +101,32 @@ const MSG_PRAZO = 'Prazo encerrado. Fala com a Banca.';
 function ehBanca(nick) {
   const j = acharJogador(nick);
   return !!j && lerConfig().banca.indexOf(limpaEmail(j.dados[COL_EMAIL - 1])) >= 0;
+}
+
+/** Troca as dezenas de um jogo já enviado. Só enquanto o pacote não foi pago e o prazo não acabou. */
+function editaJogo(a, p) {
+  if (prazoEncerrado()) return { ok: false, erro: MSG_PRAZO };
+  const j = acharCota(a.nick, p.cota);
+  if (!j) return { ok: false, erro: 'Pacote não encontrado.' };
+  if (String(j.dados[COL_PAG - 1]) === 'Pago') return { ok: false, erro: 'Esse pacote já foi pago: os jogos não mudam mais. Fala com a Banca.' };
+  const sh = aba('Jogos'), dados = sh.getDataRange().getValues(), linhas = [];
+  dados.forEach((l, i) => { if (i > 0 && chave(l[1]) === chave(a.nick) && (Number(l[12]) || 1) === j.n) linhas.push(i + 1); });
+  const k = Number(p.indice);
+  if (!(k >= 1) || k > linhas.length) return { ok: false, naoChegou: true, erro: 'Esse jogo ainda não chegou na planilha.' };
+  const pac = PACOTES[pacoteDaLinha(j.dados, linhas.length)];
+  if (!pac || !pac.cotas) return { ok: false, erro: 'Pacote sem jogos.' };
+  const nums = (p.jogo && p.jogo.nums || []).map(Number).filter(n => n >= 1 && n <= 60);
+  const unicos = [...new Set(nums)].sort((x, y) => x - y);
+  if (unicos.length !== pac.dezenas) return { ok: false, erro: 'O jogo precisa ter ' + pac.dezenas + ' dezenas diferentes de 1 a 60.' };
+  const texto = unicos.map(n => String(n).padStart(2, '0')).join(' ');
+  const seis = unicos.slice(0, 6);
+  sh.getRange(linhas[k - 1], 5, 1, 11).setValues([[p.jogo.origem === 'aleatorio' ? 'Aleatório' : 'Manual'].concat(seis).concat([texto, j.n, unicos[6] || '', new Date()])]);
+  aba('Jogadores').getRange(j.linha, colunaDoJogo(k)).setValue(texto);
+  if (linhas.length === pac.jogos) { // pacote completo: manda de novo a lista certa por e-mail
+    const todos = linhas.map(n => n === linhas[k - 1] ? texto : String(dados[n - 1][11] || dados[n - 1].slice(5, 11).join(' ')));
+    avisaPacotePorEmail(j.dados[1] + ' (' + acharJogador(a.nick).dados[0] + ')', pac.nome + ' · jogo ' + k + ' ALTERADO', todos);
+  }
+  return { ok: true };
 }
 
 /** Só a pessoa do e-mail na Config B10 pode marcar Pago/Recusado pelo app. */
@@ -492,6 +518,8 @@ function doPost(e) {
       }
       return resposta({ ok: true, indice: ja.length + 1 });
     }
+
+    if (p.acao === 'editaJogo') return resposta(editaJogo(a, p));
 
     if (p.acao === 'farm') {
       const pts = Math.round(Number(p.pts) || 0);

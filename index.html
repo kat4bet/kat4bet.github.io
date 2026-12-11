@@ -486,6 +486,9 @@ button.quem::after{content:" ▾";opacity:.8}
 .meu-lado{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .meu{display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:10px;background:#2a0d40cc;border:2px solid #8a3a9a}
 .meu+.meu{margin-top:7px}
+.meu.toca{cursor:pointer}.meu.toca:active{transform:scale(.98)}
+.dica-edit{font:800 11px var(--fc);color:var(--txt2);margin:6px 0 0;text-align:center}
+#btCancelaEdit{margin-top:4px}
 .bloco-cota{margin-top:16px;padding-top:12px;border-top:2px dashed #8a3a9a}
 .bloco-cota:first-child{margin-top:0;padding-top:0;border-top:0}
 .cota-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -684,6 +687,7 @@ button.quem::after{content:" ▾";opacity:.8}
     </div>
     <div class="acoes" id="acoesVer" style="display:none">
       <p class="aviso-ver" id="avisoVer">🔒 Jogo enviado: só pra ver</p>
+      <button class="bt2" id="btEditarJogo" style="display:none">✏️ EDITAR ESTE JOGO</button>
       <button class="bt" id="btVoltarJogo">VOLTAR AO JOGO</button>
     </div>
     <div class="acoes" id="acoesJogo">
@@ -691,6 +695,8 @@ button.quem::after{content:" ▾";opacity:.8}
         <button class="bt2" id="btAleatorio">🎲 TIGRINHO ESCOLHE</button>
         <button class="bt2" id="btLimpar">LIMPAR</button>
       </div>
+      <p class="erro" id="erroEdit"></p>
+      <button class="link" id="btCancelaEdit" style="display:none">Cancelar edição</button>
       <button class="bt" id="btEnviar" disabled>ESCOLHA 6 DEZENAS</button>
     </div>
   </div>
@@ -1089,19 +1095,24 @@ function marca(n,b){
 function bolas(el,nums,total=Math.max(6,[...nums].length)){el.innerHTML="";const o=[...nums].sort((a,b)=>a-b);for(let i=0;i<total;i++){const s=document.createElement("span");s.className="bola"+(o[i]?"":" vazia");s.textContent=o[i]?dz(o[i]):"·";el.appendChild(s)}}
 function atualizaJogo(){
   const falta=SP().dezenas-sel.size;$("qtd").textContent=sel.size;$("qtdTot").textContent=SP().dezenas;
-  const fechou=encerrado();$("btEnviar").disabled=falta>0||sorteando||fechou;$("btEnviar").textContent=fechou?"PRAZO ENCERRADO":falta>0?`ESCOLHA ${falta} DEZENA${falta>1?"S":""}`:"ENVIAR À BANCA";
+  const fechou=encerrado();$("btEnviar").disabled=falta>0||sorteando||fechou;$("btEnviar").textContent=fechou?"PRAZO ENCERRADO":falta>0?`ESCOLHA ${falta} DEZENA${falta>1?"S":""}`:editando!==null?"SALVAR ALTERAÇÃO":"ENVIAR À BANCA";
   bolas($("escolhidas"),sel,SP().dezenas);
 }
 let vendo=null; // índice de um jogo já enviado que está só sendo visto
+let editando=null,selAntes=null,origemAntes="manual",abrirVendo=null; // jogo enviado sendo editado (antes de pagar)
+const completo=()=>C().jogos.length>=SP().jogos;
+const pagoC=()=>(C()===D?D.pagamento:C().pagamento)==="Pago";
+const podeEditar=()=>!!CONFIG.API_URL&&!pagoC()&&!encerrado();
 function desenhaPassos(){
   const i=C().jogos.length,p=$("passos");p.innerHTML="";
   for(let k=0;k<SP().jogos;k++){const e=document.createElement("i");e.textContent=k+1;e.className=(k<i?"feito":k===i?"agora":"")+(vendo===k?" vendo":"");
-    if(k<=i)e.onclick=()=>verJogo(k<i?k:null);p.appendChild(e)}
-  $("setaAnt").disabled=(vendo===null?i:vendo)<=0;
-  $("setaProx").disabled=vendo===null;
+    if(k<=i&&k<SP().jogos)e.onclick=()=>verJogo(k<i?k:null);p.appendChild(e)}
+  $("setaAnt").disabled=editando!==null||(vendo===null?i:vendo)<=0;
+  $("setaProx").disabled=editando!==null||vendo===null||(completo()&&vendo>=i-1);
 }
 function verJogo(k){
-  if(sorteando)return;
+  if(sorteando||editando!==null)return;
+  if(k===null&&completo())k=C().jogos.length-1; // pacote completo: não tem jogo novo pra fazer
   vendo=k;const nums=$("grade").querySelectorAll(".num"),car=document.querySelector(".cartela");
   if(k===null){ // volta ao jogo em andamento, sem perder o que já tinha marcado
     car.classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
@@ -1112,21 +1123,40 @@ function verJogo(k){
     nums.forEach(b=>b.classList.toggle("on",j.nums.includes(+b.dataset.n)));
     $("nomeJogo").textContent=`JOGO ${k+1} · ENVIADO`;$("qtd").textContent=j.nums.length;$("qtdTot").textContent=j.nums.length;bolas($("escolhidas"),j.nums);
     $("avisoVer").textContent=`🔒 Jogo ${k+1} enviado (${j.origem==="aleatorio"?"aleatório":"manual"}): só pra ver`;
-    $("btVoltarJogo").textContent=`VOLTAR AO JOGO ${C().jogos.length+1}`;
+    $("btVoltarJogo").textContent=completo()?"VOLTAR AOS MEUS JOGOS":`VOLTAR AO JOGO ${C().jogos.length+1}`;
+    $("btEditarJogo").style.display=podeEditar()?"":"none";
+    if(podeEditar())$("avisoVer").textContent=`✅ Jogo ${k+1} enviado (${j.origem==="aleatorio"?"aleatório":"manual"}). Dá pra editar até o pagamento ser confirmado.`;
   }
   desenhaPassos();
 }
 $("setaAnt").onclick=()=>{const atual=vendo===null?C().jogos.length:vendo;if(atual>0)verJogo(atual-1)};
 $("setaProx").onclick=()=>{if(vendo===null)return;verJogo(vendo+1<C().jogos.length?vendo+1:null)};
-$("btVoltarJogo").onclick=()=>verJogo(null);
+$("btVoltarJogo").onclick=()=>{if(completo()){const k=cotaAtual;cotaAtual=null;vai("meus");return}verJogo(null)};
+$("btEditarJogo").onclick=()=>{if(vendo===null||!podeEditar())return;
+  editando=vendo;selAntes=sel;origemAntes=origem;const j=C().jogos[editando];sel=new Set(j.nums);origem=j.origem||"manual";
+  document.querySelector(".cartela").classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";$("btCancelaEdit").style.display="";$("erroEdit").textContent="";
+  document.querySelectorAll(".num").forEach(b=>b.classList.toggle("on",sel.has(+b.dataset.n)));
+  $("nomeJogo").textContent=`EDITANDO JOGO ${editando+1}`;atualizaJogo();desenhaPassos()};
+function saiEdicao(){const k=editando;editando=null;sel=selAntes||new Set();origem=origemAntes;selAntes=null;$("btCancelaEdit").style.display="none";$("erroEdit").textContent="";verJogo(k)}
+$("btCancelaEdit").onclick=()=>{paraSorteio();saiEdicao()};
+async function salvaEdicao(){
+  const k=editando,nums=[...sel].sort((a,b)=>a-b),j=C().jogos[k];
+  if(nums.join()===[...j.nums].sort((a,b)=>a-b).join())return saiEdicao();
+  const bt=$("btEnviar");bt.disabled=true;bt.textContent="SALVANDO…";$("erroEdit").textContent="";
+  const r=await api("editaJogo",{cota:C()===D?1:C().n,indice:k+1,jogo:{nums,origem}});
+  if(!r||(!r.ok&&!r.naoChegou)){$("erroEdit").textContent=r?r.erro:"Sem conexão. Tenta de novo.";atualizaJogo();return}
+  C().jogos[k]=Object.assign({},j,{nums,origem,em:new Date().toISOString()});salva(); // naoChegou: ainda está só no celular, vai assim mesmo
+  som(990,.12);vibra([20,30,20]);saiEdicao();$("avisoVer").textContent=`✅ Jogo ${k+1} alterado e salvo na Banca.`;
+}
 $("btSairCota").onclick=()=>{paraSorteio();cotaAtual=null;vai("meus")};
 function tituloJogo(i){const p=SP();return p.jogos===1?`JOGO DE ${p.dezenas} DEZENAS`:`JOGO ${i+1} DE ${p.jogos}`}
 function montaJogo(){
   pintaPrazos();carregaConfig();
-  const c=C();c.jogos=c.jogos||[];const i=c.jogos.length;vendo=null;document.querySelector(".cartela").classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
+  const c=C();c.jogos=c.jogos||[];const i=c.jogos.length;vendo=null;editando=null;selAntes=null;$("btCancelaEdit").style.display="none";$("erroEdit").textContent="";document.querySelector(".cartela").classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
   $("quem1").textContent="🐯 "+(D.nick||"");$("tituloJogos").textContent=cotaAtual==null?"Faça seus jogos":(C().nome&&D.nome&&C().nome!==D.nome?"Jogos de "+C().nome:`Pacote ${C().n} · ${(specDe(C())||PACOTES.gato).nome}`);$("btSairCota").style.display=cotaAtual==null?"none":"";
   $("nomeJogo").textContent=tituloJogo(i);
   paraSorteio();sel=new Set();origem="manual";document.querySelectorAll(".num").forEach(b=>b.classList.remove("on"));atualizaJogo();desenhaPassos();
+  if(abrirVendo!==null||completo()){const k=abrirVendo!==null?abrirVendo:i-1;abrirVendo=null;if(k>=0&&k<i)verJogo(k)}
 }
 let sorteando=false,roda=null;
 function paraSorteio(){if(roda){clearInterval(roda);roda=null}sorteando=false;$("tigreDados").classList.remove("on","chacoalha","joga")}
@@ -1148,6 +1178,7 @@ $("btAleatorio").onclick=()=>{
 };
 $("btEnviar").onclick=()=>{
   if(sorteando)return;
+  if(editando!==null){if(sel.size===SP().dezenas&&!encerrado())salvaEdicao();return}
   if(sel.size!==SP().dezenas||encerrado())return;
   const nums=[...sel].sort((a,b)=>a-b);
   C().jogos.push({nums,origem,em:new Date().toISOString(),pts:0});salva();
@@ -1313,18 +1344,20 @@ $("btAura").onclick=async()=>{
   await pegaRanking();fecha("ranking");vai("rank");mostraRanking(antesRodada,true);
 };
 $("btExplicaOk").onclick=()=>{som(660,.08);fecha("explicaFarm")};
-function listaJogos(el,jogos,comSelo){ // cada jogo mostra todas as dezenas (6 ou 7)
+function listaJogos(el,jogos,comSelo,abre){ // cada jogo mostra todas as dezenas (6 ou 7)
   const [c]=selo(aura());
   const cor=COR_NIVEL[c];
   (jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="meu"+(comSelo&&["bencao","iluminado","lenda","bilionario"].includes(c)?" bencao":"");
     d.innerHTML=`<span class="n">${i+1}</span><div class="escolhidas"></div><div class="meu-lado"><span class="tag ${j.origem==="aleatorio"?"a":"m"}">${j.origem==="aleatorio"?"🎲 Aleatório":"✎ Manual"}</span>${comSelo?`<span class="bencao-tag" style="${cor}"><img src="${iconeNivel(c)}" alt="">${NOME_SELO[c]}</span>`:""}</div>`;
-    bolas(d.querySelector(".escolhidas"),j.nums);el.appendChild(d)});
+    bolas(d.querySelector(".escolhidas"),j.nums);if(abre){d.classList.add("toca");d.onclick=()=>abre(i)}el.appendChild(d)});
 }
 function blocoCota(titulo,cota,k){
   const b=document.createElement("div");b.className="bloco-cota";
   const cab=document.createElement("div");cab.className="cota-cab";cab.innerHTML=`<b></b>`;
   cab.querySelector("b").textContent=titulo;b.appendChild(cab);
-  listaJogos(b,cota.jogos,k==null);
+  const pago=(k==null?D.pagamento:cota.pagamento)==="Pago",editavel=!!CONFIG.API_URL&&!pago&&!encerrado();
+  listaJogos(b,cota.jogos,k==null,i=>{cotaAtual=k;abrirVendo=i;vai("jogos")});
+  if(editavel&&(cota.jogos||[]).length){const e=document.createElement("p");e.className="dica-edit";e.textContent="✏️ Toque num jogo pra ver ou editar (até o pagamento ser confirmado)";b.appendChild(e)}
   const feitos=(cota.jogos||[]).length,p=specDe(cota),total=p?p.jogos:0;
   if(!p){const bt=document.createElement("button");bt.className="bt cota-bt";bt.textContent="ESCOLHER O PACOTE";bt.disabled=encerrado();bt.onclick=()=>{cotaAtual=null;abrePacotes(k==null?null:k)};b.appendChild(bt)}
   else if(!p.cotas){const e=document.createElement("p");e.className="cota-encerrada";e.textContent="🐴 Sem jogos: você ficou de fora do bolão. Ainda dá pra farmar sorte!";b.appendChild(e)}
@@ -1697,7 +1730,7 @@ function juntaCotas(sv){
   if(!Array.isArray(sv))return;D.cotas=D.cotas||[];
   sv.forEach(x=>{const c=D.cotas.find(l=>l.n===x.n);
     if(!c)D.cotas.push({n:x.n,nome:x.nome,jogos:x.jogos||[],pacote:x.pacote||"",pagamento:x.pagamento});
-    else{c.nome=x.nome;c.pagamento=x.pagamento;if(x.pacote)c.pacote=x.pacote;if((c.jogos||[]).length<(x.jogos||[]).length)c.jogos=x.jogos}});
+    else{c.nome=x.nome;c.pagamento=x.pagamento;if(x.pacote)c.pacote=x.pacote;if((c.jogos||[]).length<=(x.jogos||[]).length)c.jogos=x.jogos}});
 }
 window.addEventListener("online",sincroniza);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sincroniza()});
