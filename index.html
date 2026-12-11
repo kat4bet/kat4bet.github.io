@@ -471,6 +471,9 @@ button.quem::after{content:" ▾";opacity:.8}
 .bilhete.iluminado{border-color:#9ff3ff;box-shadow:0 0 16px #9ff3ff;background:linear-gradient(#123a4aee,#1d0830ee)}
 .bilhete.lenda{border-color:#ff2f8e;box-shadow:0 0 18px #ff2f8e,0 0 30px #8a3dff88;background:linear-gradient(#3a0d4aee,#1d0830ee)}
 .bilhete.iluminado::after,.bilhete.lenda::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(110deg,transparent 30%,#fff6 50%,transparent 70%);background-size:250% 100%;animation:reluz 2.2s linear infinite}
+.selo.bilionario{background:linear-gradient(90deg,#fff3a0,#ffd23f,#ff9f1a,#ffd23f,#fff3a0);background-size:300% 100%;color:var(--roxo);box-shadow:0 0 18px #ffd23f,0 0 34px #ff2f8e88;animation:lendaCor 2.4s linear infinite}
+.bilhete.bilionario{border-color:#ffd23f;box-shadow:0 0 18px #ffd23f,0 0 32px #ff2f8e99;background:linear-gradient(#4a3a0aee,#1d0830ee)}
+.bilhete.bilionario::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(110deg,transparent 30%,#fff8 50%,transparent 70%);background-size:250% 100%;animation:reluz 1.6s linear infinite}
 .bilhete.bencao{border-color:var(--amarelo);box-shadow:0 0 14px #ffd23f;background:linear-gradient(#3a1a10ee,#1d0830ee)}
 .bilhete.bencao::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(110deg,transparent 30%,#fff6 50%,transparent 70%);background-size:250% 100%;animation:reluz 2.2s linear infinite}
 @keyframes reluz{from{background-position:150% 0}to{background-position:-100% 0}}
@@ -1168,7 +1171,7 @@ const MAX_RODADA=1999; // igual ao limite da planilha
 let toquesRodada=[],moedasPegas=0,inicioRodada=0,tokenPronto=null,pedindoToken=false;
 function pedeToken(){if(tokenPronto||pedindoToken||!CONFIG.API_URL||!D.nick)return;pedindoToken=true;api("iniciaFarm",{}).then(r=>{pedindoToken=false;if(r&&r.ok)tokenPronto=r.token})}
 let tokenRodada=null,rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
-/* 9 níveis de sorte: [classe, nome, nome curto, ícone, a partir de] */
+/* 10 níveis de sorte: [classe, nome, nome curto, ícone, a partir de] */
 const NIVEIS=[
   ["congelado","Zika do grupo","Zika","nivel_1",0],
   ["frio","Azarado de carteirinha","Azarado","nivel_2",150],
@@ -1178,7 +1181,8 @@ const NIVEIS=[
   ["chamas","Favorito do tigrinho","Favorito","nivel_6",900],
   ["bencao","Abençoado pela Banca","Abençoado","nivel_7",1101],
   ["iluminado","Iluminado da Virada","Iluminado","nivel_8",1201],
-  ["lenda","Lenda da KAT4 House","Lenda","nivel_9",1301]
+  ["lenda","Lenda da KAT4 House","Lenda","nivel_9",1301],
+  ["bilionario","Bilionário da Virada","Bilionário","nivel_10",1401]
 ];
 const ORDEM=NIVEIS.map(n=>n[0]);
 function nivel(p){let r=NIVEIS[0];for(const n of NIVEIS)if(p>=n[4])r=n;return r}
@@ -1186,7 +1190,7 @@ const iconeNivel=c=>`img/fx/${(NIVEIS.find(n=>n[0]===c)||NIVEIS[0])[3]}.webp`;
 function selo(p){const n=nivel(p);return [n[0],n[1]]}
 let seloAtual="",bilheteVez=0;
 const NOME_SELO=Object.fromEntries(NIVEIS.map(n=>[n[0],n[2]]));
-const COR_NIVEL={congelado:"background:#dbe7ff;color:#1a0726",frio:"background:#9fb6dd;color:#1a0726",morno:"background:#3cf0e0;color:#1a0726",quente:"background:#ffb347;color:#1a0726",fogo:"background:linear-gradient(90deg,#ff2f8e,#ff8a3d);color:#fff",chamas:"background:linear-gradient(90deg,#c4122e,#ff5a1a);color:#fff",bencao:"background:#ffd23f;color:#1a0726",iluminado:"background:linear-gradient(90deg,#fff,#9ff3ff);color:#1a0726",lenda:"background:linear-gradient(90deg,#ffd23f,#ff2f8e,#8a3dff);color:#fff"};
+const COR_NIVEL={congelado:"background:#dbe7ff;color:#1a0726",frio:"background:#9fb6dd;color:#1a0726",morno:"background:#3cf0e0;color:#1a0726",quente:"background:#ffb347;color:#1a0726",fogo:"background:linear-gradient(90deg,#ff2f8e,#ff8a3d);color:#fff",chamas:"background:linear-gradient(90deg,#c4122e,#ff5a1a);color:#fff",bencao:"background:#ffd23f;color:#1a0726",iluminado:"background:linear-gradient(90deg,#fff,#9ff3ff);color:#1a0726",lenda:"background:linear-gradient(90deg,#ffd23f,#ff2f8e,#8a3dff);color:#fff",bilionario:"background:linear-gradient(90deg,#fff3a0,#ffd23f,#ff9f1a);color:#1a0726"};
 /* selinho da sorte de cada participante no ranking (ícone + cor + nome curto) */
 function seloMini(pts){const c=nivel(pts)[0];return `<span class="selo-mini" style="${COR_NIVEL[c]}"><img src="${iconeNivel(c)}" alt=""><em>${NOME_SELO[c]}</em></span>`}
 function montaBilhetes(){const b=$("bilhetes");b.innerHTML="";b.style.gridTemplateColumns=`repeat(${Math.max(1,(D.jogos||[]).length)},1fr)`;(D.jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="bilhete";d.innerHTML=`<b>J${i+1}</b><img alt=""><small></small>`;b.appendChild(d)})}
@@ -1304,7 +1308,7 @@ $("btExplicaOk").onclick=()=>{som(660,.08);fecha("explicaFarm")};
 function listaJogos(el,jogos,comSelo){ // cada jogo mostra todas as dezenas (6 ou 7)
   const [c]=selo(aura());
   const cor=COR_NIVEL[c];
-  (jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="meu"+(comSelo&&["bencao","iluminado","lenda"].includes(c)?" bencao":"");
+  (jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="meu"+(comSelo&&["bencao","iluminado","lenda","bilionario"].includes(c)?" bencao":"");
     d.innerHTML=`<span class="n">${i+1}</span><div class="escolhidas"></div><div class="meu-lado"><span class="tag ${j.origem==="aleatorio"?"a":"m"}">${j.origem==="aleatorio"?"🎲 Aleatório":"✎ Manual"}</span>${comSelo?`<span class="bencao-tag" style="${cor}"><img src="${iconeNivel(c)}" alt="">${NOME_SELO[c]}</span>`:""}</div>`;
     bolas(d.querySelector(".escolhidas"),j.nums);el.appendChild(d)});
 }
