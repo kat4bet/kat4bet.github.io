@@ -896,6 +896,7 @@ const $=id=>document.getElementById(id);
 const PACOTES={burro:{nome:"Burro",jogos:0,dezenas:6,cotas:0},galo:{nome:"Galo",jogos:3,dezenas:6,cotas:3},gato:{nome:"Gato",jogos:7,dezenas:6,cotas:7},gato7:{nome:"Gato",jogos:1,dezenas:7,cotas:7}};
 const pacoteDe=c=>PACOTES[c&&c.pacote]?c.pacote:((c&&c.jogos||[]).length?"gato":""); // quem jogou antes dos pacotes vira Gato
 const specDe=c=>PACOTES[pacoteDe(c)]||null;
+const TESTE_BURRO=new URLSearchParams(location.search).has("burro"); // ?burro: testa o farm do Burro sem salvar nada
 const ehBurro=()=>pacoteDe(D)==="burro"&&!(D.cotas||[]).some(c=>specDe(c)&&specDe(c).cotas>0); // de fora do bolão: farm sem combo nem trevos
 const descPac=t=>({burro:"Burro · fora do bolão",galo:"Galo · 3 jogos",gato:"Gato · 7 jogos",gato7:"Gato · 1 jogo de 7 dezenas"})[t]||"Sem pacote";
 const VALOR_COTA=6; // preço da aposta simples da Mega (pacotes do Ianzito: Galo R$ 18, Gato R$ 42)
@@ -951,6 +952,7 @@ $("btEntrar").onclick=()=>{som(660,.08);proximaTela()};
 function fontesProntas(){if(!document.fonts||!document.fonts.load)return Promise.resolve();
   return Promise.race([Promise.all([document.fonts.load('900 19px Nunito'),document.fonts.load('400 44px Anton')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{})}
 if(D.introVista){pulaIntro()}else{D.introVista=1;salva();fontesProntas().then(intro)}
+if(TESTE_BURRO)setTimeout(()=>{if(D.nick)vai("farm")},300);
 // ?pacotes: abre a tela de pacotes só pra ver (não muda nada na conta)
 if(new URLSearchParams(location.search).has("pacotes"))setTimeout(()=>abrePacotes("ver"),300);
 
@@ -1199,7 +1201,7 @@ function toque(e){
   if(toquesSeg.length>=CONFIG.MAX_TOQUES_SEG)return;toquesSeg.push(agora);
   toquesRodada.push(Math.round(performance.now()-inicioRodada));
   streak=agora-ultimoToque<450?streak+1:1;ultimoToque=agora;
-  const burro=ehBurro(); // burro: cada toque vale 1
+  const burro=TESTE_BURRO||ehBurro(); // burro: cada toque vale 1
   const mult=burro?1:streak>=40?4:streak>=25?3:streak>=10?2:1;
   const sorte=!burro&&Math.random()<.04;const v=(sorte?10:1)*mult;
   ptsSessao=Math.min(MAX_RODADA,ptsSessao+v);$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);bilheteRecebe();
@@ -1209,7 +1211,7 @@ function toque(e){
   if(mult>1){$("comboX").textContent="x"+mult;$("combo").classList.add("on")}
   som(sorte?1200:420+mult*90,.035);if(sorte)vibra(25);
 }
-function agendaBonus(){clearTimeout(bonusTimer);if(!rodando||ehBurro())return;bonusTimer=setTimeout(()=>{if(!rodando)return;
+function agendaBonus(){clearTimeout(bonusTimer);if(!rodando||TESTE_BURRO||ehBurro())return;bonusTimer=setTimeout(()=>{if(!rodando)return;
   const m=document.createElement("button");m.className="moeda-bonus";m.innerHTML="<span>+50</span>";const a=$("arena");
   m.style.left=(10+Math.random()*(a.clientWidth-80))+"px";m.style.top=(10+Math.random()*(a.clientHeight-90))+"px";
   m.onpointerdown=ev=>{ev.stopPropagation();moedasPegas++;ptsSessao=Math.min(MAX_RODADA,ptsSessao+50);$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);flutua("+50",parseFloat(m.style.left),parseFloat(m.style.top),true);brilho(parseFloat(m.style.left)+32,parseFloat(m.style.top)+34,130);som(1400,.15,"triangle",.08);vibra(40);m.remove()};
@@ -1234,6 +1236,7 @@ function termina(){
   const r=aura();
   $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua sorte atual (${fmt(r)} 🍀).`:""):`Sua melhor sorte: <b>${fmt(r)} 🍀</b>`;
   antesRodada=posicao();
+  if(TESTE_BURRO){tokenRodada=null;$("recorde").textContent="🐴 Modo teste do Burro: essa rodada não foi salva.";abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS);contaGanho(ptsSessao,CONFIG.TRAVA_FIM_MS*.8);return}
   D.aura=Math.max(aura(),ptsSessao);salva(); // já aparece no ranking enquanto a planilha salva
   const salvando=salvaRodada(ptsSessao,tokenRodada,toquesRodada.slice(),moedasPegas);tokenRodada=null;
   salvando.then(pedeToken);
