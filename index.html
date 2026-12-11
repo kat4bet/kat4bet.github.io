@@ -487,35 +487,31 @@ button.quem::after{content:" ▾";opacity:.8}
 .bj-comp{display:block;margin:5px 0 2px;padding:6px 10px;border-radius:8px;border:2px solid var(--ciano);color:var(--ciano);font:900 12px var(--fc);text-align:center;text-decoration:none}
 #pacotes .coluna{gap:clamp(7px,1.2vh,10px);justify-content:flex-start}
 #pacotes .topo{justify-content:space-between}
-.pc-sub{font:800 13px var(--fc);color:var(--txt2);text-align:center;margin:-4px 0 2px}
-.pc-sub b{color:var(--amarelo)}
-.pc{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#1d0830e6;border:3px solid #8a3a9a;text-align:left;position:relative;color:#fff}
-.pc img.bimg{width:70px;height:70px;object-fit:contain;flex:0 0 auto;margin:-14px -4px -10px -6px;filter:drop-shadow(2px 3px 0 #1a0726)}
-.pc .tx{flex:1;min-width:0}
-.pc .nm{font-family:var(--fd);font-size:22px;letter-spacing:1px;line-height:1}
-.pc .ds{font:800 12px var(--fc);color:var(--txt2);margin-top:3px}
+.pk{width:100%;position:relative}
+.pc{width:100%;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 12px;border-radius:14px;background:#1d0830e6;border:3px solid #8a3a9a;text-align:left;position:relative;color:#fff;z-index:1}
+.pc img.bimg{width:64px;height:64px;object-fit:contain;flex:0 0 auto;margin:-12px -4px -10px -6px;filter:drop-shadow(2px 3px 0 #1a0726)}
+.pc .nm{flex:1;font-family:var(--fd);font-size:24px;letter-spacing:1px;line-height:1}
 .pc .pr{font-family:var(--fd);font-size:26px;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo);white-space:nowrap}
-.pc[data-p=galo] .nm{color:#9fe8ff}.pc[data-p=gato] .nm{color:var(--amarelo)}
-.pc.on{border-color:var(--amarelo);background:linear-gradient(135deg,#4a1d5ee6,#1d0830e6);box-shadow:0 0 0 2px #1a0726,0 0 18px #ffd23f88}
-.pc.on::after{content:"✓";position:absolute;top:-10px;left:-8px;width:24px;height:24px;border-radius:50%;background:var(--amarelo);color:var(--roxo);font:900 15px/24px var(--fc);text-align:center;border:2px solid var(--roxo)}
-.pc-gold{width:100%;display:flex;flex-direction:column;align-items:center}
-.pc-gold>.pc{z-index:1}
-.gold-op{width:90%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-3px 0 0;padding:9px 8px 8px;background:#1d0830f2;border:3px solid #8a3a9a;border-top:0;border-radius:0 0 12px 12px}
-.pc-gold>.pc.on+.gold-op{border-color:var(--amarelo);box-shadow:0 6px 14px #ffd23f33}
-.gold-op button{padding:7px 4px;border-radius:10px;background:#1d0830;border:2px solid #8a3a9a;color:#fff;font:900 13px var(--fc);line-height:1.15}
-.gold-op button small{display:block;font:700 10.5px var(--fc);color:var(--txt2);margin-top:2px}
-.gold-op button.on{border-color:var(--ciano);background:#0f3b45;box-shadow:0 0 10px #3cf0e066}
-.pc.sup{border-style:dashed;padding:8px 12px}
-.pc.burro{padding:6px 12px;background:#1d0830b3}
-.pc.burro .nm{font-size:19px;color:#c9c2d6}
-.pc.burro .ds{font-size:11px}
-.pc.burro img.bimg{width:54px;height:54px;margin:-10px -4px -8px -6px}
-.pc.burro .pr{font-size:22px;color:#c9c2d6}
-@media (max-height:700px){.pc img.bimg{width:56px;height:56px}.pc{padding:6px 12px}.gold-op{padding:6px 8px}.gold-op button{padding:5px 4px}#pacotes .titulo{font-size:26px}.pc .nm{font-size:20px}.pc .pr{font-size:23px}#pacotes .pc-sub{display:none}}
-.pc.sup .nm{font-size:19px;color:var(--rosa)}
-.pc.sup img.bimg{width:58px;height:58px}
-.pc-total{width:100%;display:flex;justify-content:space-between;align-items:center;font:900 14px var(--fc);color:#fff;padding:0 4px}
-.pc-total b{font-family:var(--fd);font-weight:400;font-size:24px;color:var(--amarelo)}
+.pk[data-p=galo] .nm{color:#9fe8ff}.pk[data-p=gato] .nm{color:var(--amarelo)}.pk[data-p=elefante] .nm{color:var(--rosa)}
+.pk.burro .nm{color:#c9c2d6}.pk.burro .pr{color:#c9c2d6}
+.pk.on .pc{border-color:var(--amarelo);background:linear-gradient(135deg,#4a1d5ee6,#1d0830e6);box-shadow:0 0 0 2px #1a0726,0 0 18px #ffd23f88}
+.pk.on .pc::after{content:"✓";position:absolute;top:-10px;left:-8px;width:24px;height:24px;border-radius:50%;background:var(--amarelo);color:var(--roxo);font:900 15px/24px var(--fc);text-align:center;border:2px solid var(--roxo)}
+.gaveta{display:grid;grid-template-rows:0fr;width:90%;margin:0 auto;transition:grid-template-rows .3s ease}
+.pk.on .gaveta{grid-template-rows:1fr}
+.gv{overflow:hidden;min-height:0;background:#1d0830f2;border:0 solid var(--amarelo);border-radius:0 0 12px 12px;margin-top:-3px}
+.pk.on .gv{border-width:0 3px 3px;box-shadow:0 6px 14px #ffd23f33}
+.gv-ds{margin:0;padding:9px 10px 8px;font:800 12.5px var(--fc);color:var(--txt2);text-align:center}
+.gv-op{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 8px 9px}
+.gv-op button{padding:8px 4px;border-radius:10px;background:#1d0830;border:2px solid #8a3a9a;color:#fff;font:900 12.5px var(--fc);line-height:1.15}
+.gv-op button.on{border-color:var(--ciano);background:#0f3b45;box-shadow:0 0 10px #3cf0e066}
+.combo-l{display:flex;align-items:center;gap:8px;padding:3px 10px;font:900 13px var(--fc);color:#fff}
+.combo-l img{width:30px;height:30px;object-fit:contain}
+.combo-l span{flex:1;line-height:1.1}.combo-l span small{display:block;font:700 10.5px var(--fc);color:var(--txt2)}
+.combo-l button{width:28px;height:28px;border-radius:50%;border:2px solid var(--ciano);background:#0f3b45;color:#fff;font:900 16px/1 var(--fc)}
+.combo-l b{min-width:18px;text-align:center;font-family:var(--fd);font-weight:400;font-size:20px;color:var(--amarelo)}
+.combo-tot{margin:4px 10px 0;padding:6px 0 8px;border-top:1px dashed #8a3a9a;font:800 12px var(--fc);color:var(--txt2);text-align:center}
+.combo-tot b{color:var(--amarelo)}
+@media (max-height:700px){.pc img.bimg{width:54px;height:54px}.pc{padding:5px 12px}.pc .nm{font-size:21px}.pc .pr{font-size:23px}#pacotes .titulo{font-size:26px}}
 #pacotes .erro{margin:0;min-height:0}
 .chip-pag{font:900 10px var(--fc);text-transform:uppercase;padding:4px 7px;border-radius:99px;border:2px solid var(--roxo);white-space:nowrap}
 .chip-pag.pendente{background:#ffd23f;color:#1a0726}.chip-pag.enviado{background:#3cf0e0;color:#1a0726}.chip-pag.pago{background:#4be37a;color:#1a0726}.chip-pag.recusado{background:#ff5a5a;color:#fff}
@@ -737,15 +733,27 @@ button.quem::after{content:" ▾";opacity:.8}
   <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><button class="link" id="btPacVoltar" style="display:none">‹ Voltar</button></div>
   <div class="coluna">
     <h2 class="titulo" style="margin:0">Escolha seu pacote</h2>
-    <p class="pc-sub">1 cota = 1 jogo de 6 dezenas = <b id="pcValor">R$ 6</b></p>
-    <button class="pc" data-p="galo"><img class="bimg" src="img/fx/pac_galo.webp" alt=""><div class="tx"><div class="nm">GALO</div><div class="ds">3 cotas · 3 jogos de 6 dezenas</div></div><div class="pr" id="prGalo">R$ 18</div></button>
-    <div class="pc-gold">
-      <button class="pc" data-p="gato"><img class="bimg" src="img/fx/pac_gato_preto.webp" alt=""><div class="tx"><div class="nm">GATO</div><div class="ds">7 cotas · escolha o formato</div></div><div class="pr" id="prGato">R$ 42</div></button>
-      <div class="gold-op" id="gatoOp"><button data-f="gato" class="on">7 × 6 dezenas<small>mais chance de quadra</small></button><button data-f="gato7">1 × 7 dezenas<small>1 bilhete com 7 números</small></button></div>
+    <div class="pk burro" data-p="burro">
+      <button class="pc"><img class="bimg" src="img/fx/pac_burro.webp" alt=""><div class="nm">BURRO</div><div class="pr">R$ 0</div></button>
+      <div class="gaveta"><div class="gv"><p class="gv-ds">0 cotas · fica de fora do bolão e vira notícia quando a galera ganhar 📰</p></div></div>
     </div>
-    <button class="pc sup" data-p="elefante"><img class="bimg" src="img/fx/pac_elefante.webp" alt=""><div class="tx"><div class="nm">ELEFANTE</div><div class="ds">Mais de 7 cotas? Fala com a Banca</div></div><div class="pr">💬</div></button>
-    <button class="pc burro" data-p="burro"><img class="bimg" src="img/fx/pac_burro.webp" alt=""><div class="tx"><div class="nm">BURRO</div><div class="ds">0 cotas · fica de fora e vira notícia quando a galera ganhar 📰</div></div><div class="pr">R$ 0</div></button>
-    <div class="pc-total"><span id="pcResumo">Escolha um pacote</span><b id="pcTotal"></b></div>
+    <div class="pk" data-p="galo">
+      <button class="pc"><img class="bimg" src="img/fx/pac_galo.webp" alt=""><div class="nm">GALO</div><div class="pr">R$ 18</div></button>
+      <div class="gaveta"><div class="gv"><p class="gv-ds">3 cotas · 3 jogos de 6 dezenas</p></div></div>
+    </div>
+    <div class="pk" data-p="gato">
+      <button class="pc"><img class="bimg" src="img/fx/pac_gato_preto.webp" alt=""><div class="nm">GATO</div><div class="pr">R$ 42</div></button>
+      <div class="gaveta"><div class="gv"><p class="gv-ds">7 cotas · escolha o formato</p>
+        <div class="gv-op" id="gatoOp"><button data-f="gato" class="on">7 jogos de 6 dezenas</button><button data-f="gato7">1 jogo de 7 dezenas</button></div></div></div>
+    </div>
+    <div class="pk" data-p="elefante">
+      <button class="pc"><img class="bimg" src="img/fx/pac_elefante.webp" alt=""><div class="nm">ELEFANTE</div><div class="pr" id="prEle">COMBO</div></button>
+      <div class="gaveta"><div class="gv"><p class="gv-ds">Monte seu combo de Galos e Gatos</p>
+        <div class="combo-l" data-t="galo"><img src="img/fx/pac_galo.webp" alt=""><span>Galo<small>3 jogos · R$ 18</small></span><button data-d="-1">−</button><b>0</b><button data-d="1">+</button></div>
+        <div class="combo-l" data-t="gato"><img src="img/fx/pac_gato_preto.webp" alt=""><span>Gato · 7 jogos<small>de 6 dezenas · R$ 42</small></span><button data-d="-1">−</button><b>0</b><button data-d="1">+</button></div>
+        <div class="combo-l" data-t="gato7"><img src="img/fx/pac_gato_preto.webp" alt=""><span>Gato · 1 jogo<small>de 7 dezenas · R$ 42</small></span><button data-d="-1">−</button><b>0</b><button data-d="1">+</button></div>
+        <p class="combo-tot" id="comboTot">Escolha os pacotes do combo</p></div></div>
+    </div>
     <p class="erro" id="erroPac"></p>
     <button class="bt" id="btPacote" disabled>MONTAR MEUS JOGOS ›</button>
   </div>
@@ -1071,7 +1079,7 @@ function tituloJogo(i){const p=SP();return p.jogos===1?`JOGO DE ${p.dezenas} DEZ
 function montaJogo(){
   pintaPrazos();carregaConfig();
   const c=C();c.jogos=c.jogos||[];const i=c.jogos.length;vendo=null;document.querySelector(".cartela").classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
-  $("quem1").textContent="🐯 "+(D.nick||"");$("tituloJogos").textContent=cotaAtual==null?"Faça seus jogos":(C().nome&&D.nome&&C().nome!==D.nome?"Jogos de "+C().nome:"Pacote extra");$("btSairCota").style.display=cotaAtual==null?"none":"";
+  $("quem1").textContent="🐯 "+(D.nick||"");$("tituloJogos").textContent=cotaAtual==null?"Faça seus jogos":(C().nome&&D.nome&&C().nome!==D.nome?"Jogos de "+C().nome:`Pacote ${C().n} · ${(specDe(C())||PACOTES.gato).nome}`);$("btSairCota").style.display=cotaAtual==null?"none":"";
   $("nomeJogo").textContent=tituloJogo(i);
   paraSorteio();sel=new Set();origem="manual";document.querySelectorAll(".num").forEach(b=>b.classList.remove("on"));atualizaJogo();desenhaPassos();
 }
@@ -1100,7 +1108,7 @@ $("btEnviar").onclick=()=>{
   C().jogos.push({nums,origem,em:new Date().toISOString(),pts:0});salva();
   enviaParaBanca();
   const i=C().jogos.length;$("carimboTit").textContent=`JOGO ${i} REGISTRADO!`;bolas($("carimboBolas"),nums);
-  $("btProximo").textContent=i<SP().jogos?"PRÓXIMO JOGO":statusGeral()!=="Pago"?"IR PRO PAGAMENTO":"CONCLUIR";
+  $("btProximo").textContent=i<SP().jogos?"PRÓXIMO JOGO":proximoIncompleto()!==false?"PRÓXIMO PACOTE":statusGeral()!=="Pago"?"IR PRO PAGAMENTO":"CONCLUIR";
   const box=document.querySelector(".carimbo-box"),img=$("carimboImg");
   box.classList.remove("pronto","treme");img.classList.remove("bate");img.src="img/vice/carimbo_a.webp";$("btProximo").disabled=true;
   abre("carimbo");som(300,.06);
@@ -1110,6 +1118,7 @@ $("btEnviar").onclick=()=>{
 };
 $("btProximo").onclick=()=>{fecha("carimbo");
   if(C().jogos.length<SP().jogos)return montaJogo();
+  const nx=proximoIncompleto();if(nx!==false){cotaAtual=nx;return vai("jogos")} // combo: segue pro próximo pacote
   const k=cotaAtual;cotaAtual=null;vai(k==null?"inicio":"meus");
   if(statusGeral()!=="Pago")abrePagamento();
 };
@@ -1284,36 +1293,58 @@ function montaMeus(){
 $("btNovaCota").onclick=()=>{if(encerrado())return;cotaAtual=null;abrePacotes(ehBurro()?null:"nova")};
 
 /* tela de escolha do pacote. pacAlvo: null = o pacote 1 do jogador, "nova" = comprar outro, número = pacote extra sem tipo */
-let pacAlvo=null,pacEscolha="",gatoFormato="gato";
-function abrePacotes(alvo){pacAlvo=alvo;pacEscolha="";vai("pacotes")}
+let pacAlvo=null,pacEscolha="",gatoFormato="gato",combo={galo:0,gato:0,gato7:0};
+const MAX_COMBO=8;
+function abrePacotes(alvo){pacAlvo=alvo;pacEscolha="";combo={galo:0,gato:0,gato7:0};vai("pacotes")}
+function tiposEscolhidos(){
+  if(pacEscolha==="burro"||pacEscolha==="galo")return[pacEscolha];
+  if(pacEscolha==="gato")return[gatoFormato];
+  if(pacEscolha==="elefante")return Object.keys(combo).flatMap(t=>Array(combo[t]).fill(t));
+  return[];
+}
 function montaPacotes(){
   $("btPacVoltar").style.display=pacAlvo==null?"none":"";$("erroPac").textContent="";
-  const v=valorCota();$("pcValor").textContent=fmtReal(v).replace(",00","");
-  $("prGalo").textContent=fmtReal(3*v).replace(",00","");$("prGato").textContent=fmtReal(7*v).replace(",00","");
-  document.querySelectorAll("#pacotes .pc").forEach(b=>b.classList.toggle("on",b.dataset.p===pacEscolha));
+  document.querySelector('#pacotes .pk[data-p=burro]').style.display=pacAlvo==="nova"?"none":"";
+  document.querySelectorAll("#pacotes .pk").forEach(k=>k.classList.toggle("on",k.dataset.p===pacEscolha));
   document.querySelectorAll("#gatoOp button").forEach(b=>b.classList.toggle("on",b.dataset.f===gatoFormato));
-  const tipo=pacEscolha==="galo"||pacEscolha==="burro"?pacEscolha:pacEscolha==="gato"?gatoFormato:"";
-  $("pcResumo").textContent=tipo?descPac(tipo):"Escolha um pacote";$("pcTotal").textContent=tipo?fmtReal(PACOTES[tipo].cotas*v):"";
-  $("btPacote").disabled=!tipo||encerrado();$("btPacote").textContent=encerrado()?"PRAZO ENCERRADO":tipo==="burro"?"FICAR DE FORA":"MONTAR MEUS JOGOS ›";
-  document.querySelector("#pacotes .pc.burro").style.display=pacAlvo==="nova"?"none":"";
-  if(!PIX)carregaConfig().then(()=>{if($("pacotes").classList.contains("on"))montaPacotes()});
+  document.querySelectorAll("#pacotes .combo-l").forEach(l=>l.querySelector("b").textContent=combo[l.dataset.t]);
+  const ts=pacEscolha==="elefante"?tiposEscolhidos():[],cot=ts.reduce((a,t)=>a+PACOTES[t].cotas,0);
+  $("prEle").textContent=ts.length?fmtReal(cot*valorCota()).replace(",00",""):"COMBO";
+  const nG=combo.galo,nC=combo.gato+combo.gato7;
+  $("comboTot").innerHTML=ts.length?`${[nG?nG+" Galo"+(nG>1?"s":""):"",nC?nC+" Gato"+(nC>1?"s":""):""].filter(Boolean).join(" + ")} = <b>${cot} cotas · ${fmtReal(cot*valorCota())}</b>`:"Escolha os pacotes do combo";
+  const tipos=tiposEscolhidos();
+  $("btPacote").disabled=!tipos.length||encerrado();
+  $("btPacote").textContent=encerrado()?"PRAZO ENCERRADO":tipos[0]==="burro"?"FICAR DE FORA":"MONTAR MEUS JOGOS ›";
 }
-document.querySelectorAll("#pacotes .pc").forEach(b=>b.onclick=()=>{
-  if(b.dataset.p==="elefante"){pacEscolha="";montaPacotes();$("erroPac").textContent="Pacote Elefante: chama a Banca no grupo do WhatsApp 😉";return}
-  pacEscolha=b.dataset.p;som(620,.05);montaPacotes()});
-document.querySelectorAll("#gatoOp button").forEach(b=>b.onclick=()=>{gatoFormato=b.dataset.f;pacEscolha="gato";som(700,.05);montaPacotes()});
+document.querySelectorAll("#pacotes .pk>.pc").forEach(b=>b.onclick=()=>{const p=b.parentElement.dataset.p;pacEscolha=pacEscolha===p?"":p;som(620,.05);montaPacotes();
+  if(pacEscolha)setTimeout(()=>$("btPacote").scrollIntoView({block:"nearest",behavior:"smooth"}),320)});
+document.querySelectorAll("#gatoOp button").forEach(b=>b.onclick=()=>{gatoFormato=b.dataset.f;som(700,.05);montaPacotes()});
+document.querySelectorAll("#pacotes .combo-l button").forEach(b=>b.onclick=()=>{
+  const t=b.parentElement.dataset.t,d=+b.dataset.d,total=Object.values(combo).reduce((a,x)=>a+x,0);
+  if(d>0&&total>=MAX_COMBO){$("erroPac").textContent=`Máximo de ${MAX_COMBO} pacotes no combo. Mais que isso, fala com a Banca.`;return}
+  combo[t]=Math.max(0,combo[t]+d);som(d>0?760:520,.04);montaPacotes()});
 $("btPacVoltar").onclick=()=>{cotaAtual=null;vai("meus")};
+/* próximo pacote que ainda falta fazer jogos: null = o pacote 1, número = índice do extra, false = nenhum */
+function proximoIncompleto(){
+  const falta=c=>{const p=specDe(c);return p&&(c.jogos||[]).length<p.jogos};
+  if(falta(D))return null;const k=(D.cotas||[]).findIndex(falta);return k>=0?k:false;
+}
 $("btPacote").onclick=async()=>{
-  const tipo=pacEscolha==="galo"||pacEscolha==="burro"?pacEscolha:pacEscolha==="gato"?gatoFormato:"";if(!tipo||encerrado())return;
-  if(pacAlvo==="nova"){
-    const r=await pede($("btPacote"),"erroPac","novaCota",{tipo},"Separando seu pacote…");if(!r)return;
-    D.cotas=D.cotas||[];D.cotas.push(r.cota);salva();som(880,.1);cotaAtual=D.cotas.length-1;vai("jogos");return;
+  const tipos=tiposEscolhidos();if(!tipos.length||encerrado())return;
+  const bt=$("btPacote");
+  for(let i=0;i<tipos.length;i++){
+    const tipo=tipos[i],msg=tipos.length>1?`Separando pacote ${i+1} de ${tipos.length}…`:"Separando seu pacote…";
+    if(i===0&&pacAlvo!=="nova"){ // o primeiro vai no pacote que já existe (pacote 1 ou extra sem tipo)
+      const ref=pacAlvo==null?D:D.cotas[pacAlvo];
+      const r=await pede(bt,"erroPac","pacote",{cota:pacAlvo==null?1:ref.n,tipo},msg);if(!r)return;ref.pacote=tipo;salva();
+    }else{
+      const r=await pede(bt,"erroPac","novaCota",{tipo},msg);if(!r)return;D.cotas=D.cotas||[];D.cotas.push(r.cota);salva();
+    }
   }
-  const ref=pacAlvo==null?D:D.cotas[pacAlvo];
-  const r=await pede($("btPacote"),"erroPac","pacote",{cota:pacAlvo==null?1:ref.n,tipo},"Separando seu pacote…");if(!r)return;
-  ref.pacote=tipo;salva();som(880,.1);cotaAtual=pacAlvo==null?null:pacAlvo;
-  if(tipo==="burro"){cotaAtual=null;vai("inicio");return} // burro pula os jogos
-  vai("jogos");
+  som(880,.1);
+  if(tipos[0]==="burro"){cotaAtual=null;vai("inicio");return} // burro pula os jogos
+  const nx=proximoIncompleto();if(nx===false){cotaAtual=null;vai("inicio");return}
+  cotaAtual=nx;vai("jogos");
 };
 function bloqueiaInicio(){podeComecar=false;setTimeout(()=>podeComecar=true,400)}
 
