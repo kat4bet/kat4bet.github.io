@@ -463,7 +463,9 @@ function doPost(e) {
       aba('Jogos').appendRow([new Date(), seguro(acharJogador(a.nick).dados[0]), seguro(j.dados[1]), ja.length + 1, p.jogo.origem === 'aleatorio' ? 'Aleatório' : 'Manual']
         .concat(unicos.slice(0, 6)).concat([texto, j.n, unicos[6] || '']));
       aba('Jogadores').getRange(j.linha, colunaDoJogo(ja.length + 1)).setValue(texto); // Jogo 1..7 na linha do jogador
-      avisaJogoPorEmail(j.dados[1], texto);
+      if (ja.length + 1 === pac.jogos) { // pacote completo: manda todos os jogos dele num e-mail só
+        avisaPacotePorEmail(j.dados[1], pac.nome, ja.map(l => String(l[11] || l.slice(5, 11).join(' '))).concat([texto]));
+      }
       return resposta({ ok: true, indice: ja.length + 1 });
     }
 
@@ -510,16 +512,18 @@ function ranking() {
 }
 
 /**
- * Segurança: cada jogo enviado manda um e-mail simples pro dono da planilha (nome + dezenas).
- * Assim existe uma cópia fora da planilha. Guarda 20 e-mails do dia pros códigos de cadastro.
+ * Segurança: quando um pacote fica completo, manda um e-mail simples pro dono da planilha
+ * com o nome do participante e as dezenas de cada jogo. Assim existe uma cópia fora da planilha.
+ * Guarda 20 e-mails do dia pros códigos de cadastro.
  */
 const RESERVA_EMAILS_CODIGOS = 20;
-function avisaJogoPorEmail(nome, dezenas) {
+function avisaPacotePorEmail(nome, pacote, jogos) {
   try {
     if (MailApp.getRemainingDailyQuota() <= RESERVA_EMAILS_CODIGOS) return;
     const para = Session.getEffectiveUser().getEmail();
     if (!para) return;
-    MailApp.sendEmail(para, 'KAT4BET: jogo de ' + nome, 'Participante: ' + nome + '\nDezenas: ' + dezenas);
+    const linhas = jogos.map((d, i) => (jogos.length > 1 ? 'Jogo ' + (i + 1) + ': ' : 'Dezenas: ') + d);
+    MailApp.sendEmail(para, 'KAT4BET: jogos de ' + nome, 'Participante: ' + nome + '\nPacote: ' + pacote + '\n\n' + linhas.join('\n'));
   } catch (e) {} // o e-mail nunca pode impedir o jogo de ser salvo
 }
 
