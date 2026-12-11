@@ -495,7 +495,7 @@ button.quem::after{content:" ▾";opacity:.8}
 .meu{display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:10px;background:#2a0d40cc;border:2px solid #8a3a9a}
 .meu+.meu{margin-top:7px}
 .meu.toca{cursor:pointer}.meu.toca:active{transform:scale(.98)}
-#praQuem{margin:10px 0 0}#praQuem label{display:block;font:900 13px var(--fc);color:#fff;margin-bottom:5px;text-shadow:0 2px 0 #0008}#praQuem small{color:var(--txt2);font-weight:800}#praQuem .campo{font-size:17px;padding:9px 12px}
+#praQuem{margin:10px 0 0}#quemOp{padding:0}#quemOp button{padding:11px 4px;font-size:14px}#praQuem .campo{font-size:17px;padding:9px 12px;margin-top:8px}
 .dica-edit{font:800 11px var(--fc);color:var(--txt2);margin:6px 0 0;text-align:center}
 #btCancelaEdit{margin-top:4px}#erroEdit:empty{display:none}
 .bloco-cota{margin-top:16px;padding-top:12px;border-top:2px dashed #8a3a9a}
@@ -806,7 +806,7 @@ button.quem::after{content:" ▾";opacity:.8}
         <div class="combo-l" data-t="gato7"><img src="img/fx/pac_gato_preto.webp" alt=""><span>Gato · 1 jogo<small>de 7 dezenas · R$ 42</small></span><button data-d="-1">−</button><b>0</b><button data-d="1">+</button></div>
         <p class="combo-tot" id="comboTot">Escolha os pacotes do combo</p></div></div>
     </div>
-    <div id="praQuem" style="display:none"><label for="pessoaPac">Pra quem é? <small>(vazio = pra você)</small></label><input class="campo" id="pessoaPac" maxlength="40" autocomplete="off" placeholder="Ex.: Antonio"></div>
+    <div id="praQuem" style="display:none"><div class="gv-op" id="quemOp"><button data-q="eu" class="on">🙋 Pra mim</button><button data-q="outro">🎁 Pra outra pessoa</button></div><input class="campo" id="pessoaPac" maxlength="40" autocomplete="off" placeholder="Nome da pessoa" style="display:none"></div>
     <p class="erro" id="erroPac"></p>
     <button class="bt" id="btPacote" disabled>ESCOLHA UM PACOTE</button>
   </div>
@@ -1390,7 +1390,8 @@ $("btNovaCota").onclick=()=>{if(encerrado())return;cotaAtual=null;abrePacotes(eh
 /* tela de escolha do pacote. pacAlvo: null = o pacote 1 do jogador, "nova" = comprar outro, número = pacote extra sem tipo */
 let pacAlvo=null,pacEscolha="",gatoFormato="gato",combo={galo:0,gato:0,gato7:0};
 const MAX_COMBO=8;
-function abrePacotes(alvo){pacAlvo=alvo;pacEscolha="";$("pessoaPac").value="";combo={galo:0,gato:0,gato7:0};vai("pacotes")}
+let quem="eu";
+function abrePacotes(alvo){pacAlvo=alvo;pacEscolha="";$("pessoaPac").value="";quem="eu";combo={galo:0,gato:0,gato7:0};vai("pacotes")}
 function tiposEscolhidos(){
   if(pacEscolha==="burro"||pacEscolha==="galo")return[pacEscolha];
   if(pacEscolha==="gato")return[gatoFormato];
@@ -1401,7 +1402,8 @@ function montaPacotes(){
   $("btPacVoltar").style.display=pacAlvo==null?"none":"";$("erroPac").textContent="";
   document.querySelector('#pacotes .pk[data-p=burro]').style.display=pacAlvo==="nova"?"none":"";
   document.querySelectorAll("#pacotes .pk").forEach(k=>k.classList.toggle("on",k.dataset.p===pacEscolha));
-  document.querySelectorAll("#gatoOp button").forEach(b=>b.classList.toggle("on",b.dataset.f===gatoFormato));
+  document.querySelectorAll("#quemOp button").forEach(b=>b.onclick=()=>{quem=b.dataset.q;som(700,.05);$("erroPac").textContent="";montaPacotes();if(quem==="outro")setTimeout(()=>$("pessoaPac").focus(),50)});
+document.querySelectorAll("#gatoOp button").forEach(b=>b.classList.toggle("on",b.dataset.f===gatoFormato));
   document.querySelectorAll("#pacotes .combo-l").forEach(l=>l.querySelector("b").textContent=combo[l.dataset.t]);
   const ts=pacEscolha==="elefante"?tiposEscolhidos():[],cot=ts.reduce((a,t)=>a+PACOTES[t].cotas,0);
   $("prEle").textContent=ts.length?fmtReal(cot*valorCota()).replace(",00",""):"COMBO";
@@ -1409,6 +1411,7 @@ function montaPacotes(){
   $("comboTot").innerHTML=ts.length?`${[nG?nG+" Galo"+(nG>1?"s":""):"",nC?nC+" Gato"+(nC>1?"s":""):""].filter(Boolean).join(" + ")} = <b>${cot} cotas · ${fmtReal(cot*valorCota())}</b>`:"Escolha os pacotes do combo";
   const tipos=tiposEscolhidos();
   $("praQuem").style.display=pacAlvo==="nova"&&tipos.length&&!encerrado()?"":"none";
+  document.querySelectorAll("#quemOp button").forEach(b=>b.classList.toggle("on",b.dataset.q===quem));$("pessoaPac").style.display=quem==="outro"?"":"none";
   $("btPacote").disabled=!tipos.length||encerrado()||pacAlvo==="ver";
   $("btPacote").textContent=pacAlvo==="ver"?"SÓ PRA VER 👀":encerrado()?"PRAZO ENCERRADO":!tipos.length?"ESCOLHA UM PACOTE":tipos[0]==="burro"?"FICAR DE FORA":pacAlvo==="nova"?(tipos.length>1?`ADICIONAR ${tipos.length} PACOTES ›`:"ADICIONAR PACOTE ›"):"MONTAR MEUS JOGOS ›";
 }
@@ -1436,7 +1439,7 @@ $("btPacote").onclick=async()=>{
       const ref=pacAlvo==null?D:D.cotas[pacAlvo];
       const r=await pede(bt,"erroPac","pacote",{cota:pacAlvo==null?1:ref.n,tipo},msg);if(!r)return;ref.pacote=tipo;salva();
     }else{
-      const pessoa=$("pessoaPac").value.trim().replace(/\s+/g," ");if(pessoa&&pessoa.length<2){$("erroPac").textContent="Coloque o nome da pessoa.";return}
+      const pessoa=quem==="outro"?$("pessoaPac").value.trim().replace(/\s+/g," "):"";if(quem==="outro"&&pessoa.length<2){$("erroPac").textContent="Coloque o nome da pessoa.";$("pessoaPac").focus();return}
       const r=await pede(bt,"erroPac","novaCota",pessoa?{tipo,pessoa}:{tipo},msg);if(!r)return;D.cotas=D.cotas||[];D.cotas.push(r.cota);salva();
     }
   }
