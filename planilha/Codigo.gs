@@ -448,11 +448,42 @@ function jogosDo(nick, n) {
 }
 
 /* ---------- entrada ---------- */
+/* Só quem escreve na planilha entra na fila (trava). Leituras e o upload do comprovante pro Drive
+   rodam fora da fila, assim ninguém fica esperando o upload de outra pessoa. */
+const SEM_TRAVA = ['ranking', 'config', 'login', 'banca', 'iniciaFarm', 'codigo'];
 function doPost(e) {
+  let p;
+  try { p = JSON.parse(e.postData.contents || '{}'); } catch (err) { return resposta({ ok: false, erro: 'Pedido inválido.' }); }
+  if (SEM_TRAVA.indexOf(p.acao) >= 0) {
+    try { return processa(p); } catch (err) { return resposta({ ok: false, erro: 'Erro na planilha: ' + err }); }
+  }
+  if (p.acao === 'comprovante') { // salva o arquivo no Drive antes de entrar na fila
+    try { const pre = preparaComprovante(p); if (pre) return resposta(pre); }
+    catch (err) { return resposta({ ok: false, erro: 'Erro ao salvar o comprovante: ' + err }); }
+  }
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(15000)) return resposta({ ok: false, erro: 'A planilha está ocupada agora. Tenta de novo em alguns segundos.' });
-  try {
-    const p = JSON.parse(e.postData.contents || '{}');
+  if (!lock.tryLock(28000)) return resposta({ ok: false, ocupada: true, erro: 'A planilha está ocupada agora. Tenta de novo em alguns segundos.' });
+  try { return processa(p); }
+  catch (err) { return resposta({ ok: false, erro: 'Erro na planilha: ' + err }); }
+  finally { lock.releaseLock(); }
+}
+
+/** Confere login e arquivo e cria o comprovante no Drive (fora da fila). Devolve um erro ou nada. */
+function preparaComprovante(p) {
+  const a = autentica(p);
+  if (a.erro) return { ok: false, erro: a.erro };
+  const tipos = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' };
+  if (!tipos[p.tipo] || !p.arquivo) return { ok: false, erro: 'Mande uma foto ou PDF do comprovante.' };
+  const bytes = Utilities.base64Decode(String(p.arquivo));
+  if (bytes.length > 6 * 1024 * 1024) return { ok: false, erro: 'Arquivo grande demais (máx. 6 MB).' };
+  const quando = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH-mm');
+  const arq = pastaComprovantes().createFile(Utilities.newBlob(bytes, p.tipo, a.nick + ' - ' + quando + '.' + tipos[p.tipo]));
+  p._url = arq.getUrl(); p.arquivo = '';
+  return null;
+}
+
+function processa(p) {
+  {
     if (p.acao === 'ranking') return resposta(ranking());
     if (p.acao === 'codigo') return resposta(enviaCodigo(p));
     if (p.acao === 'cadastro') return resposta(cadastra(p));
@@ -469,10 +500,7 @@ function doPost(e) {
     }
 
     if (p.acao === 'comprovante') {
-      const tipos = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' };
-      if (!tipos[p.tipo] || !p.arquivo) return resposta({ ok: false, erro: 'Mande uma foto ou PDF do comprovante.' });
-      const bytes = Utilities.base64Decode(String(p.arquivo));
-      if (bytes.length > 6 * 1024 * 1024) return resposta({ ok: false, erro: 'Arquivo grande demais (máx. 6 MB).' });
+      if (!p._url) return resposta({ ok: false, erro: 'Mande uma foto ou PDF do comprovante.' });
       // um comprovante pode pagar várias cotas de uma vez (a do titular é a nº 1)
       const lista = (Array.isArray(p.cotas) ? p.cotas : [p.cota || 1]).map(Number).filter((n, i, l) => n >= 1 && l.indexOf(n) === i).slice(0, MAX_COTAS_EXTRAS + 1);
       const alvos = lista.map(n => acharCota(a.nick, n)).filter(Boolean);
@@ -481,11 +509,8 @@ function doPost(e) {
       alvos.forEach(j => { pagamentos[j.n] = 'Pago'; });
       const abertas = alvos.filter(j => String(j.dados[COL_PAG - 1]) !== 'Pago');
       if (!abertas.length) return resposta({ ok: true, pagamento: 'Pago', pagamentos: pagamentos });
-      const quando = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH-mm');
-      const nomes = abertas.map(j => j.dados[1]).join(', ').slice(0, 120);
-      const arq = pastaComprovantes().createFile(Utilities.newBlob(bytes, p.tipo, acharJogador(a.nick).dados[0] + ' - ' + nomes + ' - ' + quando + '.' + tipos[p.tipo]));
       abertas.forEach(j => {
-        aba('Jogadores').getRange(j.linha, COL_PAG, 1, 3).setValues([['Comprovante enviado', arq.getUrl(), new Date()]]);
+        aba('Jogadores').getRange(j.linha, COL_PAG, 1, 3).setValues([['Comprovante enviado', p._url, new Date()]]);
         pagamentos[j.n] = 'Comprovante enviado';
       });
       return resposta({ ok: true, pagamento: 'Comprovante enviado', pagamentos: pagamentos });
@@ -549,10 +574,6 @@ function doPost(e) {
     }
 
     return resposta({ ok: false, erro: 'Ação desconhecida.' });
-  } catch (err) {
-    return resposta({ ok: false, erro: 'Erro na planilha: ' + err });
-  } finally {
-    lock.releaseLock();
   }
 }
 
