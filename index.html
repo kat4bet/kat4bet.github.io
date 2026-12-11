@@ -544,6 +544,7 @@ button.quem::after{content:" ▾";opacity:.8}
 .meu .tag.m{background:var(--ciano);color:var(--roxo)}
 .meu .tag.a{background:var(--lilas);color:#fff}
 .zoeira{font-size:11px;color:#fff;opacity:.6;text-align:center;margin-top:14px;text-shadow:0 1px 2px #000}
+.teste-burro{background:#ffcc33;color:#2a1240;font:900 12px Nunito,sans-serif;text-align:center;border-radius:10px;padding:5px 8px;margin-bottom:6px;letter-spacing:.5px}
 </style>
 </head>
 <body>
@@ -973,7 +974,9 @@ $("btEntrar").onclick=()=>{som(660,.08);proximaTela()};
 function fontesProntas(){if(!document.fonts||!document.fonts.load)return Promise.resolve();
   return Promise.race([Promise.all([document.fonts.load('900 19px Nunito'),document.fonts.load('400 44px Anton')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{})}
 if(D.introVista){pulaIntro()}else{D.introVista=1;salva();fontesProntas().then(intro)}
-if(TESTE_BURRO)setTimeout(()=>{if(D.nick)vai("farm")},300);
+if(TESTE_BURRO){history.replaceState(null,"",location.pathname); // tira o ?burro do endereço: recarregar ou reabrir volta ao farm normal
+  const t=document.createElement("div");t.className="teste-burro";t.textContent="🐴 MODO TESTE DO BURRO · não salva";$("farm").querySelector(".coluna").prepend(t);
+  setTimeout(()=>{if(D.nick)vai("farm")},300)}
 // ?pacotes: abre a tela de pacotes só pra ver (não muda nada na conta)
 if(new URLSearchParams(location.search).has("pacotes"))setTimeout(()=>abrePacotes("ver"),300);
 
