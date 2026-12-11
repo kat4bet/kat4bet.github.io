@@ -951,6 +951,8 @@ $("btEntrar").onclick=()=>{som(660,.08);proximaTela()};
 function fontesProntas(){if(!document.fonts||!document.fonts.load)return Promise.resolve();
   return Promise.race([Promise.all([document.fonts.load('900 19px Nunito'),document.fonts.load('400 44px Anton')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{})}
 if(D.introVista){pulaIntro()}else{D.introVista=1;salva();fontesProntas().then(intro)}
+// ?pacotes: abre a tela de pacotes só pra ver (não muda nada na conta)
+if(new URLSearchParams(location.search).has("pacotes"))setTimeout(()=>abrePacotes("ver"),300);
 
 /* login, cadastro com e-mail e PIN esquecido */
 const soNum=(id,n)=>$(id).addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,n));
@@ -1313,8 +1315,8 @@ function montaPacotes(){
   const nG=combo.galo,nC=combo.gato+combo.gato7;
   $("comboTot").innerHTML=ts.length?`${[nG?nG+" Galo"+(nG>1?"s":""):"",nC?nC+" Gato"+(nC>1?"s":""):""].filter(Boolean).join(" + ")} = <b>${cot} cotas · ${fmtReal(cot*valorCota())}</b>`:"Escolha os pacotes do combo";
   const tipos=tiposEscolhidos();
-  $("btPacote").disabled=!tipos.length||encerrado();
-  $("btPacote").textContent=encerrado()?"PRAZO ENCERRADO":tipos[0]==="burro"?"FICAR DE FORA":"MONTAR MEUS JOGOS ›";
+  $("btPacote").disabled=!tipos.length||encerrado()||pacAlvo==="ver";
+  $("btPacote").textContent=pacAlvo==="ver"?"SÓ PRA VER 👀":encerrado()?"PRAZO ENCERRADO":tipos[0]==="burro"?"FICAR DE FORA":"MONTAR MEUS JOGOS ›";
 }
 document.querySelectorAll("#pacotes .pk>.pc").forEach(b=>b.onclick=()=>{const p=b.parentElement.dataset.p;pacEscolha=pacEscolha===p?"":p;som(620,.05);montaPacotes();
   if(pacEscolha)setTimeout(()=>$("btPacote").scrollIntoView({block:"nearest",behavior:"smooth"}),320)});
@@ -1323,14 +1325,14 @@ document.querySelectorAll("#pacotes .combo-l button").forEach(b=>b.onclick=()=>{
   const t=b.parentElement.dataset.t,d=+b.dataset.d,total=Object.values(combo).reduce((a,x)=>a+x,0);
   if(d>0&&total>=MAX_COMBO){$("erroPac").textContent=`Máximo de ${MAX_COMBO} pacotes no combo. Mais que isso, fala com a Banca.`;return}
   combo[t]=Math.max(0,combo[t]+d);som(d>0?760:520,.04);montaPacotes()});
-$("btPacVoltar").onclick=()=>{cotaAtual=null;vai("meus")};
+$("btPacVoltar").onclick=()=>{cotaAtual=null;if(pacAlvo==="ver"){history.replaceState(null,"",location.pathname);proximaTela();return}vai("meus")};
 /* próximo pacote que ainda falta fazer jogos: null = o pacote 1, número = índice do extra, false = nenhum */
 function proximoIncompleto(){
   const falta=c=>{const p=specDe(c);return p&&(c.jogos||[]).length<p.jogos};
   if(falta(D))return null;const k=(D.cotas||[]).findIndex(falta);return k>=0?k:false;
 }
 $("btPacote").onclick=async()=>{
-  const tipos=tiposEscolhidos();if(!tipos.length||encerrado())return;
+  const tipos=tiposEscolhidos();if(!tipos.length||encerrado()||pacAlvo==="ver")return;
   const bt=$("btPacote");
   for(let i=0;i<tipos.length;i++){
     const tipo=tipos[i],msg=tipos.length>1?`Separando pacote ${i+1} de ${tipos.length}…`:"Separando seu pacote…";
