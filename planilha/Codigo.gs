@@ -14,6 +14,7 @@ const DEZENAS = 6;
 
 /* ---------- pacotes (1 cota = 1 jogo de 6 dezenas) ---------- */
 const PACOTES = {
+  burro: { nome: 'Burro (fora do bolão)', jogos: 0, dezenas: 6, cotas: 0 },
   galo:  { nome: 'Galo', jogos: 3, dezenas: 6, cotas: 3 },
   gato:  { nome: 'Gato · 7 jogos', jogos: 7, dezenas: 6, cotas: 7 },
   gato7: { nome: 'Gato · 7 dezenas', jogos: 1, dezenas: 7, cotas: 7 }
@@ -123,6 +124,13 @@ function painelBanca() {
   return { ok: true, valor: c.valor, fim: c.fim, jogadores: Object.keys(pessoas).map(k => pessoas[k]) };
 }
 
+/** Só tem o pacote Burro (nenhum pacote pago)? */
+function ehBurroNaPlanilha(nick) {
+  const j = acharJogador(nick);
+  if (!j || String(j.dados[COL_PACOTE - 1] || '').trim() !== 'burro') return false;
+  return !cotasExtras(nick).some(c => { const t = pacoteDaLinha(c.dados, 0); return t && PACOTES[t].cotas > 0; });
+}
+
 function pastaComprovantes() {
   const c = lerConfig();
   if (c.pasta) { try { return DriveApp.getFolderById(c.pasta); } catch (e) {} }
@@ -177,7 +185,7 @@ const MAX_RODADAS_HORA = 60;  // mais rodadas que isso numa hora fica marcado
  * Confere uma rodada do farm a partir dos toques que o app mandou.
  * Devolve os motivos de suspeita e se a rodada é impossível (essa não conta no ranking).
  */
-function analisaRodada(nick, pts, t, m) {
+function analisaRodada(nick, pts, t, m, burro) {
   const motivos = []; let impossivel = false;
   const marca = (txt, grave) => { motivos.push(txt); if (grave) impossivel = true; };
   const hora = CacheService.getScriptCache(), kh = 'r:' + chave(nick), n = Number(hora.get(kh) || 0) + 1;
@@ -193,6 +201,12 @@ function analisaRodada(nick, pts, t, m) {
   // (margem de alguns ms pra diferença de relógio do celular)
   const somaCombo = lim => { let st = 0, pv = -1e9, b = 0; t.forEach(x => { st = x - pv < lim ? st + 1 : 1; pv = x; b += st >= 40 ? 4 : st >= 25 ? 3 : st >= 10 ? 2 : 1; }); return b; };
   const baseMin = somaCombo(440), baseMax = somaCombo(460), base = somaCombo(450);
+  // Burro (fora do bolão): cada toque vale 1, sem combo, sem x10 e sem trevos
+  if (burro) {
+    if (Number(m) > 0) marca('burro pegou trevo (não existe pra ele)', true);
+    if (pts > t.length) marca('burro com sorte maior que os toques (' + pts + ' em ' + t.length + ')', true);
+    return { toques: t.length, motivos, impossivel };
+  }
   const moedas = Math.max(0, Math.round(Number(m) || 0));
   if (moedas > 9) marca(moedas + ' moedas bônus (máx. 9)', true);
   if (pts > Math.min(MAX_SORTE, baseMax * 10 + moedas * 50)) marca('sorte maior que os toques permitem', true);
@@ -468,7 +482,7 @@ function doPost(e) {
         const agora = Date.now();
         if (ultimas.some(l => chave(l[1]) === chave(a.nick) && Number(l[3]) === pts && agora - new Date(l[0]).getTime() < 20000)) return resposta({ ok: true, repetido: true });
       }
-      const an = analisaRodada(a.nick, pts, p.t, p.m);
+      const an = analisaRodada(a.nick, pts, p.t, p.m, ehBurroNaPlanilha(a.nick));
       const obs = an.motivos.length ? (an.impossivel ? '❌ NÃO CONTA: ' : '⚠️ ') + an.motivos.join('; ') : '';
       sh.appendRow([new Date(), seguro(a.nick), seguro(j.dados[1]), pts, an.toques, obs]);
       if (obs) sh.getRange(sh.getLastRow(), 1, 1, ABAS.Sortes.length).setBackground(an.impossivel ? '#f4b4b4' : '#fff0b3');
