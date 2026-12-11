@@ -513,6 +513,12 @@ button.quem::after{content:" ▾";opacity:.8}
 .bj-cota{display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed #8a3a9a66;font:800 12px var(--fc);color:#fff}
 .bj-cota .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bj-cota .jg{color:var(--txt2);white-space:nowrap}.bj-cota .jg.falta{color:#ff8a8a}
+.bj-pix{display:flex;gap:6px;margin:5px 0 2px}
+.bj-pixbt{flex:1;padding:7px 8px;border-radius:8px;font:900 12px var(--fc);border:2px solid #1a0726;cursor:pointer}
+.bj-pixbt.ok{background:#3ce07a;color:#1a0726}.bj-pixbt.nao{background:#ff5a6a;color:#fff;flex:0 0 auto}.bj-pixbt.des{background:transparent;color:var(--txt2);border-color:#8a3a9a}
+.bj-pixbt.armado{background:var(--amarelo);color:#1a0726;animation:pisca .6s ease-in-out infinite}.bj-pixbt:disabled{opacity:.6}
+@keyframes pisca{50%{filter:brightness(1.25)}}
+.bj-pixbt:disabled{opacity:.6}
 .bj-comp{display:block;margin:5px 0 2px;padding:6px 10px;border-radius:8px;border:2px solid var(--ciano);color:var(--ciano);font:900 12px var(--fc);text-align:center;text-decoration:none}
 #pacotes .coluna{gap:clamp(7px,1.2vh,10px);justify-content:flex-start}
 #pacotes .topo{justify-content:space-between}
@@ -1483,12 +1489,26 @@ function montaBanca(){
       <div class="bj-info">Cadastro: ${dataBR(j.cadastro)}</div>`;
     d.querySelector("b").textContent=j.nick;d.querySelector(".nm").textContent=j.nome;d.querySelector(".em").textContent=j.email;
     j.cotas.forEach(c=>{const r=document.createElement("div");r.className="bj-cota";
-      r.innerHTML=`<span class="nm"></span><span class="jg${c.jogos<tot(c)||!c.pacote?" falta":""}">${c.pacote?c.jogos+"/"+tot(c)+" jogos":"sem pacote"}</span><span class="chip-pag ${PAG_CLASSE[c.pagamento]||"pendente"}">${PAG_NOME[c.pagamento]||c.pagamento}</span>`;
+      r.innerHTML=`<span class="nm"></span><span class="jg${c.jogos<tot(c)||!c.pacote?" falta":""}">${c.pacote?c.jogos+"/"+tot(c)+" jogos":"sem pacote"}</span>${preco(c)>0||!c.pacote?`<span class="chip-pag ${PAG_CLASSE[c.pagamento]||"pendente"}">${PAG_NOME[c.pagamento]||c.pagamento}</span>`:`<span class="chip-pag">Grátis</span>`}`;
       r.querySelector(".nm").textContent=`${c.n} · ${descPac(c.pacote)}`+(c.n>1&&c.nome!==j.nome?` (${c.nome})`:"");
       d.appendChild(r);
-      if(/^https:\/\/(drive|docs)\.google\.com\//.test(c.comprovante)){const a=document.createElement("a");a.className="bj-comp";a.href=c.comprovante;a.target="_blank";a.rel="noopener";a.textContent=`🧾 Ver comprovante · enviado ${dataBR(c.comprovanteEm)}`;d.appendChild(a)}});
+      if(/^https:\/\/(drive|docs)\.google\.com\//.test(c.comprovante)){const a=document.createElement("a");a.className="bj-comp";a.href=c.comprovante;a.target="_blank";a.rel="noopener";a.textContent=`🧾 Ver comprovante · enviado ${dataBR(c.comprovanteEm)}`;d.appendChild(a)}
+      if(BANCA.podeConfirmar&&preco(c)>0)d.appendChild(botoesPix(j,c,preco(c)))});
     box.appendChild(d)});
 }
+/* só quem confere o Pix (Config B10) vê estes botões; a planilha confere de novo */
+function botoesPix(j,c,valor){
+  const box=document.createElement("div");box.className="bj-pix";
+  const opcoes=c.pagamento==="Pago"?[["Desfazer","↩ Desfazer pagamento","des"]]:[["Pago",`✅ Pix de ${fmtReal(valor)} caiu`,"ok"]].concat(c.pagamento==="Comprovante enviado"?[["Recusado","❌ Recusar","nao"]]:[]);
+  opcoes.forEach(([st,txt,cl])=>{const b=document.createElement("button");b.className="bj-pixbt "+cl;b.textContent=txt;let armado=0;
+    b.onclick=async()=>{
+      if(!armado){armado=setTimeout(()=>{armado=0;b.textContent=txt;b.classList.remove("armado")},3500);b.textContent="Toque de novo pra confirmar";b.classList.add("armado");return}
+      clearTimeout(armado);armado=0;box.querySelectorAll("button").forEach(x=>x.disabled=true);b.textContent="Salvando…";
+      const r=await api("pagamento",{alvo:j.nick,n:c.n,status:st});
+      if(!r||!r.ok){$("erroBanca").textContent=(r&&r.erro)||"Sem conexão com a planilha.";box.querySelectorAll("button").forEach(x=>x.disabled=false);b.textContent=txt;b.classList.remove("armado");return}
+      c.pagamento=r.pagamento;$("erroBanca").textContent="";montaBanca()};
+    box.appendChild(b)});
+  return box}
 $("btSairNao").onclick=()=>fecha("sair");
 $("btSairSim").onclick=async()=>{
   const bt=$("btSairSim");bt.disabled=true;

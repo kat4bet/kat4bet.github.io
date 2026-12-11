@@ -21,6 +21,7 @@ const PACOTES = {
 };
 const COL_PACOTE = 19; // S: tipo do pacote (galo / gato / gato7)
 const COL_JOGO7 = 20;  // T: 7º jogo do pacote Gato
+const COL_CONFERIDO = 21; // U: quando quem confirma o Pix marcou Pago/Recusado pelo app
 /** Pacote da linha; quem fez jogos antes dos pacotes vira um Gato (7 jogos). */
 function pacoteDaLinha(l, nJogos) {
   const t = String(l[COL_PACOTE - 1] || '').trim();
@@ -30,7 +31,7 @@ function colunaDoJogo(i) { return i <= 6 ? 6 + i : COL_JOGO7; }
 
 /* ---------- abas ---------- */
 const ABAS = {
-  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6', 'E-mail', 'Pagamento', 'Comprovante', 'Comprovante em', 'Titular (pacote extra)', 'Pacote nº', 'Pacote', 'Jogo 7'],
+  Jogadores: ['Nick', 'Nome', 'PIN (embaralhado)', 'Cadastro em', 'Maior sorte 🍀', 'Sorte enviada em', 'Jogo 1', 'Jogo 2', 'Jogo 3', 'Jogo 4', 'Jogo 5', 'Jogo 6', 'E-mail', 'Pagamento', 'Comprovante', 'Comprovante em', 'Titular (pacote extra)', 'Pacote nº', 'Pacote', 'Jogo 7', 'Pix conferido em'],
   Jogos: ['Enviado em', 'Nick', 'Nome', 'Jogo nº', 'Origem', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'Dezenas', 'Pacote nº', 'D7'],
   Sortes: ['Enviada em', 'Nick', 'Nome', 'Sorte 🍀', 'Toques', '⚠️ Suspeito'],
   Codigos: ['Pedido em', 'E-mail', 'Nome', 'Motivo', 'Resultado']
@@ -60,7 +61,8 @@ const CONFIG_PADRAO = [
   ['Prazo pra pagar', '30/12 às 18h'],
   ['Pasta dos comprovantes (não mexer)', ''],
   ['Último dia pros jogos e pagamento', '28/12/2026'],
-  ['E-mails da Banca (separados por vírgula)', '']
+  ['E-mails da Banca (separados por vírgula)', ''],
+  ['E-mail de quem confirma o Pix (só 1)', '']
 ];
 function abaConfig() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -83,7 +85,7 @@ function abaConfig() {
 function lerConfig() {
   const v = abaConfig().getRange(2, 2, CONFIG_PADRAO.length, 1).getValues().map(l => l[0]);
   return { chave: String(v[0] || '').trim(), nome: String(v[1] || '').trim(), cidade: String(v[2] || '').trim(), valor: Number(v[3]) || 0, prazo: String(v[4] || '').trim(), pasta: String(v[5] || '').trim(), fim: fimDoPrazo(v[6]),
-    banca: String(v[7] || '').split(/[,;\s]+/).map(limpaEmail).filter(emailValido) };
+    banca: String(v[7] || '').split(/[,;\s]+/).map(limpaEmail).filter(emailValido), confirma: limpaEmail(v[8]) };
 }
 /** Fim do último dia (23:59:59, horário de Brasília). Aceita data da planilha ou texto dd/mm/aaaa. */
 function fimDoPrazo(v) {
@@ -101,8 +103,29 @@ function ehBanca(nick) {
   return !!j && lerConfig().banca.indexOf(limpaEmail(j.dados[COL_EMAIL - 1])) >= 0;
 }
 
+/** Só a pessoa do e-mail na Config B10 pode marcar Pago/Recusado pelo app. */
+function podeConfirmar(nick) {
+  const j = acharJogador(nick), c = lerConfig();
+  return !!j && !!c.confirma && limpaEmail(j.dados[COL_EMAIL - 1]) === c.confirma;
+}
+/** Quem confirma o Pix marca um pacote como Pago, Recusado ou desfaz (volta pra Aguardando/Pendente). */
+function marcaPagamento(a, p) {
+  if (!podeConfirmar(a.nick)) return { ok: false, erro: 'Só quem confere o Pix pode fazer isso.' };
+  const c = acharCota(p.alvo, p.n);
+  if (!c) return { ok: false, erro: 'Pacote não encontrado.' };
+  const tipo = pacoteDaLinha(c.dados, c.dados.slice(6, 12).concat([c.dados[COL_JOGO7 - 1]]).filter(x => String(x || '').trim()).length);
+  if (!PACOTES[tipo] || !PACOTES[tipo].cotas) return { ok: false, erro: 'Esse pacote não tem nada pra pagar.' };
+  let st = String(p.status || '');
+  if (st === 'Desfazer') st = String(c.dados[COL_PAG] || '').trim() ? 'Comprovante enviado' : 'Pendente';
+  if (['Pago', 'Recusado', 'Comprovante enviado', 'Pendente'].indexOf(st) < 0) return { ok: false, erro: 'Status inválido.' };
+  const sh = aba('Jogadores');
+  sh.getRange(c.linha, COL_PAG).setValue(st);
+  sh.getRange(c.linha, COL_CONFERIDO).setValue(st === 'Pago' || st === 'Recusado' ? new Date() : '');
+  return { ok: true, pagamento: st };
+}
+
 /** Painel da Banca: todos os cadastros, cotas, pagamentos e alertas do farm. Só pra quem é da Banca. */
-function painelBanca() {
+function painelBanca(nick) {
   const dados = aba('Jogadores').getDataRange().getValues().slice(1);
   const iso = d => (d instanceof Date && !isNaN(d)) ? d.getTime() : null;
   const jogosNaLinha = l => l.slice(6, 12).concat([l[COL_JOGO7 - 1]]).filter(x => String(x || '').trim()).length;
@@ -121,7 +144,7 @@ function painelBanca() {
   });
   Object.keys(pessoas).forEach(k => pessoas[k].cotas.sort((a, b) => a.n - b.n));
   const c = lerConfig();
-  return { ok: true, valor: c.valor, fim: c.fim, jogadores: Object.keys(pessoas).map(k => pessoas[k]) };
+  return { ok: true, valor: c.valor, fim: c.fim, podeConfirmar: podeConfirmar(nick), jogadores: Object.keys(pessoas).map(k => pessoas[k]) };
 }
 
 /** Só tem o pacote Burro (nenhum pacote pago)? */
@@ -445,7 +468,8 @@ function doPost(e) {
     if (p.acao === 'novaCota') return resposta(prazoEncerrado() ? { ok: false, erro: MSG_PRAZO } : novaCota(a, p));
     if (p.acao === 'pacote') return resposta(prazoEncerrado() ? { ok: false, erro: MSG_PRAZO } : escolhePacote(a, p));
     if (p.acao === 'login') return resposta(Object.assign({ ok: true, nome: a.nome, banca: ehBanca(a.nick) }, dadosDoJogador(a.nick)));
-    if (p.acao === 'banca') return resposta(ehBanca(a.nick) ? painelBanca() : { ok: false, erro: 'Essa área é só da Banca.' });
+    if (p.acao === 'pagamento') return resposta(marcaPagamento(a, p));
+    if (p.acao === 'banca') return resposta(ehBanca(a.nick) ? painelBanca(a.nick) : { ok: false, erro: 'Essa área é só da Banca.' });
 
     if (p.acao === 'jogo') {
       if (prazoEncerrado()) return resposta({ ok: false, erro: MSG_PRAZO });
