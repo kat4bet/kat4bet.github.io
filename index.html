@@ -127,7 +127,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .intro-tigre{width:min(230px,58vw,28vh);opacity:0;transform:translateY(80px)}
 .intro-tigre.sobe{animation:sobe .6s ease-out forwards}
 @keyframes sobe{to{opacity:1;transform:none}}
-#btEntrar{opacity:0;max-width:360px}
+#btEntrar{opacity:0;max-width:360px;position:relative;z-index:2;margin-top:-14px} /* encostado no tigre: ele fica "atrás" do botão */
 #btEntrar.on{animation:aparece2 .5s forwards}
 @keyframes aparece2{to{opacity:1}}
 .flash{position:fixed;inset:0;background:#fff;z-index:9;pointer-events:none;opacity:0}
@@ -567,8 +567,8 @@ button.quem::after{content:" ▾";opacity:.8}
       <strong>R$ 1 BILHÃO</strong>
       <span>Sorteio na manhã de 1º de janeiro de 2027</span>
     </div>
-    <img class="intro-tigre" id="introTigre" src="img/vice/joia.webp" alt="">
     <div class="intro-base">
+      <img class="intro-tigre" id="introTigre" src="img/vice/joia.webp" alt="">
       <button class="bt" id="btEntrar">FAÇA SEUS JOGOS</button>
     </div>
   </div>
