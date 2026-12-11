@@ -464,7 +464,7 @@ function doPost(e) {
         .concat(unicos.slice(0, 6)).concat([texto, j.n, unicos[6] || '']));
       aba('Jogadores').getRange(j.linha, colunaDoJogo(ja.length + 1)).setValue(texto); // Jogo 1..7 na linha do jogador
       if (ja.length + 1 === pac.jogos) { // pacote completo: manda todos os jogos dele num e-mail só
-        avisaPacotePorEmail(j.dados[1], pac.nome, ja.map(l => String(l[11] || l.slice(5, 11).join(' '))).concat([texto]));
+        avisaPacotePorEmail(j.dados[1] + ' (' + acharJogador(a.nick).dados[0] + ')', pac.nome, ja.map(l => String(l[11] || l.slice(5, 11).join(' '))).concat([texto]));
       }
       return resposta({ ok: true, indice: ja.length + 1 });
     }
