@@ -135,6 +135,9 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 @keyframes flash{0%{opacity:.9}100%{opacity:0}}
 
 /* modal */
+/* com janela aberta, desliga o desfoque do fundo (em celular ele pisca quando a janela muda) */
+body.com-modal .top3,body.com-modal .nav{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.com-modal .flutua,body.com-modal .brilho{display:none}
 .modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:#0a0210cc;padding:18px}
 .modal.on{display:grid;animation:entra .25s}
 .modal .card{max-width:380px;animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
@@ -413,7 +416,8 @@ button.quem::after{content:" ▾";opacity:.8}
 .trava i.anda{transition:transform var(--t,2s) linear;transform:scaleX(1)}
 
 /* ranking */
-.ganho{font-family:var(--fd);font-size:52px;line-height:1;color:var(--amarelo);text-shadow:3px 3px 0 var(--rosa),6px 6px 0 var(--roxo);transform:skewX(-8deg)}
+.ganho-lbl{font:900 15px var(--fc);color:var(--txt2);margin-top:2px}
+.ganho{font-family:var(--fd);font-size:52px;line-height:1;height:54px;white-space:nowrap;font-variant-numeric:tabular-nums;will-change:contents;color:var(--amarelo);text-shadow:3px 3px 0 var(--rosa),6px 6px 0 var(--roxo);transform:skewX(-8deg)}
 .posicao{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px}
 .posicao b{font-family:var(--fd);font-weight:400;font-size:54px;color:#fff;text-shadow:3px 3px 0 var(--roxo)}
 .subiu{font:900 13px var(--fc);padding:4px 10px;border-radius:99px;background:#2e8b3e;color:#fff;border:2px solid var(--roxo)}
@@ -831,7 +835,7 @@ button.quem::after{content:" ▾";opacity:.8}
   <div class="card" style="text-align:center">
     <div id="resFim">
       <h2 class="titulo">Fim do farm!</h2>
-      <div class="ganho" id="ganho">+0</div>
+      <div class="ganho" id="ganho">+0</div><div class="ganho-lbl">de sorte 🍀</div>
       <p class="sub" id="recorde" style="margin-top:8px"></p>
       <div class="trava"><i id="travaBarra"></i></div>
       <div class="linha-bts botoes-fim" id="botoesFim" style="margin-top:12px">
@@ -917,8 +921,9 @@ function vai(id){
   if(id==="farm"){montaFarm();if(!D.explicaVista){D.explicaVista=1;salva();$("explicaSeg").textContent=CONFIG.SEGUNDOS_FARM;abre("explicaFarm")}}
 }
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{if(rodando)return;som(620,.05);cotaAtual=null;vai(b.dataset.aba)});
-function abre(id){$(id).classList.add("on")}
-function fecha(id){$(id).classList.remove("on")}
+const modalAberto=()=>document.body.classList.toggle("com-modal",!!document.querySelector(".modal.on"));
+function abre(id){$(id).classList.add("on");modalAberto()}
+function fecha(id){$(id).classList.remove("on");modalAberto()}
 function proximaTela(){
   if(!D.nick||!D.pinHash){modoLogin("entrar");abre("login");return}
   const p=specDe(D);if(!p){cotaAtual=null;abrePacotes(null);return}
@@ -1227,12 +1232,15 @@ function trava(botoes,ms,espera){
   Promise.all([tempo,Promise.race([espera||Promise.resolve(),limite])]).then(()=>{botoes.forEach(b=>b.disabled=false);caixa.classList.remove("escondido");barra.parentElement.classList.add("some");som(760,.06)});
 }
 function contaGanho(total,ms){ // número subindo enquanto espera
-  const ini=performance.now();const passo=t=>{const f=Math.min(1,(t-ini)/ms);$("ganho").textContent="+"+fmt(Math.round(total*(1-Math.pow(1-f,3))))+" de sorte 🍀";if(f<1)requestAnimationFrame(passo)};requestAnimationFrame(passo)}
+  const ini=performance.now(),el=$("ganho");let ult=-1,quando=0;
+  const passo=t=>{const f=Math.min(1,(t-ini)/ms),v=Math.round(total*(1-Math.pow(1-f,3)));
+    if(v!==ult&&(t-quando>=60||f>=1)){el.textContent="+"+fmt(v);ult=v;quando=t} // no máximo ~16 trocas por segundo
+    if(f<1)requestAnimationFrame(passo)};requestAnimationFrame(passo)}
 function termina(){
   rodando=false;$("nav").classList.remove("travada");clearTimeout(bonusTimer);cancelAnimationFrame(raf);$("combo").classList.remove("on");
   document.querySelectorAll(".moeda-bonus").forEach(m=>m.remove());
   som(220,.3,"sawtooth",.07);vibra([40,60,40]);
-  $("ganho").textContent="+"+fmt(ptsSessao)+" de sorte 🍀";
+  $("ganho").textContent="+0";
   const r=aura();
   $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua sorte atual (${fmt(r)} 🍀).`:""):`Sua melhor sorte: <b>${fmt(r)} 🍀</b>`;
   antesRodada=posicao();
