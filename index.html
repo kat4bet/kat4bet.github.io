@@ -1505,8 +1505,20 @@ function statusGeral(){const s=cotasAPagar().map(x=>x.ref.pagamento||"Pendente")
 const semAcento=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ]/g,"").toUpperCase().trim();
 function campo(id,v){return id+String(v.length).padStart(2,"0")+v}
 function crc16(t){let c=0xFFFF;for(let i=0;i<t.length;i++){c^=t.charCodeAt(i)<<8;for(let k=0;k<8;k++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
+/* a chave pode vir digitada de qualquer jeito na planilha: deixa no formato que o banco aceita */
+function cpfValido(c){if(/^(\d)\1{10}$/.test(c))return false;const dv=n=>{let s=0;for(let i=0;i<n;i++)s+=+c[i]*(n+1-i);return (s*10%11)%10};return dv(9)==+c[9]&&dv(10)==+c[10]}
+function chavePix(k){k=String(k||"").trim();
+  if(k.includes("@"))return k.toLowerCase(); // e-mail
+  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(k))return k.toLowerCase(); // aleatória
+  const d=k.replace(/\D/g,"");
+  if(k.startsWith("+"))return "+"+d; // telefone já com +55
+  if(d.length===14)return d; // CNPJ
+  if(d.length===11&&cpfValido(d))return d; // CPF
+  if(d.length===10||d.length===11)return "+55"+d; // telefone com DDD
+  if(d.length===13&&d.startsWith("55"))return "+"+d;
+  return k}
 function pixCopiaECola(cfg,txid){
-  const conta=campo("00","br.gov.bcb.pix")+campo("01",cfg.chave);
+  const conta=campo("00","br.gov.bcb.pix")+campo("01",chavePix(cfg.chave));
   let t=campo("00","01")+campo("26",conta)+campo("52","0000")+campo("53","986");
   if(cfg.valor>0)t+=campo("54",Number(cfg.valor).toFixed(2));
   t+=campo("58","BR")+campo("59",semAcento(cfg.nome).slice(0,25)||"BANCA")+campo("60",semAcento(cfg.cidade).slice(0,15)||"SAO PAULO");
