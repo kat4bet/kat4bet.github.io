@@ -196,6 +196,20 @@ body.com-modal .flutua,body.com-modal .brilho{display:none}
 .nav button.on span{filter:none;opacity:1;transform:scale(1.15)}
 .nav.travada button{opacity:.35;pointer-events:none}
 .tela.com-nav{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+/* fazendo um pacote extra a barra de baixo aparece: a cartela aperta um pouco pra caber */
+#jogos.com-nav .titulo{font-size:24px;margin:0}
+#jogos.com-nav .aviso-prazo{margin:3px 0;padding:3px 8px}
+#jogos.com-nav .passos{margin:2px 0 0}
+#jogos.com-nav .passos i{width:26px;height:26px;font-size:12px}
+#jogos.com-nav .cartela{margin-top:6px}
+#jogos.com-nav .grade{padding:6px 8px;gap:3px}
+#jogos.com-nav .num{aspect-ratio:1/1}
+#jogos.com-nav .escolhidas{min-height:36px;padding-bottom:6px}
+#jogos.com-nav .acoes{margin-top:8px;gap:8px}
+#jogos.com-nav .bt{padding:10px;font-size:22px}
+#jogos.com-nav .bt2{padding:8px;font-size:16px}
+#jogos #btSairCota{font-size:15px;margin-left:auto;margin-right:8px}
+@media (max-height:700px){#jogos.com-nav .titulo{display:none}#jogos.com-nav .escolhidas .bola{width:28px;height:28px;font-size:12px}}
 .topo-mini{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:460px;margin-bottom:6px}
 .topo-mini img{width:min(130px,34vw)}
 /* início */
@@ -638,7 +652,7 @@ button.quem::after{content:" ▾";opacity:.8}
 
 <!-- ============ 2 · FAÇA SEUS JOGOS ============ -->
 <section class="tela" id="jogos">
-  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><button class="quem" id="quem1" aria-label="Conta"></button></div>
+  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><button class="link" id="btSairCota" style="display:none">‹ Voltar</button><button class="quem" id="quem1" aria-label="Conta"></button></div>
   <div class="coluna">
     <h2 class="titulo" id="tituloJogos">Faça seus jogos</h2>
     <div class="aviso-prazo" data-msg="Jogos e pagamento até o fim do dia">⏰ Jogos e pagamento até o fim do dia <b>28/12</b></div>
@@ -659,7 +673,6 @@ button.quem::after{content:" ▾";opacity:.8}
       </div>
       <button class="bt" id="btEnviar" disabled>ESCOLHA 6 DEZENAS</button>
     </div>
-    <button class="link" id="btSairCota" style="display:none">‹ Terminar depois</button>
   </div>
 </section>
 
@@ -910,8 +923,9 @@ const COM_NAV=["inicio","meus","farm","rank"];
 function vai(id){
   $("tigreDados").classList.remove("on");document.querySelectorAll(".tela").forEach(t=>t.classList.toggle("on",t.id===id));
   // barra de baixo: nas telas de dentro e ao fazer a cota de outra pessoa
-  const comNav=COM_NAV.includes(id)||(id==="jogos"&&cotaAtual!=null)||(id==="pacotes"&&pacAlvo!=null);
-  $("nav").classList.toggle("on",comNav);$("jogos").classList.toggle("com-nav",id==="jogos"&&comNav);
+  const alto=innerHeight>=700; // em tela baixa a cartela e os pacotes usam o "‹ Voltar" no lugar da barra de baixo
+  const comNav=COM_NAV.includes(id)||(id==="jogos"&&cotaAtual!=null&&alto)||(id==="pacotes"&&pacAlvo!=null&&alto);
+  $("nav").classList.toggle("on",comNav);$("jogos").classList.toggle("com-nav",id==="jogos"&&comNav);$("pacotes").classList.toggle("com-nav",id==="pacotes"&&comNav);
   const aba=id==="jogos"?"meus":id;document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.aba===aba));
   if(id==="jogos")montaJogo();
   if(id==="pacotes")montaPacotes();
@@ -1344,6 +1358,8 @@ function proximoIncompleto(){
 }
 $("btPacote").onclick=async()=>{
   const tipos=tiposEscolhidos();if(!tipos.length||encerrado()||pacAlvo==="ver")return;
+  const novos=tipos.length-(pacAlvo==="nova"?0:1),livres=10-(D.cotas||[]).length; // a planilha aceita até 10 pacotes extras
+  if(novos>livres){$("erroPac").textContent=livres>0?`Você só pode ter mais ${livres} pacote${livres>1?"s":""}. Diminua o combo ou fala com a Banca.`:"Você já tem o máximo de pacotes. Fala com a Banca.";return}
   const bt=$("btPacote");
   for(let i=0;i<tipos.length;i++){
     const tipo=tipos[i],msg=tipos.length>1?`Separando pacote ${i+1} de ${tipos.length}…`:"Separando seu pacote…";
