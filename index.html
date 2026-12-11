@@ -276,6 +276,8 @@ body.com-modal .flutua,body.com-modal .brilho{display:none}
 .ini-bilhao{font-family:var(--fd);font-size:clamp(30px,min(9vw,5vh),44px);line-height:1;color:var(--amarelo);text-shadow:3px 3px 0 var(--roxo),0 0 18px rgba(255,210,63,.45)}
 .ini-data{display:block;margin-top:8px;font:800 11px var(--fc);color:var(--txt2)}
 .ini-jogos{width:100%;display:block;text-align:left}
+.selo.vazio{background:transparent;color:var(--amarelo);border:2px dashed var(--amarelo);box-shadow:none;animation:pulsaVazio 1.6s ease-in-out infinite}
+@keyframes pulsaVazio{50%{background:#ffd23f22}}
 .ini-jogos-lista{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px}
 .ini-jogos-lista div{display:flex;gap:3px;align-items:center}
 .ini-jogos-lista i{font:900 10px var(--fc);color:var(--txt2);font-style:normal;width:16px}
@@ -1409,7 +1411,9 @@ function montaInicio(){
   $("quemIni").textContent="🐯 "+(D.nick||"");$("oiIni").textContent="Fala "+(D.nick||"")+"!";
   atualizaPagStatus();
   const t=aura(),[c,tx]=selo(t);$("iniSorte").textContent=D.aura!=null?fmt(t)+" 🍀":"—";
-  const el=$("farmSelo");el.className="selo selo-grande "+c;el.innerHTML=`<img src="${iconeNivel(c)}" alt="">${tx}`;
+  const el=$("farmSelo");
+  if(aura()<=0){el.className="selo selo-grande vazio";el.innerHTML=`<img src="img/fx/trevo.svg" alt="">Farme sua sorte!`} // ainda não jogou o farm
+  else{el.className="selo selo-grande "+c;el.innerHTML=`<img src="${iconeNivel(c)}" alt="">${tx}`}
   const pos=posicao();$("iniPos").textContent=aura()>0?pos+"º":"—";
   contagem();
   const js=D.jogos||[],nc=(D.cotas||[]).length;
@@ -1418,7 +1422,7 @@ function montaInicio(){
   else $("iniJogosLista").innerHTML=js.map((j,i)=>`<div><i>J${i+1}</i>${(j.nums||[]).map(n=>`<span>${String(n).padStart(2,"0")}</span>`).join("")}</div>`).join("");
   if(CONFIG.API_URL)pegaRanking().then(()=>{if(aura()>0&&$("inicio").classList.contains("on"))$("iniPos").textContent=posicao()+"º"});
 }
-$("iniRank").onclick=()=>vai("rank");
+$("iniRank").onclick=()=>vai(aura()>0?"rank":"farm"); // quem ainda não farmou vai direto pro farm
 $("iniJogos").onclick=()=>vai("meus");
 $("iniFarm").onclick=()=>vai("farm");
 /* sair da conta: toque no nick lá em cima */
