@@ -463,6 +463,7 @@ function doPost(e) {
       aba('Jogos').appendRow([new Date(), seguro(acharJogador(a.nick).dados[0]), seguro(j.dados[1]), ja.length + 1, p.jogo.origem === 'aleatorio' ? 'Aleatório' : 'Manual']
         .concat(unicos.slice(0, 6)).concat([texto, j.n, unicos[6] || '']));
       aba('Jogadores').getRange(j.linha, colunaDoJogo(ja.length + 1)).setValue(texto); // Jogo 1..7 na linha do jogador
+      avisaJogoPorEmail(j.dados[1], texto);
       return resposta({ ok: true, indice: ja.length + 1 });
     }
 
@@ -506,6 +507,20 @@ function ranking() {
   const r = dados.filter(l => !l[COL_TITULAR - 1] && Number(l[4]) > 0).map(l => ({ nick: l[0], pts: Number(l[4]) }));
   r.sort((x, y) => y.pts - x.pts);
   return { ok: true, ranking: r };
+}
+
+/**
+ * Segurança: cada jogo enviado manda um e-mail simples pro dono da planilha (nome + dezenas).
+ * Assim existe uma cópia fora da planilha. Guarda 20 e-mails do dia pros códigos de cadastro.
+ */
+const RESERVA_EMAILS_CODIGOS = 20;
+function avisaJogoPorEmail(nome, dezenas) {
+  try {
+    if (MailApp.getRemainingDailyQuota() <= RESERVA_EMAILS_CODIGOS) return;
+    const para = Session.getEffectiveUser().getEmail();
+    if (!para) return;
+    MailApp.sendEmail(para, 'KAT4BET: jogo de ' + nome, 'Participante: ' + nome + '\nDezenas: ' + dezenas);
+  } catch (e) {} // o e-mail nunca pode impedir o jogo de ser salvo
 }
 
 /** Rode uma vez pelo editor pra autorizar o envio de e-mails (manda um teste pra você). */
