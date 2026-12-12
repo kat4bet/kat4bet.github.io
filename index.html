@@ -273,6 +273,8 @@ body.com-modal .flutua,body.com-modal .brilho{display:none}
 @media (max-height:680px){
   #jogos .topo .logo-p{width:min(150px,34vw)}
   #jogos .titulo{display:none}
+  #jogos .aviso-prazo{display:none}
+  #jogos .pac-linha{padding:3px 4px 3px 10px;margin-bottom:4px}#jogos .lixo{padding:2px 7px}
   #jogos .num{font-size:12px}
   #meus .titulo{font-size:24px}
   #meus .sub{display:none}
@@ -496,7 +498,10 @@ button.quem::after{content:" ▾";opacity:.8}
 .meu+.meu{margin-top:7px}
 .meu.toca{cursor:pointer}.meu.toca:active{transform:scale(.98)}
 #praQuem{margin:10px 0 0}#quemOp{padding:0}#quemOp button{padding:11px 4px;font-size:14px}#praQuem .campo{font-size:17px;padding:9px 12px;margin-top:8px}
-.lixo{background:none;border:2px solid #ff5a6a;border-radius:99px;font-size:15px;padding:4px 8px;margin-right:8px;cursor:pointer;line-height:1}
+.pac-linha{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:460px;margin:0 0 6px;padding:6px 6px 6px 12px;background:#1d0830cc;border:2px solid #8a3a9a;border-radius:12px}
+#tituloJogos{font:900 14px var(--fc);color:#fff;text-shadow:0 2px 0 #0008;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lixo{flex:0 0 auto;background:#3a0d22;border:2px solid #ff5a6a;border-radius:9px;font-size:16px;padding:3px 8px;cursor:pointer;line-height:1.2}
+.aviso-irrev{margin:10px 0 2px;padding:8px;border-radius:10px;background:#3a0d22;border:2px solid #ff5a6a;color:#fff;font:900 14px var(--fc)}
 .bt-perigo{background:linear-gradient(90deg,#ff3b5c,#ff6a3d)}
 .dica-edit{font:800 11px var(--fc);color:var(--txt2);margin:6px 0 0;text-align:center}
 #btCancelaEdit{margin-top:4px}#erroEdit:empty{display:none}
@@ -686,9 +691,9 @@ button.quem::after{content:" ▾";opacity:.8}
 
 <!-- ============ 2 · FAÇA SEUS JOGOS ============ -->
 <section class="tela" id="jogos">
-  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><button class="link" id="btSairCota" style="display:none">‹ Voltar</button><button class="lixo" id="btRemovePac" style="display:none" aria-label="Remover pacote">🗑️</button><button class="quem" id="quem1" aria-label="Conta"></button></div>
+  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><button class="link" id="btSairCota" style="display:none">‹ Voltar</button><button class="quem" id="quem1" aria-label="Conta"></button></div>
   <div class="coluna">
-    <h2 class="titulo" id="tituloJogos">Faça seus jogos</h2>
+    <div class="pac-linha"><span id="tituloJogos">Faça seus jogos</span><button class="lixo" id="btRemovePac" style="display:none" aria-label="Remover pacote">🗑️</button></div>
     <div class="aviso-prazo" data-msg="Jogos e pagamento até o fim do dia">⏰ Jogos e pagamento até o fim do dia <b>28/12</b></div>
     <div class="passos" id="passos"></div>
     <div class="cartela">
@@ -902,6 +907,7 @@ button.quem::after{content:" ▾";opacity:.8}
   <div class="card" style="text-align:center">
     <h2 class="titulo">Remover pacote?</h2>
     <p class="sub" id="subRemovePac" style="margin-top:8px"></p>
+    <p class="aviso-irrev">⚠️ Esse processo não pode ser desfeito.</p>
     <p class="erro" id="erroRemovePac"></p>
     <button class="bt bt-perigo" id="btRemovePacSim" style="margin-top:6px">REMOVER PACOTE</button>
     <button class="link" id="btRemovePacNao">Cancelar</button>
@@ -1176,7 +1182,7 @@ const stC=()=>(C()===D?D.pagamento:C().pagamento)||"Pendente";
 const podeRemover=()=>!!CONFIG.API_URL&&!encerrado()&&["Pendente","Recusado"].includes(stC())&&!!specDe(C())&&specDe(C()).cotas>0;
 function mostraLixo(){$("btRemovePac").style.display=podeRemover()?"":"none"}
 $("btRemovePac").onclick=()=>{if(!podeRemover())return;paraSorteio();const sp=specDe(C()),n=(C().jogos||[]).length;
-  $("subRemovePac").textContent=`${C()===D?"Seu pacote":"Pacote "+C().n} · ${descPac(pacoteDe(C()))}${C()!==D&&C().nome&&C().nome!==D.nome?" ("+C().nome+")":""} vai sumir${n?` junto com ${n===1?"o jogo feito":"os "+n+" jogos feitos"}`:""}. Não dá pra desfazer.`;
+  $("subRemovePac").textContent=`${C()===D?"Seu pacote":"Pacote "+C().n} · ${descPac(pacoteDe(C()))}${C()!==D&&C().nome&&C().nome!==D.nome?" ("+C().nome+")":""} vai ser apagado${n?` junto com ${n===1?"o jogo feito":"os "+n+" jogos feitos"}`:""}.`;
   $("erroRemovePac").textContent="";$("btRemovePacSim").disabled=false;$("btRemovePacSim").textContent="REMOVER PACOTE";abre("removePac")};
 $("btRemovePacNao").onclick=()=>fecha("removePac");
 $("btRemovePacSim").onclick=async()=>{const bt=$("btRemovePacSim");bt.disabled=true;bt.textContent="REMOVENDO…";
@@ -1189,7 +1195,7 @@ function tituloJogo(i){const p=SP();return p.jogos===1?`JOGO DE ${p.dezenas} DEZ
 function montaJogo(){
   pintaPrazos();carregaConfig();mostraLixo();
   const c=C();c.jogos=c.jogos||[];const i=c.jogos.length;vendo=null;editando=null;selAntes=null;$("btCancelaEdit").style.display="none";$("erroEdit").textContent="";document.querySelector(".cartela").classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
-  $("quem1").textContent="🐯 "+(D.nick||"");$("tituloJogos").textContent=cotaAtual==null?"Faça seus jogos":(C().nome&&D.nome&&C().nome!==D.nome?"Jogos de "+C().nome:`Pacote ${C().n} · ${(specDe(C())||PACOTES.gato).nome}`);$("btSairCota").style.display=cotaAtual==null?"none":"";
+  $("quem1").textContent="🐯 "+(D.nick||"");$("tituloJogos").textContent=`Pacote ${C()===D?1:C().n} · ${descPac(pacoteDe(C()))}${C()!==D&&C().nome&&D.nome&&C().nome!==D.nome?" ("+C().nome+")":""}`;$("btSairCota").style.display=cotaAtual==null?"none":"";
   $("nomeJogo").textContent=tituloJogo(i);
   paraSorteio();sel=new Set();origem="manual";document.querySelectorAll(".num").forEach(b=>b.classList.remove("on"));atualizaJogo();desenhaPassos();
   if(abrirVendo!==null||completo()){const k=abrirVendo!==null?abrirVendo:i-1;abrirVendo=null;if(k>=0&&k<i)verJogo(k)}
