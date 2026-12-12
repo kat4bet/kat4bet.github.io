@@ -255,7 +255,7 @@ function nickValido(n) { return /^[\p{L}\p{N}][\p{L}\p{N} _.\-]{2,15}$/u.test(n)
 function seguro(v) { v = String(v == null ? '' : v); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; }
 const MAX_SORTE = 1999;      // máximo aceito numa rodada de 15 s
 const MIN_RODADA_MS = 14000; // a rodada tem que ter durado de verdade
-const LIMITE_HUMANO = 1400;   // acima disso a rodada fica marcada pra Banca conferir
+const LIMITE_HUMANO = 1700;   // acima disso a rodada fica marcada pra Banca conferir
 const MAX_RODADAS_HORA = 60;  // mais rodadas que isso numa hora fica marcado
 
 /**
