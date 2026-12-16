@@ -157,6 +157,33 @@ function editaJogo(a, p) {
   return { ok: true };
 }
 
+/**
+ * Rode UMA vez pelo editor depois de colar este script.
+ * Refaz a "Maior sorte" de cada jogador só com as rodadas das linhas 2 até ULTIMA_LINHA_BOA da aba Sortes
+ * (ignora as linhas ❌ NÃO CONTA). As linhas depois disso ficam cinza e não contam.
+ * Os celulares pegam o valor novo da planilha na próxima vez que abrirem o app.
+ */
+const ULTIMA_LINHA_BOA = 171;
+function recalcularMaiorSorte() {
+  const so = aba('Sortes'), ult = so.getLastRow();
+  const linhas = so.getRange(2, 1, Math.max(0, Math.min(ult, ULTIMA_LINHA_BOA) - 1), 6).getValues();
+  const melhor = {};
+  linhas.forEach(l => {
+    if (!l[1] || String(l[5]).indexOf('❌') === 0) return;
+    const k = chave(l[1]), pts = Number(l[3]) || 0;
+    if (!melhor[k] || pts > melhor[k].pts) melhor[k] = { pts: pts, em: l[0] };
+  });
+  const sh = aba('Jogadores'), d = sh.getDataRange().getValues();
+  for (let i = 1; i < d.length; i++) {
+    if (!d[i][0] || d[i][COL_TITULAR - 1]) continue; // pula linhas de pacote extra
+    const m = melhor[chave(d[i][0])];
+    sh.getRange(i + 1, 5, 1, 2).setValues([[m ? m.pts : '', m ? m.em : '']]);
+  }
+  if (ult > ULTIMA_LINHA_BOA) so.getRange(ULTIMA_LINHA_BOA + 1, 1, ult - ULTIMA_LINHA_BOA, ABAS.Sortes.length).setBackground('#d9d9d9');
+  PropertiesService.getScriptProperties().setProperty('recalcSorte', String(Date.now()));
+  Logger.log('Maior sorte recalculada para ' + Object.keys(melhor).length + ' jogadores.');
+}
+
 /** Só a pessoa do e-mail na Config B10 pode marcar Pago/Recusado pelo app. */
 function podeConfirmar(nick) {
   const j = acharJogador(nick), c = lerConfig();
@@ -253,7 +280,7 @@ function limpaNick(n) { return String(n || '').trim().replace(/\s+/g, ' ').slice
 function nickValido(n) { return /^[\p{L}\p{N}][\p{L}\p{N} _.\-]{2,15}$/u.test(n); }
 /** Impede que um texto vire fórmula na planilha (=, +, -, @ no começo). */
 function seguro(v) { v = String(v == null ? '' : v); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; }
-const MAX_SORTE = Infinity;  // sem teto de sorte por rodada (a conta dos toques já barra o impossível)
+const MAX_SORTE = 1999;      // máximo aceito numa rodada de 15 s
 const MIN_RODADA_MS = 14000; // a rodada tem que ter durado de verdade
 const LIMITE_HUMANO = 1700;   // acima disso a rodada fica marcada pra Banca conferir
 const MAX_RODADAS_HORA = 60;  // mais rodadas que isso numa hora fica marcado
@@ -270,10 +297,10 @@ function analisaRodada(nick, pts, t, m, burro) {
   if (n > MAX_RODADAS_HORA) marca(n + ' rodadas na última hora');
   if (pts > LIMITE_HUMANO) marca('sorte acima de ' + LIMITE_HUMANO);
   if (!Array.isArray(t) || !t.length) { marca('enviada sem toques', true); return { toques: 0, motivos, impossivel }; }
-  t = t.slice(0, 1500).map(Number);
+  t = t.slice(0, 400).map(Number);
   if (t.some(x => !(x >= 0 && x <= 15600))) marca('toques fora do tempo da rodada', true);
   for (let i = 1; i < t.length; i++) if (t[i] < t[i - 1]) { marca('toques fora de ordem', true); break; }
-  // sem limite de toques por segundo (combinado com a galera: sem hack)
+  for (let i = 14; i < t.length; i++) if (t[i] - t[i - 14] < 980) { marca('mais de 14 toques por segundo', true); break; }
   // recalcula o combo: x2 a partir de 10 toques seguidos, x3 a partir de 25, x4 a partir de 40
   // (margem de alguns ms pra diferença de relógio do celular)
   const somaCombo = lim => { let st = 0, pv = -1e9, b = 0; t.forEach(x => { st = x - pv < lim ? st + 1 : 1; pv = x; b += st >= 40 ? 4 : st >= 25 ? 3 : st >= 10 ? 2 : 1; }); return b; };
@@ -396,7 +423,7 @@ function dadosDoJogador(nick) {
   const jg = jogosFormatados(j.dados[0], 1);
   const cotas = cotasExtras(j.dados[0]).map(c => { const cj = jogosFormatados(j.dados[0], c.n); return { n: c.n, nome: c.dados[1], jogos: cj, pacote: pacoteDaLinha(c.dados, cj.length), pagamento: String(c.dados[COL_PAG - 1] || 'Pendente') }; });
   const rem = j.dados[COL_REMOVIDO - 1];
-  return { nick: j.dados[0], removido: rem instanceof Date ? rem.getTime() : null, jogos: jg, pacote: pacoteDaLinha(j.dados, jg.length), aura: Number(j.dados[4]) || 0, pagamento: String(j.dados[COL_PAG - 1] || 'Pendente'), cotas: cotas };
+  return { nick: j.dados[0], recalc: PropertiesService.getScriptProperties().getProperty('recalcSorte') || null, removido: rem instanceof Date ? rem.getTime() : null, jogos: jg, pacote: pacoteDaLinha(j.dados, jg.length), aura: Number(j.dados[4]) || 0, pagamento: String(j.dados[COL_PAG - 1] || 'Pendente'), cotas: cotas };
 }
 function acharJogador(nick) {
   const sh = aba('Jogadores');

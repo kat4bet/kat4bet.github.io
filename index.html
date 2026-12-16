@@ -938,7 +938,7 @@ const CONFIG={
   DEZENAS_POR_JOGO:6,
   SEGUNDOS_FARM:15,
   TRAVA_FIM_MS:2200,     // tempo antes de liberar os botões no fim do farm (a sorte é salva enquanto isso)
-  MAX_TOQUES_SEG:0       // sem trava (a galera prometeu não usar hack)
+  MAX_TOQUES_SEG:14      // trava contra autoclicker
 };
 
 /* =========================================================
@@ -1050,6 +1050,7 @@ function entrou(r,pinHash,nome){
   if(D.nick&&D.nick.toLowerCase()!==(r.nick||"").toLowerCase()){D={introVista:1}}
   if(r.removido&&r.removido!==D.removidoVisto){D.removidoVisto=r.removido;D.jogos=r.jogos||[];D.pacote=r.pacote||""}
   if(r.jogos&&r.jogos.length>=(D.jogos||[]).length)D.jogos=r.jogos;
+  if(r.recalc&&r.recalc!==D.recalcVisto){D.recalcVisto=r.recalc;D.aura=Number(r.aura)||0;delete D.pendente;salva()} // a Banca recalculou o ranking: vale o número da planilha
   if(r.aura!=null&&r.aura>0)D.aura=Math.max(D.aura||0,r.aura);
   D.nick=r.nick;D.nome=nome||r.nome||D.nome;D.pinHash=pinHash;D.hv=2;D.banca=!!r.banca;if(r.pagamento)D.pagamento=r.pagamento;if(r.pacote)D.pacote=r.pacote;juntaCotas(r.cotas);salva();
   fecha("login");fecha("esqueci");som(880,.1);proximaTela();
@@ -1248,7 +1249,7 @@ $("btProximo").onclick=()=>{fecha("carimbo");
    ========================================================= */
 try{console.log("%c🐯 EI, ESPERTINHO!","font:900 28px sans-serif;color:#ffd23f;text-shadow:2px 2px 0 #ff2f8e,4px 4px 0 #1a0726");
 console.log("%cO Tigrinho está de olho. A Banca vê cada rodada na planilha (quem, quando e quanto).\nQuer subir no ranking? Toque no tigrinho igual a todo mundo. Achou um bug? Chama a Banca! 🍀","font:700 14px sans-serif;color:#ff8a3d")}catch(e){}
-const MAX_RODADA=Infinity; // sem teto (igual à planilha)
+const MAX_RODADA=1999; // igual ao limite da planilha
 /* 🐯 Espertinho detectado! Mexer aqui não adianta: a planilha confere cada rodada
    e a Banca vê tudo. Sorte de verdade é a da Mega da Virada. Bora tocar no tigrinho! */
 let toquesRodada=[],moedasPegas=0,inicioRodada=0,tokenPronto=null,pedindoToken=false;
@@ -1317,7 +1318,7 @@ function flutua(txt,x,y,grande){const f=document.createElement("span");f.classNa
 function toque(e){
   if(!rodando){if(podeComecar&&!$("ranking").classList.contains("on")&&!$("explicaFarm").classList.contains("on"))comeca();else return}
   const agora=Date.now();toquesSeg=toquesSeg.filter(t=>agora-t<1000);
-  toquesSeg.push(agora); // sem trava de toques por segundo
+  if(toquesSeg.length>=CONFIG.MAX_TOQUES_SEG)return;toquesSeg.push(agora);
   toquesRodada.push(Math.round(performance.now()-inicioRodada));
   streak=agora-ultimoToque<450?streak+1:1;ultimoToque=agora;
   const burro=TESTE_BURRO||ehBurro(); // burro: cada toque vale 1
@@ -1762,6 +1763,7 @@ async function sincroniza(){
     if(!r||!r.ok)return;
     if(!!r.banca!==!!D.banca){D.banca=!!r.banca;salva()}
     if(r.removido&&r.removido!==D.removidoVisto){D.removidoVisto=r.removido;D.jogos=r.jogos||[];D.pacote=r.pacote||"";salva()} // pacote removido em outro aparelho
+    if(r.recalc&&r.recalc!==D.recalcVisto){D.recalcVisto=r.recalc;D.aura=Number(r.aura)||0;delete D.pendente;salva()} // a Banca recalculou o ranking: vale o número da planilha
     if(r.pacote&&r.pacote!==D.pacote){D.pacote=r.pacote;salva()}
     if(r.pagamento&&r.pagamento!==D.pagamento){D.pagamento=r.pagamento;salva();atualizaPagStatus()}
     const naPlanilha=(r.jogos||[]).length,locais=D.jogos||[];
