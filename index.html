@@ -592,6 +592,7 @@ button.quem::after{content:" ▾";opacity:.8}
 .pato{position:absolute;left:-200px;top:0;width:min(30vw,120px);aspect-ratio:260/164;z-index:6;pointer-events:none;background:url(img/fx/pato_1.webp) center/contain no-repeat;animation:bateAsa .18s steps(1) infinite;will-change:left,top}
 .pato.volta{transform:scaleX(-1)}
 .pato i{position:absolute;left:40%;top:16%;width:58%;height:72%;pointer-events:auto;touch-action:none}
+@media (hover:hover) and (pointer:fine){.pata{position:relative}.pata::after{content:attr(data-tecla);position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);min-width:22px;padding:1px 6px;border-radius:6px;background:#1d0830;border:2px solid #fff6;color:#fff;font:900 12px var(--fc)}}
 @keyframes bateAsa{50%{background-image:url(img/fx/pato_2.webp)}}
 </style>
 </head>
@@ -793,7 +794,7 @@ button.quem::after{content:" ▾";opacity:.8}
     <div class="barra-tempo"><i id="barraTempo"></i></div>
     <div class="arena" id="arena">
       <button class="tigre-bt" id="tigre" aria-label="Tigrinho" tabindex="-1"></button>
-      <div class="patas"><button class="pata esq" data-lado="e" aria-label="Botão esquerdo"></button><button class="pata dir" data-lado="d" aria-label="Botão direito"></button></div>
+      <div class="patas"><button class="pata esq" data-lado="e" data-tecla="G" aria-label="Botão esquerdo (tecla G)"></button><button class="pata dir" data-lado="d" data-tecla="H" aria-label="Botão direito (tecla H)"></button></div>
       <div class="combo" id="combo"><img src="img/fx/combo.webp" alt="COMBO"><b id="comboX">x2</b></div>
       <div class="chamada" id="chamada">TOQUE PRA COMEÇAR!</div>
     </div>
@@ -1411,11 +1412,19 @@ async function salvaRodada(pts,token,t,m,s,pa){
 }
 const tg=$("tigre");
 /* só os dois botões contam; cada botão aceita um dedo por vez */
+const teclas={};
 document.querySelectorAll(".pata").forEach(bt=>{let dedo=null;
-  bt.addEventListener("pointerdown",e=>{e.preventDefault();if(dedo!==null)return;
-    dedo=e.pointerId;bt.classList.add("apertada");tg.classList.add("apertado");toque({clientX:e.clientX,clientY:e.clientY,lado:bt.dataset.lado})});
-  const solta=e=>{if(e.pointerId!==dedo)return;dedo=null;bt.classList.remove("apertada");tg.classList.remove("apertado")};
-  ["pointerup","pointercancel","pointerleave"].forEach(ev=>bt.addEventListener(ev,solta))});
+  const aperta=(id,x,y)=>{if(dedo!==null)return;dedo=id;bt.classList.add("apertada");tg.classList.add("apertado");toque({clientX:x,clientY:y,lado:bt.dataset.lado})};
+  const solta=id=>{if(id!==dedo)return;dedo=null;bt.classList.remove("apertada");tg.classList.remove("apertado")};
+  bt.addEventListener("pointerdown",e=>{e.preventDefault();aperta(e.pointerId,e.clientX,e.clientY)});
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>bt.addEventListener(ev,e=>solta(e.pointerId)));
+  // no computador: G = botão da esquerda, H = botão da direita (segurar a tecla não repete)
+  const r=()=>{const b=bt.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]};
+  teclas[bt.dataset.lado==="e"?"g":"h"]={down:()=>aperta("tecla",...r()),up:()=>solta("tecla")}});
+document.addEventListener("keydown",e=>{const t=teclas[(e.key||"").toLowerCase()];
+  if(!t||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!$("farm").classList.contains("on")||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||""))return;
+  e.preventDefault();t.down()});
+document.addEventListener("keyup",e=>{const t=teclas[(e.key||"").toLowerCase()];if(t)t.up()});
 
 $("btTentar").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
 $("btAura").onclick=async()=>{
