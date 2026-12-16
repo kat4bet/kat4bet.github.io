@@ -1378,9 +1378,8 @@ async function salvaRodada(pts,token,t,m){
   D.aura=Math.max(aura(),pts);salva();
 }
 const tg=$("tigre");
-/* a área inteira do tigre conta o toque (não só o desenho), e cada dedo conta separado */
-$("arena").addEventListener("pointerdown",e=>{if(e.target.closest(".moeda-bonus"))return;e.preventDefault();tg.classList.add("apertado");toque(e)});
-["pointerup","pointerleave","pointercancel"].forEach(ev=>$("arena").addEventListener(ev,()=>tg.classList.remove("apertado")));
+tg.addEventListener("pointerdown",e=>{e.preventDefault();tg.classList.add("apertado");toque(e)}); // só o tigre conta
+["pointerup","pointerleave","pointercancel"].forEach(ev=>tg.addEventListener(ev,()=>tg.classList.remove("apertado")));
 
 $("btTentar").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
 $("btAura").onclick=async()=>{
