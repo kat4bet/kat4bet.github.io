@@ -464,6 +464,8 @@ button.quem::after{content:" ▾";opacity:.8}
 .selo-mini em{font-style:normal}
 .lista li .v,.top3 li .v{min-width:46px;text-align:right}
 @media (max-width:359px){.selo-mini em{display:none}.selo-mini{padding:2px 3px}}
+#rank{overflow:hidden}#rank .coluna{flex:1;min-height:0}
+.card-rank{flex:1;min-height:0;overflow-y:auto;width:100%;overscroll-behavior:contain}
 .aviso-rank{font-size:12px;color:var(--txt2);text-align:center;margin-top:10px;line-height:1.4}
 .bilhetes{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%;margin-top:8px}
 .bilhete{position:relative;min-width:0;overflow:hidden;border-radius:8px;padding:5px 2px 4px;text-align:center;background:#1d0830ee;border:2px solid #8a3a9a;transition:border-color .3s,box-shadow .3s}
@@ -839,7 +841,7 @@ button.quem::after{content:" ▾";opacity:.8}
       <div class="ini-lbl">Sua posição</div>
       <div class="posicao" style="margin:2px 0"><b id="minhaPos">—</b><span class="subiu" id="subiu" style="display:none">▲ 0</span></div>
     </div>
-    <div class="card" style="margin-top:10px"><ol class="lista" id="listaRank"></ol></div>
+    <div class="card card-rank" id="cardRank" style="margin-top:10px"><ol class="lista" id="listaRank"></ol></div>
     <p class="aviso-rank">Vale a maior sorte 🍀 que você já enviou.</p>
   </div>
 </section>
@@ -1496,7 +1498,7 @@ function mostraRanking(antes,comSubiu){
   const d=antes-pos;$("subiu").style.display=comSubiu&&pos?"":"none";
   $("subiu").textContent=d>0?`▲ subiu ${d}`:"= manteve";$("subiu").className="subiu"+(d>0?"":" igual");
   const ol=$("listaRank");ol.innerHTML="";
-  const mostrar=l.slice(0,5);if(pos>5)mostrar.push(l[pos-1]);
+  const mostrar=l; // todo mundo, do 1º pra baixo; a lista rola dentro do card
   if(!mostrar.length)ol.innerHTML='<p class="top3-vazio">Ninguém enviou sorte ainda.</p>';
   mostrar.forEach(p=>{const i=l.indexOf(p)+1;const li=document.createElement("li");if(p.nick===D.nick)li.className="eu";
     li.innerHTML=`<span class="p">${i}</span><span class="n"></span>${seloMini(p.pts)}<span class="v">${fmt(p.pts)}</span>`;li.querySelector(".n").textContent=p.nick;ol.appendChild(li)});
