@@ -584,18 +584,16 @@ button.quem::after{content:" ▾";opacity:.8}
 .zoeira{font-size:11px;color:#fff;opacity:.6;text-align:center;margin-top:14px;text-shadow:0 1px 2px #000}
 .teste-burro{background:#ffcc33;color:#2a1240;font:900 12px Nunito,sans-serif;text-align:center;border-radius:10px;padding:5px 8px;margin-bottom:6px;letter-spacing:.5px}
 :root{color-scheme:dark}
-#farm .arena{flex-direction:column;justify-content:flex-start}
-#farm .arena #tigre{flex:1 1 auto;min-height:0;height:auto!important;max-height:300px;width:100%;pointer-events:none}
-.patas{display:flex;justify-content:space-between;width:100%;padding:0 2px;flex:0 0 auto}
-.pata{width:min(34vw,140px);aspect-ratio:300/235;background:center/contain no-repeat;border:0;filter:drop-shadow(0 6px 8px #0009);touch-action:none;transition:transform .05s}
-.pata.esq{background-image:url(img/fx/bt_esq.webp)}.pata.dir{background-image:url(img/fx/bt_dir.webp)}
-.pata.apertada{transform:translateY(4px) scale(.95);filter:drop-shadow(0 2px 3px #0009) brightness(1.15)}
-#farm .chamada{bottom:calc(min(34vw,140px)*235/300 + 4px)}
+#farm .arena #tigre{pointer-events:none}
+.patas{position:absolute;left:0;right:0;bottom:auto;top:min(calc(50% + min(50%,165px) - min(31vw,132px)*235/300*.85),calc(100% - 34px - min(31vw,132px)*235/300));display:flex;justify-content:space-between;padding:0 4%;pointer-events:none;z-index:4}
+.pata{pointer-events:auto;width:min(31vw,132px);aspect-ratio:300/235;background:url(img/fx/bt_esq.webp) center/contain no-repeat;border:0;filter:drop-shadow(0 6px 8px #0009);touch-action:none;-webkit-tap-highlight-color:transparent}
+.pata.apertada{background-image:url(img/fx/bt_dir.webp);transform:translateY(3px) scale(.96);filter:drop-shadow(0 2px 3px #0009)}
+#farm .chamada{top:min(calc(50% + min(50%,165px) + 26px),calc(100% - 30px))}
 .faixa-teste{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:50;background:#ffcc33;color:#2a1240;font:900 12px Nunito,sans-serif;padding:4px 10px;border-radius:0 0 10px 10px;white-space:nowrap}
 </style>
 </head>
 <body>
-<div class="faixa-teste">🧪 TESTE DOS BOTÕES · não salva nada</div>
+<link rel="preload" as="image" href="img/fx/bt_dir.webp"><div class="faixa-teste">🧪 TESTE DOS BOTÕES · não salva nada</div>
 <div class="cena ceu"></div><div class="cena cidade"></div><div class="cena chao"></div><div class="cena coqueiros"></div><div class="cena escurece"></div>
 <div class="grana" id="grana"></div>
 <div class="flash" id="flash"></div>
@@ -792,9 +790,9 @@ button.quem::after{content:" ▾";opacity:.8}
     <div class="barra-tempo"><i id="barraTempo"></i></div>
     <div class="arena" id="arena">
       <button class="tigre-bt" id="tigre" aria-label="Tigrinho" tabindex="-1"></button>
-      <div class="patas"><button class="pata esq" data-lado="e" aria-label="Botão rosa"></button><button class="pata dir" data-lado="d" aria-label="Botão azul"></button></div>
+      <div class="patas"><button class="pata esq" data-lado="e" aria-label="Botão esquerdo"></button><button class="pata dir" data-lado="d" aria-label="Botão direito"></button></div>
       <div class="combo" id="combo"><img src="img/fx/combo.webp" alt="COMBO"><b id="comboX">x2</b></div>
-      <div class="chamada" id="chamada">APERTE OS BOTÕES!</div>
+      <div class="chamada" id="chamada">TOQUE PRA COMEÇAR!</div>
     </div>
     <div class="top3"><div class="top3-tit">🏆 Top 3 de sorte</div><ol id="top3"></ol></div>
   </div>
@@ -1302,7 +1300,7 @@ function aura(){return D.aura||0}
 function montaFarm(){
   pedeToken();montaBilhetes();const t=aura();seloAtual="";atualizaSelo(t);
   $("ptsSessao").textContent="0";$("tempo").textContent=CONFIG.SEGUNDOS_FARM+"s";$("tempo").classList.remove("acabando");$("recordeFarm").textContent=fmt(aura());
-  $("barraTempo").style.transform="scaleX(1)";$("chamada").textContent="APERTE OS BOTÕES!";
+  $("barraTempo").style.transform="scaleX(1)";$("chamada").textContent="TOQUE PRA COMEÇAR!";
   pintaTop3();if(CONFIG.API_URL)pegaRanking().then(pintaTop3);
 }
 function pintaTop3(){
