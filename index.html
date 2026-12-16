@@ -870,7 +870,7 @@ button.quem::after{content:" ▾";opacity:.8}
   <div class="card" style="text-align:center">
     <h2 class="titulo">Farm de sorte</h2>
     <div class="explica-tempo"><b id="explicaSeg">15</b><span>segundos</span></div>
-    <p class="sub" style="font-size:18px;margin:6px 0 16px">👆👆 Um dedo em cada botão:<br><b style="color:var(--amarelo)">alterne esquerda e direita!</b><br><small style="font-size:14px;color:var(--txt2)">Apertar o mesmo botão seguido zera o combo. 🦆 Pegue o pato: +150!</small></p>
+    <p class="sub" style="font-size:18px;margin:6px 0 16px">👆👆 Um dedo em cada botão<br><b style="color:var(--amarelo)">o mais rápido que puder!</b><br><small style="font-size:14px;color:var(--txt2)">🦆 Pegue o pato: +150!</small></p>
     <button class="bt" id="btExplicaOk">BORA!</button>
   </div>
 </div>
@@ -1331,7 +1331,7 @@ function toque(e){
   const agora=Date.now();toquesSeg=toquesSeg.filter(t=>agora-t<1000);
   toquesSeg.push(agora); // sem trava por segundo: os dois botões (um dedo em cada) já limitam
   toquesRodada.push(Math.round(performance.now()-inicioRodada));const lado=(e&&e.lado)||"e";toquesLados+=lado;
-  streak=(lado!==ultimoLado&&agora-ultimoToque<450)?streak+1:1;ultimoLado=lado;ultimoToque=agora; // combo só alternando os botões
+  streak=agora-ultimoToque<450?streak+1:1;ultimoLado=lado;ultimoToque=agora; // combo como antes: toques seguidos (os botões limitam a 2 dedos)
   const burro=TESTE_BURRO||ehBurro(); // burro: cada toque vale 1
   const mult=burro?1:streak>=40?4:streak>=25?3:streak>=10?2:1;
   const sorte=!burro&&Math.random()<.04;const v=(sorte?10:1)*mult;

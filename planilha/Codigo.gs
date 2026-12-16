@@ -276,8 +276,7 @@ function analisaRodada(nick, pts, t, m, burro, lados, patosEnv) {
   // sem limite de toques por segundo: com os dois botões (um dedo em cada) o combo só sobe alternando
   // recalcula o combo: x2 a partir de 10 toques seguidos, x3 a partir de 25, x4 a partir de 40
   // (margem de alguns ms pra diferença de relógio do celular)
-  // com os dois botões, o combo só sobe alternando esquerda/direita (lados = 'e'/'d' de cada toque)
-  const L = typeof lados === 'string' && lados.length >= t.length ? lados.slice(0, t.length) : null;
+  const L = null; // combo como antes: só o tempo entre os toques (os lados ficam guardados só como informação)
   const somaCombo = lim => { let st = 0, pv = -1e9, b = 0; t.forEach((x, i) => { const alterna = !L || i === 0 || L[i] !== L[i - 1]; st = (alterna && x - pv < lim) ? st + 1 : 1; pv = x; b += st >= 40 ? 4 : st >= 25 ? 3 : st >= 10 ? 2 : 1; }); return b; };
   const baseMin = somaCombo(440), baseMax = somaCombo(460), base = somaCombo(450);
   // Burro (fora do bolão): cada toque vale 1, sem combo, sem x10 e sem trevos
