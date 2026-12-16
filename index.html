@@ -583,9 +583,20 @@ button.quem::after{content:" ▾";opacity:.8}
 .zoeira{font-size:11px;color:#fff;opacity:.6;text-align:center;margin-top:14px;text-shadow:0 1px 2px #000}
 .teste-burro{background:#ffcc33;color:#2a1240;font:900 12px Nunito,sans-serif;text-align:center;border-radius:10px;padding:5px 8px;margin-bottom:6px;letter-spacing:.5px}
 :root{color-scheme:dark}
+/* farm: dois botões (um dedo em cada) e o pato da sorte */
+#farm .arena #tigre{pointer-events:none;position:relative;top:-30px}
+.patas{position:absolute;left:0;right:0;bottom:auto;top:min(calc(50% + min(50%,165px) - min(31vw,132px)*235/300*.85),calc(100% - 34px - min(31vw,132px)*235/300));display:flex;justify-content:space-between;padding:0 4%;pointer-events:none;z-index:4}
+.pata{pointer-events:auto;width:min(31vw,132px);aspect-ratio:300/235;background:url(img/fx/bt_esq.webp) center/contain no-repeat;border:0;filter:drop-shadow(0 6px 8px #0009);touch-action:none;-webkit-tap-highlight-color:transparent}
+.pata.apertada{background-image:url(img/fx/bt_dir.webp);transform:translateY(3px) scale(.96);filter:drop-shadow(0 2px 3px #0009)}
+#farm .chamada{top:min(calc(50% + min(50%,165px) + 26px),calc(100% - 30px))}
+.pato{position:absolute;left:-200px;top:0;width:min(30vw,120px);aspect-ratio:260/164;z-index:6;pointer-events:none;background:url(img/fx/pato_1.webp) center/contain no-repeat;animation:bateAsa .18s steps(1) infinite;will-change:left,top}
+.pato.volta{transform:scaleX(-1)}
+.pato i{position:absolute;left:40%;top:16%;width:58%;height:72%;pointer-events:auto;touch-action:none}
+@keyframes bateAsa{50%{background-image:url(img/fx/pato_2.webp)}}
 </style>
 </head>
 <body>
+<link rel="preload" as="image" href="img/fx/bt_dir.webp"><link rel="preload" as="image" href="img/fx/pato_1.webp"><link rel="preload" as="image" href="img/fx/pato_2.webp">
 <div class="cena ceu"></div><div class="cena cidade"></div><div class="cena chao"></div><div class="cena coqueiros"></div><div class="cena escurece"></div>
 <div class="grana" id="grana"></div>
 <div class="flash" id="flash"></div>
@@ -781,7 +792,8 @@ button.quem::after{content:" ▾";opacity:.8}
     </div>
     <div class="barra-tempo"><i id="barraTempo"></i></div>
     <div class="arena" id="arena">
-      <button class="tigre-bt" id="tigre" aria-label="Tocar no tigrinho"></button>
+      <button class="tigre-bt" id="tigre" aria-label="Tigrinho" tabindex="-1"></button>
+      <div class="patas"><button class="pata esq" data-lado="e" aria-label="Botão esquerdo"></button><button class="pata dir" data-lado="d" aria-label="Botão direito"></button></div>
       <div class="combo" id="combo"><img src="img/fx/combo.webp" alt="COMBO"><b id="comboX">x2</b></div>
       <div class="chamada" id="chamada">TOQUE PRA COMEÇAR!</div>
     </div>
@@ -858,7 +870,7 @@ button.quem::after{content:" ▾";opacity:.8}
   <div class="card" style="text-align:center">
     <h2 class="titulo">Farm de sorte</h2>
     <div class="explica-tempo"><b id="explicaSeg">15</b><span>segundos</span></div>
-    <p class="sub" style="font-size:18px;margin:6px 0 16px">👆 Toque no tigrinho<br><b style="color:var(--amarelo)">o mais rápido que puder!</b></p>
+    <p class="sub" style="font-size:18px;margin:6px 0 16px">👆👆 Um dedo em cada botão:<br><b style="color:var(--amarelo)">alterne esquerda e direita!</b><br><small style="font-size:14px;color:var(--txt2)">Apertar o mesmo botão seguido zera o combo. 🦆 Pegue o pato: +150!</small></p>
     <button class="bt" id="btExplicaOk">BORA!</button>
   </div>
 </div>
@@ -1254,7 +1266,7 @@ const MAX_RODADA=1999; // igual ao limite da planilha
    e a Banca vê tudo. Sorte de verdade é a da Mega da Virada. Bora tocar no tigrinho! */
 let toquesRodada=[],moedasPegas=0,inicioRodada=0,tokenPronto=null,pedindoToken=false;
 function pedeToken(){if(tokenPronto||pedindoToken||!CONFIG.API_URL||!D.nick)return;pedindoToken=true;api("iniciaFarm",{}).then(r=>{pedindoToken=false;if(r&&r.ok)tokenPronto=r.token})}
-let tokenRodada=null,rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
+let ultimoLado=null,toquesLados="",tokenRodada=null,rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
 /* 10 níveis de sorte: [classe, nome, nome curto, ícone, a partir de] */
 const NIVEIS=[
   ["congelado","Zika do grupo","Zika","nivel_1",0],
@@ -1299,12 +1311,12 @@ function pintaTop3(){
   l.forEach((p,i)=>{const li=document.createElement("li");if(p.nick===D.nick)li.className="eu";li.innerHTML=`<span class="p">${i+1}</span><span class="n"></span>${seloMini(p.pts)}<span class="v">${fmt(p.pts)} 🍀</span>`;li.querySelector(".n").textContent=p.nick;ol.appendChild(li)});
 }
 function comeca(){
-  rodando=true;ptsSessao=0;streak=0;toquesSeg=[];seloAtual="";atualizaSelo(0);
+  rodando=true;ptsSessao=0;streak=0;ultimoLado=null;toquesLados="";toquesSeg=[];seloAtual="";atualizaSelo(0);
   toquesRodada=[];moedasPegas=0;inicioRodada=performance.now();
   // usa o "ingresso" pedido antes (a planilha pode demorar a responder); se não tiver, pede agora
   tokenRodada=tokenPronto;tokenPronto=null;if(!tokenRodada&&CONFIG.API_URL)api("iniciaFarm",{}).then(r=>{if(r&&r.ok&&!tokenRodada)tokenRodada=r.token});
   fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="CLICK! CLICK! CLICK!";$("nav").classList.add("travada");
-  tick();agendaBonus();
+  tick();agendaBonus();agendaPatos();
 }
 function tick(){
   const rest=Math.max(0,fim-performance.now());
@@ -1319,8 +1331,8 @@ function toque(e){
   if(!rodando){if(podeComecar&&!$("ranking").classList.contains("on")&&!$("explicaFarm").classList.contains("on"))comeca();else return}
   const agora=Date.now();toquesSeg=toquesSeg.filter(t=>agora-t<1000);
   if(toquesSeg.length>=CONFIG.MAX_TOQUES_SEG)return;toquesSeg.push(agora);
-  toquesRodada.push(Math.round(performance.now()-inicioRodada));
-  streak=agora-ultimoToque<450?streak+1:1;ultimoToque=agora;
+  toquesRodada.push(Math.round(performance.now()-inicioRodada));const lado=(e&&e.lado)||"e";toquesLados+=lado;
+  streak=(lado!==ultimoLado&&agora-ultimoToque<450)?streak+1:1;ultimoLado=lado;ultimoToque=agora; // combo só alternando os botões
   const burro=TESTE_BURRO||ehBurro(); // burro: cada toque vale 1
   const mult=burro?1:streak>=40?4:streak>=25?3:streak>=10?2:1;
   const sorte=!burro&&Math.random()<.04;const v=(sorte?10:1)*mult;
@@ -1330,6 +1342,26 @@ function toque(e){
   if(sorte||mult>=3||Math.random()<.35)brilho(x+14,y+30,sorte?140:mult>=3?100:60);
   if(mult>1){$("comboX").textContent="x"+mult;$("combo").classList.add("on")}
   som(sorte?1200:420+mult*90,.035);if(sorte)vibra(25);
+}
+/* 🦆 pato da sorte: 2 por rodada, em hora, altura e lado sorteados; rápido; só o corpo vale o toque (+150) */
+let patoTimers=[],patosPegos=0;
+function agendaPatos(){patoTimers.forEach(clearTimeout);patoTimers=[];patosPegos=0;
+  if(!rodando||TESTE_BURRO||ehBurro())return;
+  const dur=CONFIG.SEGUNDOS_FARM*1000;let t1,t2;
+  do{t1=800+Math.random()*(dur-2000);t2=800+Math.random()*(dur-2000)}while(Math.abs(t1-t2)<1500);
+  [t1,t2].forEach(t=>patoTimers.push(setTimeout(soltaPato,t)));}
+function soltaPato(){if(!rodando)return;
+  const a=$("arena"),W=a.clientWidth,H=a.clientHeight,p=document.createElement("div");
+  p.className="pato";const volta=Math.random()<.5;if(volta)p.classList.add("volta");
+  const hit=document.createElement("i");p.appendChild(hit);a.appendChild(p);
+  const pw=p.offsetWidth,ph=p.offsetHeight,yA=Math.random()*(H*.8-ph),yB=Math.random()*(H*.8-ph),amp=8+Math.random()*18,dur=780+Math.random()*280,ini=performance.now();
+  let vivo=true;
+  const anda=agora=>{if(!vivo||!p.isConnected)return;const k=(agora-ini)/dur;if(k>=1){p.remove();return}
+    const x=volta?W-(W+pw)*k:-pw+(W+pw)*k;p.style.left=x+"px";p.style.top=(yA+(yB-yA)*k+Math.sin(k*Math.PI*3)*amp)+"px";requestAnimationFrame(anda)};
+  requestAnimationFrame(anda);
+  hit.addEventListener("pointerdown",ev=>{ev.stopPropagation();ev.preventDefault();if(!vivo||!rodando)return;vivo=false;patosPegos++;
+    ptsSessao=Math.min(MAX_RODADA,ptsSessao+150);$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);
+    const r=a.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;flutua("+150",x-30,y-20,true);brilho(x,y,170);som(1400,.08);vibra([30,40,30]);p.remove()});
 }
 function agendaBonus(){clearTimeout(bonusTimer);if(!rodando||TESTE_BURRO||ehBurro())return;bonusTimer=setTimeout(()=>{if(!rodando)return;
   const m=document.createElement("button");m.className="moeda-bonus";m.innerHTML="<span>+50</span>";const a=$("arena");
@@ -1353,7 +1385,7 @@ function contaGanho(total,ms){ // número subindo enquanto espera
     if(f<1)requestAnimationFrame(passo)};requestAnimationFrame(passo)}
 function termina(){
   rodando=false;$("nav").classList.remove("travada");clearTimeout(bonusTimer);cancelAnimationFrame(raf);$("combo").classList.remove("on");
-  document.querySelectorAll(".moeda-bonus").forEach(m=>m.remove());
+  document.querySelectorAll(".moeda-bonus,.pato").forEach(m=>m.remove());patoTimers.forEach(clearTimeout);
   som(220,.3,"sawtooth",.07);vibra([40,60,40]);
   $("ganho").textContent="+0";
   const r=aura();
@@ -1361,7 +1393,7 @@ function termina(){
   antesRodada=posicao();
   if(TESTE_BURRO){tokenRodada=null;$("recorde").textContent="🐴 Modo teste do Burro: essa rodada não foi salva.";abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS);contaGanho(ptsSessao,CONFIG.TRAVA_FIM_MS*.8);return}
   D.aura=Math.max(aura(),ptsSessao);salva(); // já aparece no ranking enquanto a planilha salva
-  const salvando=salvaRodada(ptsSessao,tokenRodada,toquesRodada.slice(),moedasPegas);tokenRodada=null;
+  const salvando=salvaRodada(ptsSessao,tokenRodada,toquesRodada.slice(),moedasPegas,toquesLados,patosPegos);tokenRodada=null;
   salvando.then(pedeToken);
   abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS,salvando);contaGanho(ptsSessao,CONFIG.TRAVA_FIM_MS*.8);
 }
@@ -1369,18 +1401,22 @@ function termina(){
 /* 🐯 Pensando em burlar nosso ranking? O Tigrinho anota tudo na planilha:
    quem, quando e quanto. A Banca tá de olho. */
 let antesRodada=0;
-async function salvaRodada(pts,token,t,m){
+async function salvaRodada(pts,token,t,m,s,pa){
   if(CONFIG.API_URL){
     if(!token){$("recorde").textContent="Essa rodada não foi salva (sem internet no começo). Jogue de novo.";return}
-    const r=await api("farm",{pts,token,t,m});
+    const r=await api("farm",{pts,token,t,m,s,pa});
     if(r&&!r.ok){$("recorde").textContent=r.erro;return}
-    if(!r&&(!D.pendente||pts>D.pendente.pts))D.pendente={pts,token,t,m}; // sem internet: reenvia depois (fica a melhor)
+    if(!r&&(!D.pendente||pts>D.pendente.pts))D.pendente={pts,token,t,m,s,pa}; // sem internet: reenvia depois (fica a melhor)
   }
   D.aura=Math.max(aura(),pts);salva();
 }
 const tg=$("tigre");
-tg.addEventListener("pointerdown",e=>{e.preventDefault();tg.classList.add("apertado");toque(e)}); // só o tigre conta
-["pointerup","pointerleave","pointercancel"].forEach(ev=>tg.addEventListener(ev,()=>tg.classList.remove("apertado")));
+/* só os dois botões contam; cada botão aceita um dedo por vez */
+document.querySelectorAll(".pata").forEach(bt=>{let dedo=null;
+  bt.addEventListener("pointerdown",e=>{e.preventDefault();if(dedo!==null)return;
+    dedo=e.pointerId;bt.classList.add("apertada");tg.classList.add("apertado");toque({clientX:e.clientX,clientY:e.clientY,lado:bt.dataset.lado})});
+  const solta=e=>{if(e.pointerId!==dedo)return;dedo=null;bt.classList.remove("apertada");tg.classList.remove("apertado")};
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>bt.addEventListener(ev,solta))});
 
 $("btTentar").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
 $("btAura").onclick=async()=>{

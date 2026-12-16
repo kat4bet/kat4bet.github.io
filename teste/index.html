@@ -1349,16 +1349,17 @@ function toque(e){
 let patoTimers=[],patosPegos=0;
 function agendaPatos(){patoTimers.forEach(clearTimeout);patoTimers=[];patosPegos=0;
   if(!rodando||TESTE_BURRO||ehBurro())return;
-  const t1=1500+Math.random()*5000,t2=8000+Math.random()*4800;
+  const dur=CONFIG.SEGUNDOS_FARM*1000;let t1,t2;
+  do{t1=800+Math.random()*(dur-2000);t2=800+Math.random()*(dur-2000)}while(Math.abs(t1-t2)<1500);
   [t1,t2].forEach(t=>patoTimers.push(setTimeout(soltaPato,t)));}
 function soltaPato(){if(!rodando)return;
   const a=$("arena"),W=a.clientWidth,H=a.clientHeight,p=document.createElement("div");
   p.className="pato";const volta=Math.random()<.5;if(volta)p.classList.add("volta");
   const hit=document.createElement("i");p.appendChild(hit);a.appendChild(p);
-  const pw=p.offsetWidth,y0=H*(.04+Math.random()*.42),amp=10+Math.random()*16,dur=800+Math.random()*250,ini=performance.now();
+  const pw=p.offsetWidth,ph=p.offsetHeight,yA=Math.random()*(H*.8-ph),yB=Math.random()*(H*.8-ph),amp=8+Math.random()*18,dur=780+Math.random()*280,ini=performance.now();
   let vivo=true;
   const anda=agora=>{if(!vivo||!p.isConnected)return;const k=(agora-ini)/dur;if(k>=1){p.remove();return}
-    const x=volta?W-(W+pw)*k:-pw+(W+pw)*k;p.style.left=x+"px";p.style.top=(y0+Math.sin(k*Math.PI*3)*amp)+"px";requestAnimationFrame(anda)};
+    const x=volta?W-(W+pw)*k:-pw+(W+pw)*k;p.style.left=x+"px";p.style.top=(yA+(yB-yA)*k+Math.sin(k*Math.PI*3)*amp)+"px";requestAnimationFrame(anda)};
   requestAnimationFrame(anda);
   hit.addEventListener("pointerdown",ev=>{ev.stopPropagation();ev.preventDefault();if(!vivo||!rodando)return;vivo=false;patosPegos++;
     ptsSessao=Math.min(MAX_RODADA,ptsSessao+150);$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);

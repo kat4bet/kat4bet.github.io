@@ -289,7 +289,7 @@ const MAX_RODADAS_HORA = 60;  // mais rodadas que isso numa hora fica marcado
  * Confere uma rodada do farm a partir dos toques que o app mandou.
  * Devolve os motivos de suspeita e se a rodada é impossível (essa não conta no ranking).
  */
-function analisaRodada(nick, pts, t, m, burro) {
+function analisaRodada(nick, pts, t, m, burro, lados, patosEnv) {
   const motivos = []; let impossivel = false;
   const marca = (txt, grave) => { motivos.push(txt); if (grave) impossivel = true; };
   const hora = CacheService.getScriptCache(), kh = 'r:' + chave(nick), n = Number(hora.get(kh) || 0) + 1;
@@ -303,19 +303,24 @@ function analisaRodada(nick, pts, t, m, burro) {
   for (let i = 14; i < t.length; i++) if (t[i] - t[i - 14] < 980) { marca('mais de 14 toques por segundo', true); break; }
   // recalcula o combo: x2 a partir de 10 toques seguidos, x3 a partir de 25, x4 a partir de 40
   // (margem de alguns ms pra diferença de relógio do celular)
-  const somaCombo = lim => { let st = 0, pv = -1e9, b = 0; t.forEach(x => { st = x - pv < lim ? st + 1 : 1; pv = x; b += st >= 40 ? 4 : st >= 25 ? 3 : st >= 10 ? 2 : 1; }); return b; };
+  // com os dois botões, o combo só sobe alternando esquerda/direita (lados = 'e'/'d' de cada toque)
+  const L = typeof lados === 'string' && lados.length >= t.length ? lados.slice(0, t.length) : null;
+  const somaCombo = lim => { let st = 0, pv = -1e9, b = 0; t.forEach((x, i) => { const alterna = !L || i === 0 || L[i] !== L[i - 1]; st = (alterna && x - pv < lim) ? st + 1 : 1; pv = x; b += st >= 40 ? 4 : st >= 25 ? 3 : st >= 10 ? 2 : 1; }); return b; };
   const baseMin = somaCombo(440), baseMax = somaCombo(460), base = somaCombo(450);
   // Burro (fora do bolão): cada toque vale 1, sem combo, sem x10 e sem trevos
   if (burro) {
     if (Number(m) > 0) marca('burro pegou trevo (não existe pra ele)', true);
+    if (Number(patosEnv) > 0) marca('burro pegou pato (não existe pra ele)', true);
     if (pts > t.length) marca('burro com sorte maior que os toques (' + pts + ' em ' + t.length + ')', true);
     return { toques: t.length, motivos, impossivel };
   }
   const moedas = Math.max(0, Math.round(Number(m) || 0));
   if (moedas > 9) marca(moedas + ' moedas bônus (máx. 9)', true);
-  if (pts > Math.min(MAX_SORTE, baseMax * 10 + moedas * 50)) marca('sorte maior que os toques permitem', true);
+  const patos = Math.max(0, Math.round(Number(patosEnv) || 0));
+  if (patos > 2) marca(patos + ' patos (máx. 2)', true);
+  if (pts > Math.min(MAX_SORTE, baseMax * 10 + moedas * 50 + patos * 150)) marca('sorte maior que os toques permitem', true);
   else if (pts < Math.min(MAX_SORTE, baseMin)) marca('sorte menor que os toques', true);
-  const x10 = (pts - baseMin - moedas * 50) / (9 * baseMax / t.length);
+  const x10 = (pts - baseMin - moedas * 50 - patos * 150) / (9 * baseMax / t.length);
   // a sorte x10 sai em 4% dos toques; bem acima disso é estatisticamente impossível
   const esperado = t.length * 0.04, limiteX10 = esperado + 5 * Math.sqrt(esperado * 0.96) + 2;
   if (x10 > limiteX10) marca('sorte x10 demais (' + Math.round(x10) + ' em ' + t.length + ' toques, o normal é ' + Math.round(esperado) + ')', true);
@@ -619,7 +624,7 @@ function processa(p) {
         const agora = Date.now();
         if (ultimas.some(l => chave(l[1]) === chave(a.nick) && Number(l[3]) === pts && agora - new Date(l[0]).getTime() < 20000)) return resposta({ ok: true, repetido: true });
       }
-      const an = analisaRodada(a.nick, pts, p.t, p.m, ehBurroNaPlanilha(a.nick));
+      const an = analisaRodada(a.nick, pts, p.t, p.m, ehBurroNaPlanilha(a.nick), p.s, p.pa);
       const obs = an.motivos.length ? (an.impossivel ? '❌ NÃO CONTA: ' : '⚠️ ') + an.motivos.join('; ') : '';
       sh.appendRow([new Date(), seguro(a.nick), seguro(j.dados[1]), pts, an.toques, obs]);
       if (obs) sh.getRange(sh.getLastRow(), 1, 1, ABAS.Sortes.length).setBackground(an.impossivel ? '#f4b4b4' : '#fff0b3');
