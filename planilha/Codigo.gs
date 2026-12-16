@@ -157,33 +157,6 @@ function editaJogo(a, p) {
   return { ok: true };
 }
 
-/**
- * Rode UMA vez pelo editor depois de colar este script.
- * Refaz a "Maior sorte" de cada jogador só com as rodadas das linhas 2 até ULTIMA_LINHA_BOA da aba Sortes
- * (ignora as linhas ❌ NÃO CONTA). As linhas depois disso ficam cinza e não contam.
- * Os celulares pegam o valor novo da planilha na próxima vez que abrirem o app.
- */
-const ULTIMA_LINHA_BOA = 171;
-function recalcularMaiorSorte() {
-  const so = aba('Sortes'), ult = so.getLastRow();
-  const linhas = so.getRange(2, 1, Math.max(0, Math.min(ult, ULTIMA_LINHA_BOA) - 1), 6).getValues();
-  const melhor = {};
-  linhas.forEach(l => {
-    if (!l[1] || String(l[5]).indexOf('❌') === 0) return;
-    const k = chave(l[1]), pts = Number(l[3]) || 0;
-    if (!melhor[k] || pts > melhor[k].pts) melhor[k] = { pts: pts, em: l[0] };
-  });
-  const sh = aba('Jogadores'), d = sh.getDataRange().getValues();
-  for (let i = 1; i < d.length; i++) {
-    if (!d[i][0] || d[i][COL_TITULAR - 1]) continue; // pula linhas de pacote extra
-    const m = melhor[chave(d[i][0])];
-    sh.getRange(i + 1, 5, 1, 2).setValues([[m ? m.pts : '', m ? m.em : '']]);
-  }
-  if (ult > ULTIMA_LINHA_BOA) so.getRange(ULTIMA_LINHA_BOA + 1, 1, ult - ULTIMA_LINHA_BOA, ABAS.Sortes.length).setBackground('#d9d9d9');
-  PropertiesService.getScriptProperties().setProperty('recalcSorte', String(Date.now()));
-  Logger.log('Maior sorte recalculada para ' + Object.keys(melhor).length + ' jogadores.');
-}
-
 /** Só a pessoa do e-mail na Config B10 pode marcar Pago/Recusado pelo app. */
 function podeConfirmar(nick) {
   const j = acharJogador(nick), c = lerConfig();
@@ -428,7 +401,7 @@ function dadosDoJogador(nick) {
   const jg = jogosFormatados(j.dados[0], 1);
   const cotas = cotasExtras(j.dados[0]).map(c => { const cj = jogosFormatados(j.dados[0], c.n); return { n: c.n, nome: c.dados[1], jogos: cj, pacote: pacoteDaLinha(c.dados, cj.length), pagamento: String(c.dados[COL_PAG - 1] || 'Pendente') }; });
   const rem = j.dados[COL_REMOVIDO - 1];
-  return { nick: j.dados[0], recalc: PropertiesService.getScriptProperties().getProperty('recalcSorte') || null, removido: rem instanceof Date ? rem.getTime() : null, jogos: jg, pacote: pacoteDaLinha(j.dados, jg.length), aura: Number(j.dados[4]) || 0, pagamento: String(j.dados[COL_PAG - 1] || 'Pendente'), cotas: cotas };
+  return { nick: j.dados[0], removido: rem instanceof Date ? rem.getTime() : null, jogos: jg, pacote: pacoteDaLinha(j.dados, jg.length), aura: melhoresSortes()[chave(j.dados[0])] || 0, pagamento: String(j.dados[COL_PAG - 1] || 'Pendente'), cotas: cotas };
 }
 function acharJogador(nick) {
   const sh = aba('Jogadores');
@@ -627,10 +600,11 @@ function processa(p) {
       const an = analisaRodada(a.nick, pts, p.t, p.m, ehBurroNaPlanilha(a.nick), p.s, p.pa);
       const obs = an.motivos.length ? (an.impossivel ? '❌ NÃO CONTA: ' : '⚠️ ') + an.motivos.join('; ') : '';
       sh.appendRow([new Date(), seguro(a.nick), seguro(j.dados[1]), pts, an.toques, obs]);
+      CacheService.getScriptCache().remove('melhores');
       if (obs) sh.getRange(sh.getLastRow(), 1, 1, ABAS.Sortes.length).setBackground(an.impossivel ? '#f4b4b4' : '#fff0b3');
       // rodada impossível fica registrada, mas não entra no ranking (o app não avisa, pra não ensinar o espertinho)
       if (!an.impossivel && pts > (Number(j.dados[4]) || 0)) {
-        aba('Jogadores').getRange(j.linha, 5, 1, 2).setValues([[pts, new Date()]]);
+        aba('Jogadores').getRange(j.linha, 5, 1, 2).setValues([[pts, new Date()]]); // só informação: o ranking vem da aba Sortes
       }
       return resposta({ ok: true });
     }
@@ -639,9 +613,29 @@ function processa(p) {
   }
 }
 
+/**
+ * A maior sorte de cada jogador vem direto da aba Sortes: a melhor rodada válida.
+ * Não contam as linhas ❌ NÃO CONTA nem as linhas pintadas de cinza. Apagou ou pintou de cinza → o ranking muda sozinho.
+ */
+const CINZA = '#d9d9d9';
+function melhoresSortes() {
+  const cache = CacheService.getScriptCache(), c = cache.get('melhores');
+  if (c) return JSON.parse(c);
+  const sh = aba('Sortes'), n = sh.getLastRow() - 1, melhor = {};
+  if (n > 0) {
+    const v = sh.getRange(2, 1, n, 6).getValues(), cor = sh.getRange(2, 1, n, 1).getBackgrounds();
+    v.forEach((l, i) => {
+      if (!l[1] || String(l[5]).indexOf('❌') === 0 || String(cor[i][0]).toLowerCase() === CINZA) return;
+      const k = chave(l[1]), pts = Number(l[3]) || 0;
+      if (!melhor[k] || pts > melhor[k]) melhor[k] = pts;
+    });
+  }
+  try { cache.put('melhores', JSON.stringify(melhor), 20); } catch (e) {}
+  return melhor;
+}
 function ranking() {
-  const dados = aba('Jogadores').getDataRange().getValues().slice(1);
-  const r = dados.filter(l => !l[COL_TITULAR - 1] && Number(l[4]) > 0).map(l => ({ nick: l[0], pts: Number(l[4]) }));
+  const dados = aba('Jogadores').getDataRange().getValues().slice(1), melhor = melhoresSortes();
+  const r = dados.filter(l => l[0] && !l[COL_TITULAR - 1] && (melhor[chave(l[0])] || 0) > 0).map(l => ({ nick: l[0], pts: melhor[chave(l[0])] }));
   r.sort((x, y) => y.pts - x.pts);
   return { ok: true, ranking: r };
 }

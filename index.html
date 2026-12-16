@@ -1062,8 +1062,7 @@ function entrou(r,pinHash,nome){
   if(D.nick&&D.nick.toLowerCase()!==(r.nick||"").toLowerCase()){D={introVista:1}}
   if(r.removido&&r.removido!==D.removidoVisto){D.removidoVisto=r.removido;D.jogos=r.jogos||[];D.pacote=r.pacote||""}
   if(r.jogos&&r.jogos.length>=(D.jogos||[]).length)D.jogos=r.jogos;
-  if(r.recalc&&r.recalc!==D.recalcVisto){D.recalcVisto=r.recalc;D.aura=Number(r.aura)||0;delete D.pendente;salva()} // a Banca recalculou o ranking: vale o número da planilha
-  if(r.aura!=null&&r.aura>0)D.aura=Math.max(D.aura||0,r.aura);
+  if(r.aura!=null&&!D.pendente&&Number(r.aura)!==Number(D.aura||0)){D.aura=Number(r.aura)||0;salva()} // vale o número da planilha (a Banca pode ter apagado rodadas)
   D.nick=r.nick;D.nome=nome||r.nome||D.nome;D.pinHash=pinHash;D.hv=2;D.banca=!!r.banca;if(r.pagamento)D.pagamento=r.pagamento;if(r.pacote)D.pacote=r.pacote;juntaCotas(r.cotas);salva();
   fecha("login");fecha("esqueci");som(880,.1);proximaTela();
 }
@@ -1799,7 +1798,7 @@ async function sincroniza(){
     if(!r||!r.ok)return;
     if(!!r.banca!==!!D.banca){D.banca=!!r.banca;salva()}
     if(r.removido&&r.removido!==D.removidoVisto){D.removidoVisto=r.removido;D.jogos=r.jogos||[];D.pacote=r.pacote||"";salva()} // pacote removido em outro aparelho
-    if(r.recalc&&r.recalc!==D.recalcVisto){D.recalcVisto=r.recalc;D.aura=Number(r.aura)||0;delete D.pendente;salva()} // a Banca recalculou o ranking: vale o número da planilha
+    if(r.aura!=null&&!D.pendente&&Number(r.aura)!==Number(D.aura||0)){D.aura=Number(r.aura)||0;salva()} // vale o número da planilha (a Banca pode ter apagado rodadas)
     if(r.pacote&&r.pacote!==D.pacote){D.pacote=r.pacote;salva()}
     if(r.pagamento&&r.pagamento!==D.pagamento){D.pagamento=r.pagamento;salva();atualizaPagStatus()}
     const naPlanilha=(r.jogos||[]).length,locais=D.jogos||[];
