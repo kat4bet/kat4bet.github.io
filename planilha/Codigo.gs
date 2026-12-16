@@ -280,7 +280,7 @@ function limpaNick(n) { return String(n || '').trim().replace(/\s+/g, ' ').slice
 function nickValido(n) { return /^[\p{L}\p{N}][\p{L}\p{N} _.\-]{2,15}$/u.test(n); }
 /** Impede que um texto vire fórmula na planilha (=, +, -, @ no começo). */
 function seguro(v) { v = String(v == null ? '' : v); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; }
-const MAX_SORTE = 1999;      // máximo aceito numa rodada de 15 s
+const MAX_SORTE = Infinity;  // sem teto de sorte por rodada (a conta dos toques, combos, trevos e patos já barra o impossível)
 const MIN_RODADA_MS = 14000; // a rodada tem que ter durado de verdade
 const LIMITE_HUMANO = 1700;   // acima disso a rodada fica marcada pra Banca conferir
 const MAX_RODADAS_HORA = 60;  // mais rodadas que isso numa hora fica marcado
