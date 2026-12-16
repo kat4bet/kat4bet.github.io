@@ -590,10 +590,14 @@ button.quem::after{content:" ▾";opacity:.8}
 .pata.apertada{background-image:url(img/fx/bt_dir.webp);transform:translateY(3px) scale(.96);filter:drop-shadow(0 2px 3px #0009)}
 #farm .chamada{top:min(calc(50% + min(50%,165px) + 26px),calc(100% - 30px))}
 .faixa-teste{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:50;background:#ffcc33;color:#2a1240;font:900 12px Nunito,sans-serif;padding:4px 10px;border-radius:0 0 10px 10px;white-space:nowrap}
+.pato{position:absolute;left:-200px;top:0;width:min(30vw,120px);aspect-ratio:260/164;z-index:6;pointer-events:none;background:url(img/fx/pato_1.webp) center/contain no-repeat;animation:bateAsa .18s steps(1) infinite;will-change:left,top}
+.pato.volta{transform:scaleX(-1)}
+.pato i{position:absolute;left:40%;top:16%;width:58%;height:72%;pointer-events:auto;touch-action:none}
+@keyframes bateAsa{50%{background-image:url(img/fx/pato_2.webp)}}
 </style>
 </head>
 <body>
-<link rel="preload" as="image" href="img/fx/bt_dir.webp"><div class="faixa-teste">🧪 TESTE DOS BOTÕES · não salva nada</div>
+<link rel="preload" as="image" href="img/fx/bt_dir.webp"><link rel="preload" as="image" href="img/fx/pato_1.webp"><link rel="preload" as="image" href="img/fx/pato_2.webp"><div class="faixa-teste">🧪 TESTE DOS BOTÕES · não salva nada</div>
 <div class="cena ceu"></div><div class="cena cidade"></div><div class="cena chao"></div><div class="cena coqueiros"></div><div class="cena escurece"></div>
 <div class="grana" id="grana"></div>
 <div class="flash" id="flash"></div>
@@ -1314,7 +1318,7 @@ function comeca(){
   // usa o "ingresso" pedido antes (a planilha pode demorar a responder); se não tiver, pede agora
   tokenRodada=tokenPronto;tokenPronto=null;if(!tokenRodada&&CONFIG.API_URL)api("iniciaFarm",{}).then(r=>{if(r&&r.ok&&!tokenRodada)tokenRodada=r.token});
   fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="CLICK! CLICK! CLICK!";$("nav").classList.add("travada");
-  tick();agendaBonus();
+  tick();agendaBonus();agendaPatos();
 }
 function tick(){
   const rest=Math.max(0,fim-performance.now());
@@ -1341,6 +1345,25 @@ function toque(e){
   if(mult>1){$("comboX").textContent="x"+mult;$("combo").classList.add("on")}
   som(sorte?1200:420+mult*90,.035);if(sorte)vibra(25);
 }
+/* 🦆 pato da sorte: passa 2 vezes por rodada, rápido, em hora e altura sorteadas. Só o corpo dele vale o toque. */
+let patoTimers=[],patosPegos=0;
+function agendaPatos(){patoTimers.forEach(clearTimeout);patoTimers=[];patosPegos=0;
+  if(!rodando||TESTE_BURRO||ehBurro())return;
+  const t1=1500+Math.random()*5000,t2=8000+Math.random()*4800;
+  [t1,t2].forEach(t=>patoTimers.push(setTimeout(soltaPato,t)));}
+function soltaPato(){if(!rodando)return;
+  const a=$("arena"),W=a.clientWidth,H=a.clientHeight,p=document.createElement("div");
+  p.className="pato";const volta=Math.random()<.5;if(volta)p.classList.add("volta");
+  const hit=document.createElement("i");p.appendChild(hit);a.appendChild(p);
+  const pw=p.offsetWidth,y0=H*(.04+Math.random()*.42),amp=10+Math.random()*16,dur=800+Math.random()*250,ini=performance.now();
+  let vivo=true;
+  const anda=agora=>{if(!vivo||!p.isConnected)return;const k=(agora-ini)/dur;if(k>=1){p.remove();return}
+    const x=volta?W-(W+pw)*k:-pw+(W+pw)*k;p.style.left=x+"px";p.style.top=(y0+Math.sin(k*Math.PI*3)*amp)+"px";requestAnimationFrame(anda)};
+  requestAnimationFrame(anda);
+  hit.addEventListener("pointerdown",ev=>{ev.stopPropagation();ev.preventDefault();if(!vivo||!rodando)return;vivo=false;patosPegos++;
+    ptsSessao=Math.min(MAX_RODADA,ptsSessao+150);$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);
+    const r=a.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;flutua("+150",x-30,y-20,true);brilho(x,y,170);som(1400,.08);vibra([30,40,30]);p.remove()});
+}
 function agendaBonus(){clearTimeout(bonusTimer);if(!rodando||TESTE_BURRO||ehBurro())return;bonusTimer=setTimeout(()=>{if(!rodando)return;
   const m=document.createElement("button");m.className="moeda-bonus";m.innerHTML="<span>+50</span>";const a=$("arena");
   m.style.left=(10+Math.random()*(a.clientWidth-80))+"px";m.style.top=(10+Math.random()*(a.clientHeight-90))+"px";
@@ -1363,7 +1386,7 @@ function contaGanho(total,ms){ // número subindo enquanto espera
     if(f<1)requestAnimationFrame(passo)};requestAnimationFrame(passo)}
 function termina(){
   rodando=false;$("nav").classList.remove("travada");clearTimeout(bonusTimer);cancelAnimationFrame(raf);$("combo").classList.remove("on");
-  document.querySelectorAll(".moeda-bonus").forEach(m=>m.remove());
+  document.querySelectorAll(".moeda-bonus,.pato").forEach(m=>m.remove());patoTimers.forEach(clearTimeout);
   som(220,.3,"sawtooth",.07);vibra([40,60,40]);
   $("ganho").textContent="+0";
   const r=aura();
