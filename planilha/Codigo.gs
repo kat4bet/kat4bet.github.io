@@ -297,10 +297,10 @@ function analisaRodada(nick, pts, t, m, burro, lados, patosEnv) {
   if (n > MAX_RODADAS_HORA) marca(n + ' rodadas na última hora');
   if (pts > LIMITE_HUMANO) marca('sorte acima de ' + LIMITE_HUMANO);
   if (!Array.isArray(t) || !t.length) { marca('enviada sem toques', true); return { toques: 0, motivos, impossivel }; }
-  t = t.slice(0, 400).map(Number);
+  t = t.slice(0, 1000).map(Number);
   if (t.some(x => !(x >= 0 && x <= 15600))) marca('toques fora do tempo da rodada', true);
   for (let i = 1; i < t.length; i++) if (t[i] < t[i - 1]) { marca('toques fora de ordem', true); break; }
-  for (let i = 14; i < t.length; i++) if (t[i] - t[i - 14] < 980) { marca('mais de 14 toques por segundo', true); break; }
+  // sem limite de toques por segundo: com os dois botões (um dedo em cada) o combo só sobe alternando
   // recalcula o combo: x2 a partir de 10 toques seguidos, x3 a partir de 25, x4 a partir de 40
   // (margem de alguns ms pra diferença de relógio do celular)
   // com os dois botões, o combo só sobe alternando esquerda/direita (lados = 'e'/'d' de cada toque)

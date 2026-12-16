@@ -585,8 +585,8 @@ button.quem::after{content:" ▾";opacity:.8}
 :root{color-scheme:dark}
 /* farm: dois botões (um dedo em cada) e o pato da sorte */
 #farm .arena #tigre{pointer-events:none;position:relative;top:-30px}
-.patas{position:absolute;left:0;right:0;bottom:auto;top:min(calc(50% + min(50%,165px) - min(31vw,132px)*235/300*.85),calc(100% - 34px - min(31vw,132px)*235/300));display:flex;justify-content:space-between;padding:0 4%;pointer-events:none;z-index:4}
-.pata{pointer-events:auto;width:min(31vw,132px);aspect-ratio:300/235;background:url(img/fx/bt_esq.webp) center/contain no-repeat;border:0;filter:drop-shadow(0 6px 8px #0009);touch-action:none;-webkit-tap-highlight-color:transparent}
+.patas{position:absolute;left:0;right:0;bottom:auto;top:min(calc(50% + min(50%,165px) - min(27vw,116px)*235/300*.85),calc(100% - 34px - min(27vw,116px)*235/300));display:flex;justify-content:space-between;padding:0 4%;pointer-events:none;z-index:4}
+.pata{pointer-events:auto;width:min(27vw,116px);aspect-ratio:300/235;background:url(img/fx/bt_esq.webp) center/contain no-repeat;border:0;filter:drop-shadow(0 6px 8px #0009);touch-action:none;-webkit-tap-highlight-color:transparent}
 .pata.apertada{background-image:url(img/fx/bt_dir.webp);transform:translateY(3px) scale(.96);filter:drop-shadow(0 2px 3px #0009)}
 #farm .chamada{top:min(calc(50% + min(50%,165px) + 26px),calc(100% - 30px))}
 .pato{position:absolute;left:-200px;top:0;width:min(30vw,120px);aspect-ratio:260/164;z-index:6;pointer-events:none;background:url(img/fx/pato_1.webp) center/contain no-repeat;animation:bateAsa .18s steps(1) infinite;will-change:left,top}
@@ -950,7 +950,7 @@ const CONFIG={
   DEZENAS_POR_JOGO:6,
   SEGUNDOS_FARM:15,
   TRAVA_FIM_MS:2200,     // tempo antes de liberar os botões no fim do farm (a sorte é salva enquanto isso)
-  MAX_TOQUES_SEG:14      // trava contra autoclicker
+  MAX_TOQUES_SEG:0       // sem trava: os dois botões (um dedo em cada) já limitam
 };
 
 /* =========================================================
@@ -1330,7 +1330,7 @@ function flutua(txt,x,y,grande){const f=document.createElement("span");f.classNa
 function toque(e){
   if(!rodando){if(podeComecar&&!$("ranking").classList.contains("on")&&!$("explicaFarm").classList.contains("on"))comeca();else return}
   const agora=Date.now();toquesSeg=toquesSeg.filter(t=>agora-t<1000);
-  if(toquesSeg.length>=CONFIG.MAX_TOQUES_SEG)return;toquesSeg.push(agora);
+  toquesSeg.push(agora); // sem trava por segundo: os dois botões (um dedo em cada) já limitam
   toquesRodada.push(Math.round(performance.now()-inicioRodada));const lado=(e&&e.lado)||"e";toquesLados+=lado;
   streak=(lado!==ultimoLado&&agora-ultimoToque<450)?streak+1:1;ultimoLado=lado;ultimoToque=agora; // combo só alternando os botões
   const burro=TESTE_BURRO||ehBurro(); // burro: cada toque vale 1
