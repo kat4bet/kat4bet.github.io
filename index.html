@@ -938,7 +938,7 @@ const CONFIG={
   DEZENAS_POR_JOGO:6,
   SEGUNDOS_FARM:15,
   TRAVA_FIM_MS:2200,     // tempo antes de liberar os botões no fim do farm (a sorte é salva enquanto isso)
-  MAX_TOQUES_SEG:14      // trava contra autoclicker
+  MAX_TOQUES_SEG:0       // sem trava (a galera prometeu não usar hack)
 };
 
 /* =========================================================
@@ -1317,7 +1317,7 @@ function flutua(txt,x,y,grande){const f=document.createElement("span");f.classNa
 function toque(e){
   if(!rodando){if(podeComecar&&!$("ranking").classList.contains("on")&&!$("explicaFarm").classList.contains("on"))comeca();else return}
   const agora=Date.now();toquesSeg=toquesSeg.filter(t=>agora-t<1000);
-  if(toquesSeg.length>=CONFIG.MAX_TOQUES_SEG)return;toquesSeg.push(agora);
+  toquesSeg.push(agora); // sem trava de toques por segundo
   toquesRodada.push(Math.round(performance.now()-inicioRodada));
   streak=agora-ultimoToque<450?streak+1:1;ultimoToque=agora;
   const burro=TESTE_BURRO||ehBurro(); // burro: cada toque vale 1

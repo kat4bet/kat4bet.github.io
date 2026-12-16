@@ -270,10 +270,10 @@ function analisaRodada(nick, pts, t, m, burro) {
   if (n > MAX_RODADAS_HORA) marca(n + ' rodadas na última hora');
   if (pts > LIMITE_HUMANO) marca('sorte acima de ' + LIMITE_HUMANO);
   if (!Array.isArray(t) || !t.length) { marca('enviada sem toques', true); return { toques: 0, motivos, impossivel }; }
-  t = t.slice(0, 400).map(Number);
+  t = t.slice(0, 1500).map(Number);
   if (t.some(x => !(x >= 0 && x <= 15600))) marca('toques fora do tempo da rodada', true);
   for (let i = 1; i < t.length; i++) if (t[i] < t[i - 1]) { marca('toques fora de ordem', true); break; }
-  for (let i = 14; i < t.length; i++) if (t[i] - t[i - 14] < 980) { marca('mais de 14 toques por segundo', true); break; }
+  // sem limite de toques por segundo (combinado com a galera: sem hack)
   // recalcula o combo: x2 a partir de 10 toques seguidos, x3 a partir de 25, x4 a partir de 40
   // (margem de alguns ms pra diferença de relógio do celular)
   const somaCombo = lim => { let st = 0, pv = -1e9, b = 0; t.forEach(x => { st = x - pv < lim ? st + 1 : 1; pv = x; b += st >= 40 ? 4 : st >= 25 ? 3 : st >= 10 ? 2 : 1; }); return b; };
