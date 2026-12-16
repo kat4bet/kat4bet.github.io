@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<!--
+  🐯 Opa, opa, opa... olha quem abriu o código fonte!
+
+  Se você chegou até aqui procurando um jeitinho de turbinar sua sorte,
+  saiba que o Tigrinho está de olho. A Banca vê cada rodada na planilha,
+  com data, hora e pontuação. Sorte demais chama atenção. 👀
+
+  Quer subir no ranking? Toque no tigrinho igual a todo mundo.
+  Quer ajudar? Achou um bug? Chama a Banca, que a gente agradece. 🍀
+
+  — A Banca
+-->
+<html lang="pt-BR">
+<head>
+<base href="/"><!-- PÁGINA DE TESTE: não salva nada na planilha -->
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark"><!-- o app já é escuro: impede o "modo escuro" do Samsung Internet/Chrome de repintar as cores -->
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2b0b4a">
+
+<link rel="icon" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KAT4BET">
+<title>KAT4BET 2027</title>
+<meta name="description" content="A Banca apresenta: KAT4BET 2027 — o bolão da Mega da Virada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/fundo/ceu.webp">
+<link rel="preload" as="image" href="img/vice/logo.webp">
+<link rel="preload" as="image" href="img/vice/joia.webp">
+<link rel="preload" as="image" href="img/vice/apertado.webp">
+<link rel="preload" as="image" href="img/vice/carimbo_a.webp">
+<link rel="preload" as="image" href="img/vice/carimbo_b.webp">
+<link rel="preload" as="image" href="img/vice/dados_a.webp">
+<link rel="preload" as="image" href="img/vice/dados_b.webp">
+<link rel="preload" as="image" href="img/fx/trevo.svg">
+<link rel="preload" as="image" href="img/fx/brilho_1.webp">
+<link rel="preload" as="image" href="img/fx/brilho_2.webp">
+<link rel="preload" as="image" href="img/fx/brilho_3.webp">
+<link rel="preload" as="image" href="img/fx/brilho_4.webp">
+<link rel="preload" as="image" href="img/fx/combo.webp">
+<!-- KAT4BET 2027 · © 2026 Vinicius Amorim -->
+<style>
+:root{
+  --roxo:#1a0726;--roxo2:#2a0d40;--rosa:#ff2f8e;--laranja:#ff8a3d;--amarelo:#ffd23f;--ciano:#3cf0e0;--lilas:#9b3dff;
+  --txt:#fff1f7;--txt2:#ffc8de;
+  --fd:"Anton",Impact,sans-serif;--fc:"Nunito",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--roxo);color:var(--txt);font-family:var(--fc);user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+img{display:block;-webkit-user-drag:none;pointer-events:none}
+
+/* ---------- cenário ---------- */
+.cena{position:fixed;inset:-1.5% -3%;z-index:0;background:center bottom/cover no-repeat;pointer-events:none}
+.cena.ceu{background-image:url(img/fundo/ceu.webp);background-color:#42007a}
+.cena.cidade{background-image:url(img/fundo/cidade.webp)}
+.cena.chao{background-image:url(img/fundo/chao.webp)}
+.cena.coqueiros{background-image:url(img/fundo/coqueiros.webp?v=3);inset:-1.5% -7%;transform-origin:50% 100%;animation:balanca 7s ease-in-out infinite;will-change:transform;backface-visibility:hidden}
+@keyframes balanca{0%,100%{transform:skewX(0deg)}50%{transform:skewX(-1.2deg)}}
+/* tela larga (computador): o cenário vira uma coluna em pé no meio, igual ao celular; dos lados, o céu desfocado */
+@media (min-aspect-ratio:3/5){
+  html{background:#2a0a45}
+  body::before{content:"";position:fixed;inset:-40px;z-index:0;background:url(img/fundo/ceu.webp) center/cover;filter:blur(24px) brightness(.55);pointer-events:none}
+  .cena{left:calc(50% - 100vh*9/32*1.08);right:auto;width:calc(100vh*9/16*1.08)}
+  .cena.coqueiros{left:calc(50% - 100vh*9/32*1.16);width:calc(100vh*9/16*1.16)}
+  .cena.ceu{box-shadow:0 0 60px 20px #1a0726}
+}
+.cena.escurece{background:linear-gradient(#0000 40%,#1a072655 100%)}
+.grana{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.grana i{position:absolute;top:-50px;width:var(--w,34px);height:var(--w,34px);background:var(--img) center/contain no-repeat;animation:cai var(--d) linear infinite;animation-delay:var(--dl);opacity:.9;filter:drop-shadow(0 2px 2px #0006)}
+@keyframes cai{to{transform:translateY(112vh) rotate(720deg)}}
+
+/* ---------- telas ---------- */
+.tela{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;
+  padding:max(14px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom))}
+.tela.on{display:flex;animation:entra .35s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}}
+.coluna{width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center}
+
+/* ---------- elementos ---------- */
+.logo-p{width:210px;filter:drop-shadow(0 4px 10px #0008)}
+.titulo{font-family:var(--fd);font-size:30px;letter-spacing:1px;text-align:center;line-height:1.05;
+  background:linear-gradient(#ffe08a,#ff8a3d 50%,#ff2f8e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(3px 3px 0 var(--roxo));transform:skewX(-6deg)}
+.sub{font-weight:800;font-size:14px;color:#fff;text-align:center;text-shadow:0 1px 3px #000c;margin-top:4px}
+.card{width:100%;background:#1d0830ee;border:3px solid var(--rosa);border-radius:14px;box-shadow:5px 5px 0 var(--roxo),0 0 22px #ff2f8e44;padding:14px}
+.bt{display:block;width:100%;font-family:var(--fd);font-size:25px;letter-spacing:2px;color:#fff;padding:14px 10px;border-radius:12px;
+  background:linear-gradient(90deg,var(--rosa),var(--laranja));border:3px solid var(--roxo);box-shadow:5px 5px 0 var(--roxo),0 0 22px #ff2f8e88;text-shadow:2px 2px 0 var(--roxo);transition:transform .08s,filter .2s}
+.bt:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--roxo)}
+.bt:disabled{filter:grayscale(.75) brightness(.8);cursor:not-allowed}
+.bt2{display:block;width:100%;font-family:var(--fd);font-size:18px;letter-spacing:1.5px;color:var(--ciano);padding:11px 8px;border-radius:12px;background:var(--roxo);border:3px solid var(--ciano);box-shadow:4px 4px 0 #0a0210,0 0 12px #3cf0e055}
+.bt2:active{transform:translate(2px,2px)}
+.bt2:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed}
+.linha-bts{display:flex;gap:10px;width:100%}
+.linha-bts>*{flex:1}
+.campo{width:100%;font:800 20px var(--fc);color:var(--roxo);background:#fff1f7;border:3px solid var(--roxo);border-radius:10px;padding:12px 14px;outline:none;box-shadow:inset 0 3px 0 #0002;user-select:text;-webkit-user-select:text}
+.campo:focus{box-shadow:0 0 0 3px var(--ciano)}
+.rot{font:900 12px var(--fc);letter-spacing:2px;text-transform:uppercase;color:var(--txt2);margin:12px 0 6px;align-self:flex-start}
+.erro{color:#ffe08a;font-weight:800;font-size:14px;min-height:20px;margin-top:8px;text-align:center}
+.mini{font-size:12px;color:#fff;opacity:.75;text-align:center;margin-top:12px;text-shadow:0 1px 2px #000}
+
+/* ---------- 1 · apresentação ---------- */
+#intro{justify-content:center;background:#000;transition:background 1s}
+#intro.on:not(.sunset){animation:none}
+#intro .coluna{flex:1;justify-content:space-evenly;gap:clamp(8px,1.8vh,18px);min-height:min-content}
+.intro-topo,.intro-base{display:flex;flex-direction:column;align-items:center;width:100%}
+.premio{text-align:center;padding:8px 22px 10px;border-radius:14px;background:#1d0830e6;border:3px solid var(--amarelo);
+  box-shadow:5px 5px 0 var(--roxo),0 0 24px #ffd23f55;transform:rotate(-2deg) scale(.6);opacity:0}
+.premio.on{animation:premioEntra .5s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes premioEntra{to{opacity:1;transform:rotate(-2deg) scale(1)}}
+.premio small{display:block;font:900 clamp(11px,1.7vh,13px) var(--fc);letter-spacing:3px;text-transform:uppercase;color:var(--ciano)}
+.premio strong{display:block;font-family:var(--fd);font-weight:400;font-size:clamp(30px,min(10vw,5.6vh),46px);line-height:1.05;letter-spacing:1px;
+  color:var(--amarelo);text-shadow:3px 3px 0 var(--rosa),5px 5px 0 var(--roxo)}
+.premio span{display:block;font:800 clamp(11px,1.6vh,13px) var(--fc);color:#fff;opacity:.85;margin-top:2px}
+.premio{position:relative}
+.premio-saco{position:absolute;right:clamp(-58px,-12vw,-44px);top:50%;width:clamp(64px,min(19vw,10vh),92px);transform:translateY(-55%) rotate(10deg);filter:drop-shadow(3px 4px 0 rgba(26,7,38,.6));animation:sacoIntro 2.6s ease-in-out infinite}
+@keyframes sacoIntro{50%{transform:translateY(-62%) rotate(4deg)}}
+#intro.sunset{background:transparent}
+.apresenta{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 16px;z-index:3;font:900 clamp(14px,4.8vw,19px) var(--fc);letter-spacing:6px;white-space:nowrap;text-transform:uppercase;color:#fff;opacity:0;text-align:center}
+.apresenta b{display:block;font-family:var(--fd);font-size:44px;letter-spacing:3px;font-weight:400;margin-top:4px;
+  background:linear-gradient(#ffe08a,#ff8a3d,#ff2f8e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.apresenta.mostra{animation:aparece 1.1s ease forwards}
+@keyframes aparece{0%{opacity:0;transform:translateY(-50%) scale(1.25)}100%{opacity:1;transform:translateY(-50%) scale(1)}}
+.intro-logo{width:min(300px,76vw,42vh);opacity:0;transform:scale(2.4) rotate(-8deg)}
+.intro-logo.bate{animation:bate .55s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes bate{to{opacity:1;transform:scale(1) rotate(-3deg)}}
+.ano{font-family:var(--fd);font-size:clamp(26px,min(9.5vw,5.4vh),46px);letter-spacing:1px;white-space:nowrap;line-height:1;margin-top:2px!important;color:var(--amarelo);text-shadow:4px 4px 0 var(--rosa),8px 8px 0 var(--roxo);transform:skewX(-10deg) scale(0);margin-top:-6px}
+.ano.pula{animation:pula .5s cubic-bezier(.2,1.8,.4,1) forwards,pulsaAno 1.3s ease-in-out .5s infinite}
+@keyframes pula{to{transform:rotate(-4deg) skewX(-10deg) scale(1)}}
+@keyframes pulsaAno{0%,100%{transform:rotate(-4deg) skewX(-10deg) scale(1)}50%{transform:rotate(-4deg) skewX(-10deg) scale(1.08);filter:drop-shadow(0 0 10px #ffd23f99)}}
+.intro-tigre{width:min(230px,58vw,28vh);opacity:0;transform:translateY(80px)}
+.intro-tigre.sobe{animation:sobe .6s ease-out forwards}
+@keyframes sobe{to{opacity:1;transform:none}}
+#btEntrar{opacity:0;max-width:360px;position:relative;z-index:2;margin-top:-14px} /* encostado no tigre: ele fica "atrás" do botão */
+#btEntrar.on{animation:aparece2 .5s forwards}
+@keyframes aparece2{to{opacity:1}}
+.flash{position:fixed;inset:0;background:#fff;z-index:9;pointer-events:none;opacity:0}
+.flash.on{animation:flash .5s}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+
+/* modal */
+/* com janela aberta, desliga o desfoque do fundo (em celular ele pisca quando a janela muda) */
+body.com-modal .top3,body.com-modal .nav{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.com-modal .flutua,body.com-modal .brilho{display:none}
+.modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:#0a0210cc;padding:18px}
+.modal.on{display:grid;animation:entra .25s}
+.modal .card{max-width:380px;animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+.explica-tempo{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px}
+.explica-tempo b{font-family:var(--fd);font-weight:400;font-size:64px;line-height:1;color:var(--amarelo);text-shadow:3px 3px 0 var(--rosa),6px 6px 0 var(--roxo)}
+.explica-tempo span{font:900 15px/1.15 var(--fc);color:#fff;text-transform:uppercase;letter-spacing:1px;text-align:left}
+.explica-lista{list-style:none;margin:10px 0 16px;padding:0;display:flex;flex-direction:column;gap:8px}
+.explica-lista li{display:flex;gap:10px;align-items:flex-start;font:700 14px/1.35 var(--fc);color:#fff}
+.explica-lista li i{flex:0 0 26px;font-style:normal;font-size:20px;line-height:1;text-align:center}
+.explica-lista b{color:var(--amarelo)}
+@keyframes pop{from{transform:scale(.7)}}
+.pin{letter-spacing:14px;text-align:center;font-size:28px}
+.aviso-spam{margin-top:10px;padding:10px 12px;border-radius:10px;background:#ffd23f;color:#1a0726;font:700 13px/1.4 var(--fc);text-align:left;border:2px solid var(--roxo);box-shadow:3px 3px 0 var(--roxo);animation:pulsaSpam 1.6s ease-in-out 3}
+@keyframes pulsaSpam{50%{transform:scale(1.03)}}
+.pag-status{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:8px;padding:9px 12px;border-radius:12px;font:900 13px var(--fc);border:2px solid var(--roxo);box-shadow:3px 3px 0 var(--roxo);text-align:left}
+.pag-status.pendente{background:#ffd23f;color:#1a0726}
+.pag-status.enviado{background:#3cf0e0;color:#1a0726}
+.pag-status.pago{background:#2e8b3e;color:#fff}
+.pag-status.recusado{background:#ff2f8e;color:#fff}
+.pag-status small{font-weight:800;opacity:.85;display:block}
+.pag-status{flex-wrap:wrap}
+.pag-status.ini-card{padding:0;gap:0;overflow:hidden;align-items:stretch}
+.ps-linha{flex-basis:100%;display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ps-ic{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:#1a072622}
+.ps-txt{flex:1;min-width:0}
+.ps-txt b{display:block;font:900 16px/1.15 var(--fc)}
+.ps-txt small{font:800 12px var(--fc);opacity:.8}
+.ps-txt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cota-encerrada{text-align:center;font:800 12px var(--fc);color:var(--txt2);padding:4px 0 8px}
+.pag-status .prazo-linha{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 12px;background:var(--roxo);color:var(--amarelo);font:900 14px var(--fc);letter-spacing:.2px}
+.prazo-linha em{flex:0 0 auto;font-style:normal;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;background:var(--amarelo);color:var(--roxo);animation:prazoPulsa 1.4s ease-in-out infinite}
+.pz-ic{font-size:18px;line-height:1}
+.pz-txt{flex:1;min-width:0;line-height:1.1}
+.pz-txt{white-space:nowrap;overflow:hidden;text-overflow:clip}
+.pz-txt small{display:inline;font:900 10px var(--fc);letter-spacing:.6px;text-transform:uppercase;color:var(--amarelo);opacity:.9}
+.pz-txt b{display:inline;font-family:var(--fd);font-weight:400;font-size:20px;vertical-align:-2px;letter-spacing:.5px;color:#fff;text-shadow:2px 2px 0 var(--rosa)}
+.aviso-prazo b{font-family:var(--fd);font-weight:400;font-size:16px;color:#fff}
+@keyframes prazoPulsa{50%{transform:scale(1.07);box-shadow:0 0 10px #ffd23faa}}
+.aviso-prazo{width:100%;text-align:center;margin:6px 0;padding:5px 10px;border-radius:8px;font:800 12.5px var(--fc);color:var(--amarelo);background:#1a072699;border:1px solid #ffd23f55}
+.aviso-prazo b{font-weight:900}
+.pag-status .mini-bt{flex:0 0 auto;font:900 12px var(--fc);padding:7px 10px;border-radius:8px;background:var(--roxo);color:#fff}
+.pix-valor{font-family:var(--fd);font-size:44px;line-height:1;color:var(--amarelo);text-shadow:3px 3px 0 var(--rosa),5px 5px 0 var(--roxo);margin:6px 0}
+.qr{background:#fff;border-radius:12px;padding:10px;width:200px;height:200px;margin:8px auto;border:3px solid var(--roxo);box-shadow:4px 4px 0 var(--roxo)}
+.qr svg,.qr img{width:100%;height:100%;display:block}
+.pix-info{font:800 12px/1.5 var(--fc);color:var(--txt2);margin-top:4px}
+.pix-info b{color:#fff}
+.passo-pix{display:flex;gap:8px;align-items:flex-start;text-align:left;font:800 13px/1.4 var(--fc);color:#fff;margin-top:10px}
+.passo-pix i{flex:0 0 24px;height:24px;border-radius:50%;background:var(--amarelo);color:var(--roxo);font:900 13px/24px var(--fc);text-align:center;font-style:normal}
+.arquivo-escolhido{font:800 12px var(--fc);color:var(--ciano);margin-top:6px;min-height:16px;word-break:break-all}
+/* navegação de baixo */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:12;display:none;justify-content:space-around;background:#1a0726f2;border-top:2px solid var(--rosa);padding:7px 4px max(9px,env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+.nav.on{display:flex}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:1px;font:900 11px var(--fc);color:#b9a0c9;width:25%;padding:2px 0}
+.nav button span{font-size:22px;line-height:1.1;filter:grayscale(.6);opacity:.7;transition:transform .15s}
+.nav button.on{color:var(--amarelo)}
+.nav button.on span{filter:none;opacity:1;transform:scale(1.15)}
+.nav.travada button{opacity:.35;pointer-events:none}
+.tela.com-nav{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+/* fazendo um pacote extra a barra de baixo aparece: a cartela aperta um pouco pra caber */
+#jogos.com-nav .titulo{font-size:24px;margin:0}
+#jogos.com-nav .aviso-prazo{margin:3px 0;padding:3px 8px}
+#jogos.com-nav .passos{margin:2px 0 0}
+#jogos.com-nav .passos i{width:26px;height:26px;font-size:12px}
+#jogos.com-nav .cartela{margin-top:6px}
+#jogos.com-nav .grade{padding:6px 8px;gap:3px}
+#jogos.com-nav .num{aspect-ratio:1/1}
+#jogos.com-nav .escolhidas{min-height:36px;padding-bottom:6px}
+#jogos.com-nav .acoes{margin-top:8px;gap:8px}
+#jogos.com-nav .bt{padding:10px;font-size:22px}
+#jogos.com-nav .bt2{padding:8px;font-size:16px}
+#jogos #btSairCota{font-size:15px;margin-left:auto;margin-right:8px}
+@media (max-height:700px){#jogos.com-nav .titulo{display:none}#jogos.com-nav .escolhidas .bola{width:28px;height:28px;font-size:12px}}
+.topo-mini{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:460px;margin-bottom:6px}
+.topo-mini img{width:min(130px,34vw)}
+/* início */
+.ini-card{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;margin-top:10px}
+.ini-lbl{font:900 11px var(--fc);letter-spacing:1.5px;color:var(--txt2);text-transform:uppercase}
+.ini-big{font-family:var(--fd);font-size:30px;line-height:1.1;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo)}
+.ini-card .mini-bt{flex:0 0 auto;font:900 12px var(--fc);padding:8px 12px;border-radius:8px;background:var(--roxo);color:#fff}
+.ini-sorte{width:100%;display:block;text-align:left;margin-top:10px}
+.ini-linha{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.selo.selo-grande{display:flex;justify-content:center;width:100%;margin-top:10px;padding:9px 10px;border-radius:10px;font-size:15px;letter-spacing:.5px;text-transform:none;gap:8px}
+.selo.selo-grande img{width:28px;height:28px}
+.ini-ver{display:block;text-align:right;font:900 12px var(--fc);color:var(--ciano);margin-top:8px}
+.contagem{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.contagem div{background:var(--roxo);border:2px solid var(--amarelo);border-radius:8px;padding:4px 9px;text-align:center;font:900 10px var(--fc);color:var(--txt2);min-width:52px}
+.contagem b{display:block;font-family:var(--fd);font-weight:400;font-size:24px;color:#fff;line-height:1.1}
+#inicio .coluna{flex:1;justify-content:space-evenly;gap:clamp(6px,1.2vh,12px);min-height:0}
+#inicio .titulo{font-size:clamp(22px,3.4vh,28px);margin:0}
+#inicio .topo-mini{margin-bottom:0}
+#inicio .topo-mini img{width:min(110px,30vw)}
+#inicio .card{padding:clamp(8px,1.4vh,14px) 14px}
+.ps-linha{padding:8px 12px}
+.ps-ic{width:32px;height:32px;font-size:17px}
+.ini-cont{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.ini-cont .contagem{margin:0}
+#inicio .contagem div{padding:2px 7px;min-width:44px;font-size:9px}
+#inicio .contagem b{font-size:clamp(17px,2.6vh,22px)}
+#inicio .ini-big{font-size:clamp(22px,3.4vh,30px)}
+#inicio .selo.selo-grande{margin-top:6px;padding:6px 10px;font-size:14px}
+#inicio .selo.selo-grande img{width:24px;height:24px}
+#inicio .ini-jogos-lista{margin-top:6px;gap:4px 10px}
+#inicio .ini-jogos-lista span{height:clamp(17px,2.5vh,21px);max-width:clamp(17px,2.5vh,21px);font-size:9px;border-width:1.5px}
+#inicio .ini-farm{padding:clamp(8px,1.3vh,13px) 10px;font-size:clamp(19px,2.8vh,24px)}
+#inicio #btInstalar{margin-top:0!important;font-size:12px;padding:2px}
+/* telas baixas: tudo cabe sem rolar */
+@media (max-height:780px){
+  #jogos .titulo{font-size:24px}
+  #jogos .aviso-prazo{margin:4px 0;padding:3px 8px}
+  #jogos .passos{margin:4px 0 0}
+  #jogos .passos i{width:26px;height:26px;font-size:12px}
+  #jogos .cartela{margin-top:6px}
+  #jogos .grade{padding:6px 8px;gap:3px}
+  #jogos .num{aspect-ratio:1/1}
+  #jogos .escolhidas{min-height:38px;padding-bottom:6px}
+  #jogos .escolhidas .bola{width:32px;height:32px;font-size:13px}
+  #jogos .acoes{margin-top:8px;gap:8px}
+  #jogos .bt{padding:10px;font-size:22px}
+  #jogos .bt2{padding:8px;font-size:16px}
+  #meus .meu{padding:5px 8px}
+  #meus .meu .bola{width:28px;height:28px;font-size:11px}
+  #meus .meu+.meu{margin-top:4px}
+}
+@media (max-height:680px){
+  #jogos .topo .logo-p{width:min(150px,34vw)}
+  #jogos .titulo{display:none}
+  #jogos .aviso-prazo{display:none}
+  #jogos .pac-linha{padding:3px 4px 3px 10px;margin-bottom:4px}#jogos .lixo{padding:2px 7px}
+  #jogos .num{font-size:12px}
+  #meus .titulo{font-size:24px}
+  #meus .sub{display:none}
+}
+@media (max-height:700px){#inicio .lbl-premio{display:none}#inicio .titulo{display:none}}
+#inicio .coluna>*{margin-top:0!important;flex-shrink:0}
+.ini-premio{width:100%;position:relative;text-align:center;padding-top:14px;overflow:visible}
+.ini-saco{position:absolute;right:-8px;top:-14px;width:clamp(56px,min(16vw,9vh),80px);transform:rotate(8deg);filter:drop-shadow(3px 4px 0 rgba(26,7,38,.6));animation:saco 2.6s ease-in-out infinite}
+@keyframes saco{50%{transform:rotate(3deg) translateY(-4px)}}
+.ini-bilhao{font-family:var(--fd);font-size:clamp(30px,min(9vw,5vh),44px);line-height:1;color:var(--amarelo);text-shadow:3px 3px 0 var(--roxo),0 0 18px rgba(255,210,63,.45)}
+.ini-data{display:block;margin-top:8px;font:800 11px var(--fc);color:var(--txt2)}
+.ini-jogos{width:100%;display:block;text-align:left}
+.selo.vazio{background:transparent;color:var(--amarelo);border:2px dashed var(--amarelo);box-shadow:none;animation:pulsaVazio 1.6s ease-in-out infinite}
+@keyframes pulsaVazio{50%{background:#ffd23f22}}
+.ini-jogos-lista{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px}
+.ini-jogos-lista div{display:flex;gap:3px;align-items:center}
+.ini-jogos-lista i{font:900 10px var(--fc);color:var(--txt2);font-style:normal;width:16px}
+.ini-jogos-lista span{flex:1;min-width:0;height:22px;border-radius:50%;display:grid;place-items:center;font:900 10px/1 var(--fc);color:var(--roxo);background:linear-gradient(#ffe08a,#ff9a3d 55%,#ff5fa8);border:2px solid var(--roxo);aspect-ratio:1;max-width:22px}
+.ini-farm{width:100%}
+/* farm distribuído */
+#farm .coluna{flex:1;min-height:0;justify-content:space-between}
+.sorte-rodada{text-align:center;margin-top:6px}
+.sorte-rodada small{display:block;font:900 11px var(--fc);letter-spacing:2px;color:var(--txt2);text-transform:uppercase;text-shadow:0 1px 2px #000}
+.sorte-rodada b{display:block;font-family:var(--fd);font-weight:400;font-size:clamp(46px,8vh,64px);line-height:1;color:var(--amarelo);text-shadow:4px 4px 0 var(--rosa),7px 7px 0 var(--roxo)}
+#farm .arena{flex:1;height:auto;min-height:170px;margin-top:4px;display:flex;align-items:center;justify-content:center}
+#farm .tigre-bt{height:min(100%,330px);background-position:center center;transform-origin:50% 50%}
+#farm .chamada{bottom:auto;top:min(calc(50% + min(50%,165px) - 14px),calc(100% - 32px));z-index:2}
+.farm-placar{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:6px;width:100%;margin-top:6px}
+.fp-lado{text-align:center;background:#1a072699;border:2px solid #ff2f8e66;border-radius:10px;padding:5px 4px}
+.fp-lado small{display:block;font:900 10px var(--fc);letter-spacing:1.5px;color:var(--txt2);text-transform:uppercase}
+.fp-lado b{display:block;font-family:var(--fd);font-weight:400;font-size:24px;color:#fff;line-height:1.1;text-shadow:2px 2px 0 var(--roxo)}
+#tempo.acabando{color:var(--rosa);animation:pulsa .5s ease-in-out infinite}
+.top3{width:100%;margin-top:8px;padding:8px 10px;border-radius:14px;background:#1a072699;border:2px solid #ff2f8e88;backdrop-filter:blur(3px)}
+.top3-tit{font:900 11px var(--fc);letter-spacing:2px;color:var(--amarelo);text-transform:uppercase;text-align:center;margin-bottom:4px}
+.top3 li{display:flex;align-items:center;gap:8px;list-style:none;padding:3px 4px;font:900 14px var(--fc);color:#fff}
+.top3 .p{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:900 12px var(--fc);color:var(--roxo);flex:0 0 auto}
+.top3 li:nth-child(1) .p{background:var(--amarelo)}.top3 li:nth-child(2) .p{background:#e6dff0}.top3 li:nth-child(3) .p{background:#ff9a5a}
+.top3 .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top3 .v{color:var(--amarelo)}
+.top3 li.eu .n{color:var(--ciano)}
+.top3-vazio{font:800 12px var(--fc);color:var(--txt2);text-align:center;padding:4px}
+.passo-cad{font:900 12px var(--fc);color:var(--txt2);text-align:center;margin-top:2px}
+.aviso-spam.curto{animation:none;padding:7px 10px;font-size:12px}
+.fecha-x{position:absolute;z-index:3;right:10px;top:8px;font:900 24px/1 var(--fc);color:#fffa;padding:4px 8px}
+.dica-rot{letter-spacing:0;text-transform:none;opacity:.8}
+.link{display:block;margin:10px auto 0;font:900 13px var(--fc);color:var(--ciano);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- 2 · jogos ---------- */
+.topo{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:460px;margin-bottom:6px}
+.topo .logo-p{width:130px}
+.topo-dir{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:55%}
+.topo-dir .quem{max-width:100%}
+.bt-jogos{font:900 13px var(--fc);color:var(--roxo);background:linear-gradient(90deg,var(--amarelo),var(--laranja));border:2px solid var(--roxo);box-shadow:3px 3px 0 var(--roxo);padding:7px 12px;border-radius:99px;white-space:nowrap}
+.bt-rank{display:block;width:100%;max-width:360px;margin-top:12px;font-family:var(--fd);font-size:22px;letter-spacing:1.5px;color:var(--roxo);padding:12px 10px;border-radius:12px;
+  background:linear-gradient(90deg,var(--amarelo),var(--laranja));border:3px solid var(--roxo);box-shadow:5px 5px 0 var(--roxo),0 0 20px #ffd23f88;transition:opacity .2s}
+.bt-rank:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--roxo)}
+.bt-rank.apagado{opacity:.35;pointer-events:none}
+.topo .logo-p{width:min(210px,40vw);flex-shrink:1;min-width:0}
+.bt-jogos:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--roxo)}
+button.quem::after{content:" ▾";opacity:.8}
+.quem{font:900 13px var(--fc);background:var(--roxo);border:2px solid var(--ciano);color:var(--ciano);padding:6px 10px;border-radius:99px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.passos{display:flex;gap:6px;margin:10px 0 2px}
+.passos i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:900 13px/1 var(--fc);font-style:normal;background:#2a0d40cc;border:2px solid #8a3a9a;color:#ffc8de}
+.passos i.feito{background:var(--ciano);border-color:var(--roxo);color:var(--roxo)}
+.passos i.agora{background:linear-gradient(var(--amarelo),var(--laranja));border-color:var(--roxo);color:var(--roxo);transform:scale(1.15);box-shadow:0 0 12px var(--amarelo)}
+.cartela{width:100%;margin-top:10px;background:#fff6ea;border:3px solid var(--roxo);border-radius:12px;box-shadow:5px 5px 0 var(--roxo),0 0 24px #ff8a3d55;overflow:hidden}
+.cartela-topo{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:linear-gradient(90deg,var(--rosa),var(--laranja));border-bottom:3px solid var(--roxo)}
+.cartela-topo b{font-family:var(--fd);font-weight:400;font-size:22px;letter-spacing:1px;color:#fff;text-shadow:2px 2px 0 var(--roxo)}
+.cartela-topo>span{font:900 14px var(--fc);color:var(--roxo);background:#fff6ea;border:2px solid var(--roxo);border-radius:99px;padding:3px 10px}
+.grade{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:10px 8px}
+.num{aspect-ratio:1/1.12;display:grid;place-items:center;font:900 clamp(12px,3.6vw,16px)/1 var(--fc);color:#c2185b;background:#fff;border:2px solid #f3a6c6;border-radius:6px;position:relative;transition:transform .1s}
+.num:active{transform:scale(.9)}
+.num.on{color:#fff;background:linear-gradient(#ff5fa8,var(--rosa));border-color:var(--roxo);box-shadow:inset 0 -3px 0 #0003}
+.num.on::after{content:"";position:absolute;inset:3px;border:2px solid #fff8;border-radius:4px}
+.num.treme{animation:treme .3s}
+@keyframes treme{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.num.sorteio{animation:pisca .12s}
+@keyframes pisca{50%{background:var(--amarelo);color:var(--roxo)}}
+.escolhidas{display:flex;gap:6px;justify-content:center;padding:0 8px 10px;min-height:46px}
+.bola{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 15px/1 var(--fc);color:var(--roxo);background:linear-gradient(#ffe08a,#ff9a3d 55%,#ff5fa8);border:3px solid var(--roxo);box-shadow:2px 2px 0 var(--roxo)}
+.bola.vazia{background:#f6e3ea;border:2px dashed #e7a3bf;box-shadow:none;color:transparent}
+.tigre-dados{position:fixed;right:-10px;bottom:64px;width:min(230px,58vw);aspect-ratio:1;z-index:15;pointer-events:none;background:url(img/vice/dados_a.webp) center bottom/contain no-repeat;transform:translateY(calc(100% + 90px));transition:transform .35s cubic-bezier(.2,1.3,.4,1);filter:drop-shadow(0 6px 12px #000a)}
+.tigre-dados.on{transform:none}
+.tigre-dados.chacoalha{animation:chacoalha .18s linear infinite}
+@keyframes chacoalha{0%,100%{rotate:0deg}25%{rotate:-4deg;translate:-3px 0}75%{rotate:4deg;translate:3px 0}}
+.tigre-dados.joga{background-image:url(img/vice/dados_b.webp);animation:none}
+.nav-jogo{display:flex;align-items:center;gap:6px}
+.seta{width:30px;height:30px;border-radius:8px;font:900 22px/1 var(--fc);color:#fff;background:#0003;border:2px solid var(--roxo);display:grid;place-items:center;padding-bottom:3px}
+.seta:disabled{opacity:.3}
+.passos i{cursor:pointer}
+.passos i.vendo{outline:3px solid #fff;outline-offset:2px}
+.cartela.so-ver .num{pointer-events:none}
+.cartela.so-ver .num:not(.on){opacity:.55}
+.cartela.so-ver .cartela-topo{background:linear-gradient(90deg,#3cf0e0,#9b3dff)}
+.aviso-ver{text-align:center;font:900 15px var(--fc);color:#fff;background:#1d0830ee;border:2px solid var(--ciano);border-radius:10px;padding:10px;text-shadow:0 1px 2px #000}
+.acoes{width:100%;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+
+/* carimbo */
+.carimbo-box{text-align:center}
+.carimbo-box img{width:250px;max-width:78vw;margin:0 auto}
+.carimbo-box img.bate{animation:bate2 .3s ease-out}
+@keyframes bate2{0%{transform:translateY(-6px) scale(1.03)}40%{transform:translateY(4px) scale(.98)}100%{transform:none}}
+.carimbo-box .revela{opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+.carimbo-box.pronto .revela{opacity:1;transform:none}
+.carimbo-box.pronto .card-treme{animation:none}
+#carimbo .card.treme{animation:tremeCard .25s}
+@keyframes tremeCard{25%{transform:translate(-5px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,1px)}}
+@keyframes carimba{0%{transform:translateY(-40px) scale(1.2);opacity:0}60%{transform:translateY(6px) scale(.97)}100%{transform:none;opacity:1}}
+.carimbo-box h3{font-family:var(--fd);font-weight:400;font-size:28px;letter-spacing:1px;color:var(--amarelo);text-shadow:3px 3px 0 var(--roxo);margin-top:6px}
+.carimbo-box .escolhidas{margin-top:10px;padding:0}
+
+/* ---------- 3 · farm ---------- */
+.seletor-jogos{display:flex;gap:6px;width:100%;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.seletor-jogos::-webkit-scrollbar{display:none}
+.seletor-jogos button{flex:0 0 auto;font:900 13px var(--fc);padding:8px 11px;border-radius:10px;background:#1d0830ee;border:2px solid #8a3a9a;color:#ffc8de;white-space:nowrap}
+.seletor-jogos button.on{background:linear-gradient(90deg,var(--rosa),var(--laranja));border-color:var(--roxo);color:#fff;box-shadow:3px 3px 0 var(--roxo)}
+.selo{display:inline-flex;align-items:center;gap:5px;font:900 11px var(--fc);letter-spacing:1px;text-transform:uppercase;padding:4px 8px;border-radius:4px;border:2px solid var(--roxo)}
+.selo.subiu-nivel{animation:nivel .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes nivel{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-4deg)}100%{transform:scale(1)}}
+.selo img{width:20px;height:20px;object-fit:contain;filter:drop-shadow(0 1px 0 #0006)}
+.selo.congelado{background:#dbe7ff;color:var(--roxo)}
+.selo.frio{background:#9fb6dd;color:var(--roxo)}
+.selo.quente{background:#ffb347;color:var(--roxo)}
+@keyframes reluzSelo{to{background-position:-200% 0}}
+.selo.chamas{background:linear-gradient(90deg,#c4122e,#ff5a1a);color:#fff;box-shadow:0 0 10px #ff5a1a99}
+.selo.morno{background:var(--ciano);color:var(--roxo)}
+.selo.fogo{background:linear-gradient(90deg,var(--rosa),var(--laranja));color:#fff}
+.selo.bencao{background:var(--amarelo);color:var(--roxo);box-shadow:0 0 12px var(--amarelo)}
+.info-jogo{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
+.info-jogo .escolhidas{padding:0;min-height:0;gap:4px}
+.info-jogo .bola{width:32px;height:32px;font-size:13px;border-width:2px}
+.placar{display:flex;justify-content:space-between;width:100%;margin-top:10px;gap:8px}
+.placar div{flex:1;text-align:center;background:#1d0830ee;border:2px solid #8a3a9a;border-radius:10px;padding:6px 4px}
+.placar small{display:block;font:900 10px var(--fc);letter-spacing:1.5px;color:var(--txt2);text-transform:uppercase}
+.placar b{font-family:var(--fd);font-weight:400;font-size:24px;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo)}
+.arena{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;position:relative;width:100%;height:clamp(180px,calc(100vh - 440px),340px);height:clamp(180px,calc(100dvh - 440px),340px);display:grid;place-items:center;margin-top:6px}
+.tigre-bt{width:min(300px,78vw);height:100%;background:url(img/vice/joia.webp) center bottom/contain no-repeat;filter:drop-shadow(0 8px 14px #0009);transition:transform .06s}
+.tigre-bt{transform-origin:50% 100%}
+.tigre-bt.apertado{background-image:url(img/vice/apertado.webp);transform:scale(1.03,.95)}
+.tigre-bt.parado{filter:drop-shadow(0 8px 14px #0009) grayscale(.5) brightness(.8)}
+.chamada{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-family:var(--fd);font-size:22px;letter-spacing:1px;color:#fff;text-shadow:2px 2px 0 var(--roxo),0 0 12px var(--rosa);pointer-events:none;animation:pulsa 1s ease-in-out infinite}
+@keyframes pulsa{50%{transform:scale(1.08)}}
+.flutua{position:absolute;pointer-events:none;font-family:var(--fd);font-size:28px;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo);animation:voa .8s ease-out forwards;z-index:3}
+.flutua.grande{font-size:40px;color:#fff;text-shadow:3px 3px 0 var(--rosa),6px 6px 0 var(--roxo)}
+@keyframes voa{to{transform:translateY(-90px) scale(1.25);opacity:0}}
+.moeda-bonus{position:absolute;width:74px;height:74px;z-index:4;background:url(img/fx/trevo.svg) center/contain no-repeat;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 14px #5dff7a);font-family:var(--fd);font-size:22px;color:#fff;text-shadow:2px 2px 0 var(--roxo),-1px -1px 0 var(--roxo);display:flex;align-items:flex-end;justify-content:center;padding-bottom:0;animation:surge 1.4s ease-out forwards}
+.moeda-bonus::before{content:"";position:absolute;inset:0;background:inherit;animation:balancaTrevo .5s ease-in-out infinite alternate}
+.moeda-bonus{background:none}.moeda-bonus::before{background:url(img/fx/trevo.svg) center/contain no-repeat}
+.moeda-bonus span{position:relative;transform:translateY(18px)}
+@keyframes balancaTrevo{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes surge{0%{transform:scale(0)}15%{transform:scale(1.15)}25%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(.6)}}
+.brilho{position:absolute;width:var(--t,90px);height:var(--t,90px);margin:calc(var(--t,90px)/-2) 0 0 calc(var(--t,90px)/-2);pointer-events:none;z-index:3;background:url(img/fx/brilho_1.webp) center/contain no-repeat;animation:estoura .36s steps(1) forwards}
+@keyframes estoura{0%{background-image:url(img/fx/brilho_1.webp)}25%{background-image:url(img/fx/brilho_2.webp)}50%{background-image:url(img/fx/brilho_3.webp)}75%{background-image:url(img/fx/brilho_4.webp);opacity:1}100%{background-image:url(img/fx/brilho_4.webp);opacity:0}}
+.combo{position:absolute;top:0;right:0;display:flex;flex-direction:column;align-items:center;transform:rotate(8deg);opacity:0;transition:opacity .2s;pointer-events:none}
+.combo img{width:130px}
+.combo b{font-family:var(--fd);font-weight:400;font-size:34px;line-height:1;margin-top:-8px;color:var(--amarelo);text-shadow:3px 3px 0 var(--rosa),5px 5px 0 var(--roxo)}
+.combo.on{opacity:1;animation:treme2 .3s}
+@keyframes treme2{50%{transform:rotate(8deg) scale(1.2)}}
+.barra-tempo{width:100%;height:14px;border-radius:99px;background:var(--roxo);border:3px solid var(--roxo);overflow:hidden;margin-top:8px;box-shadow:0 0 0 2px var(--rosa)}
+.barra-tempo i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--lilas),var(--rosa),var(--laranja),var(--amarelo));transform-origin:left;border-radius:inherit}
+.botoes-fim{transition:opacity .25s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.botoes-fim.escondido{opacity:0;transform:translateY(14px) scale(.95);pointer-events:none;visibility:hidden}
+.trava.some{opacity:0;transition:opacity .2s}
+.trava{height:6px;border-radius:99px;background:#ffffff22;overflow:hidden;margin-top:12px}
+.trava i{display:block;height:100%;width:100%;background:var(--ciano);transform-origin:left;transform:scaleX(0)}
+.trava i.anda{transition:transform var(--t,2s) linear;transform:scaleX(1)}
+
+/* ranking */
+.ganho-lbl{font:900 15px var(--fc);color:var(--txt2);margin-top:2px}
+.ganho{font-family:var(--fd);font-size:52px;line-height:1;height:54px;white-space:nowrap;font-variant-numeric:tabular-nums;will-change:contents;color:var(--amarelo);text-shadow:3px 3px 0 var(--rosa),6px 6px 0 var(--roxo);transform:skewX(-8deg)}
+.posicao{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px}
+.posicao b{font-family:var(--fd);font-weight:400;font-size:54px;color:#fff;text-shadow:3px 3px 0 var(--roxo)}
+.subiu{font:900 13px var(--fc);padding:4px 10px;border-radius:99px;background:#2e8b3e;color:#fff;border:2px solid var(--roxo)}
+.subiu.igual{background:#5a4a7a}
+.lista{list-style:none;width:100%}
+.lista li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;font-weight:900;font-size:15px}
+.lista li+li{margin-top:5px}
+.lista .p{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:900 13px/1 var(--fc);background:#3a1a55;color:#fff;flex:0 0 auto}
+.lista li:nth-child(1) .p{background:var(--amarelo);color:var(--roxo)}
+.lista li:nth-child(2) .p{background:#e6dff0;color:var(--roxo)}
+.lista li:nth-child(3) .p{background:#ff9a5a;color:var(--roxo)}
+.lista .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lista .v{color:var(--amarelo)}
+.lista li.eu{background:#3cf0e01f;border:2px solid var(--ciano)}
+.selo-mini{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;padding:2px 7px 2px 3px;border-radius:999px;font:900 11px/1 var(--fc);white-space:nowrap;box-shadow:1px 1px 0 #1a072699}
+.selo-mini img{width:20px;height:20px;object-fit:contain}
+.selo-mini em{font-style:normal}
+.lista li .v,.top3 li .v{min-width:46px;text-align:right}
+@media (max-width:359px){.selo-mini em{display:none}.selo-mini{padding:2px 3px}}
+#rank{overflow:hidden}#rank .coluna{flex:1;min-height:0}
+.card-rank{flex:1;min-height:0;overflow-y:auto;width:100%;overscroll-behavior:contain}
+.aviso-rank{font-size:12px;color:var(--txt2);text-align:center;margin-top:10px;line-height:1.4}
+.bilhetes{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%;margin-top:8px}
+.bilhete{position:relative;min-width:0;overflow:hidden;border-radius:8px;padding:5px 2px 4px;text-align:center;background:#1d0830ee;border:2px solid #8a3a9a;transition:border-color .3s,box-shadow .3s}
+.bilhete b{display:block;font-family:var(--fd);font-weight:400;font-size:15px;color:#fff;line-height:1}
+.bilhete img{width:22px;height:22px;object-fit:contain;margin:3px auto 0;display:block}
+.bilhete small{display:block;font:900 7px var(--fc);letter-spacing:0;overflow:hidden;text-overflow:ellipsis;color:var(--txt2);margin-top:2px;white-space:nowrap}
+.bilhete.congelado{border-color:#dbe7ff;filter:saturate(.6)}
+.bilhete.frio{border-color:#9fb6dd}
+.bilhete.quente{border-color:#ffb347;box-shadow:0 0 9px #ffb34788}
+.bilhete.chamas{border-color:#ff5a1a;box-shadow:0 0 14px #ff5a1acc;background:linear-gradient(#4a0d10ee,#1d0830ee)}
+.bilhete.morno{border-color:var(--ciano);box-shadow:0 0 8px #3cf0e055}
+.bilhete.fogo{border-color:var(--laranja);box-shadow:0 0 10px #ff8a3d88}
+.selo.iluminado{background:linear-gradient(90deg,#fff,#9ff3ff);color:var(--roxo);box-shadow:0 0 14px #9ff3ff}
+.selo.lenda{background:linear-gradient(90deg,#ffd23f,#ff2f8e,#8a3dff,#ffd23f);background-size:300% 100%;color:#fff;box-shadow:0 0 16px #ff2f8e;animation:lendaCor 3s linear infinite}
+@keyframes lendaCor{to{background-position:300% 0}}
+.bilhete.iluminado{border-color:#9ff3ff;box-shadow:0 0 16px #9ff3ff;background:linear-gradient(#123a4aee,#1d0830ee)}
+.bilhete.lenda{border-color:#ff2f8e;box-shadow:0 0 18px #ff2f8e,0 0 30px #8a3dff88;background:linear-gradient(#3a0d4aee,#1d0830ee)}
+.bilhete.iluminado::after,.bilhete.lenda::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(110deg,transparent 30%,#fff6 50%,transparent 70%);background-size:250% 100%;animation:reluz 2.2s linear infinite}
+.selo.bilionario{background:linear-gradient(90deg,#fff3a0,#ffd23f,#ff9f1a,#ffd23f,#fff3a0);background-size:300% 100%;color:var(--roxo);box-shadow:0 0 18px #ffd23f,0 0 34px #ff2f8e88;animation:lendaCor 2.4s linear infinite}
+.bilhete.bilionario{border-color:#ffd23f;box-shadow:0 0 18px #ffd23f,0 0 32px #ff2f8e99;background:linear-gradient(#4a3a0aee,#1d0830ee)}
+.bilhete.bilionario::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(110deg,transparent 30%,#fff8 50%,transparent 70%);background-size:250% 100%;animation:reluz 1.6s linear infinite}
+.bilhete.bencao{border-color:var(--amarelo);box-shadow:0 0 14px #ffd23f;background:linear-gradient(#3a1a10ee,#1d0830ee)}
+.bilhete.bencao::after{content:"";position:absolute;inset:0;border-radius:6px;background:linear-gradient(110deg,transparent 30%,#fff6 50%,transparent 70%);background-size:250% 100%;animation:reluz 2.2s linear infinite}
+@keyframes reluz{from{background-position:150% 0}to{background-position:-100% 0}}
+.bilhete.recebe{animation:recebe .25s}
+@keyframes recebe{50%{transform:translateY(-4px) scale(1.08);filter:brightness(1.5)}}
+.meu .bencao-tag{display:inline-flex;align-items:center;gap:3px;font:900 9px var(--fc);padding:3px 6px;border-radius:4px;border:2px solid var(--roxo);white-space:nowrap}
+.meu .bencao-tag img{width:14px;height:14px}
+.meu.bencao{border-color:var(--amarelo);box-shadow:0 0 12px #ffd23f88}
+.meu-lado{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.meu{display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:10px;background:#2a0d40cc;border:2px solid #8a3a9a}
+.meu+.meu{margin-top:7px}
+.meu.toca{cursor:pointer}.meu.toca:active{transform:scale(.98)}
+#praQuem{margin:10px 0 0}#quemOp{padding:0}#quemOp button{padding:11px 4px;font-size:14px}#praQuem .campo{font-size:17px;padding:9px 12px;margin-top:8px}
+.pac-linha{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:460px;margin:0 0 6px;padding:6px 6px 6px 12px;background:#1d0830cc;border:2px solid #8a3a9a;border-radius:12px}
+#tituloJogos{font:900 14px var(--fc);color:#fff;text-shadow:0 2px 0 #0008;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lixo{flex:0 0 auto;background:#3a0d22;border:2px solid #ff5a6a;border-radius:9px;font-size:16px;padding:3px 8px;cursor:pointer;line-height:1.2}
+.aviso-irrev{margin:10px 0 2px;padding:8px;border-radius:10px;background:#3a0d22;border:2px solid #ff5a6a;color:#fff;font:900 14px var(--fc)}
+.bt-perigo{background:linear-gradient(90deg,#ff3b5c,#ff6a3d)}
+.dica-edit{font:800 11px var(--fc);color:var(--txt2);margin:6px 0 0;text-align:center}
+#btCancelaEdit{margin-top:4px}#erroEdit:empty{display:none}
+.bloco-cota{margin-top:16px;padding-top:12px;border-top:2px dashed #8a3a9a}
+.bloco-cota:first-child{margin-top:0;padding-top:0;border-top:0}
+.cota-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.cota-cab b{font-family:var(--fd);font-weight:400;font-size:20px;letter-spacing:.5px;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo);text-align:left}
+.bt-banca{margin:12px 0 2px;color:var(--amarelo);border-color:var(--amarelo);display:flex;align-items:center;justify-content:center;gap:10px}
+.bt-banca img{width:38px;height:38px;margin:-6px 0}
+.banca-ic{width:42px;height:42px;vertical-align:-8px;margin-right:6px;filter:drop-shadow(2px 2px 0 #1a0726)}
+#banca .coluna{max-width:640px;padding-bottom:30px}
+.banca-topo{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;margin-bottom:8px}
+.banca-topo .titulo{margin:0;font-size:28px;display:flex;align-items:center;white-space:nowrap}
+.banca-topo .link{font-size:16px;padding:8px}
+.banca-resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+.banca-resumo div{background:#1d0830dd;border:2px solid #8a3a9a;border-radius:10px;padding:7px 4px;text-align:center}
+.banca-resumo b{display:block;font-family:var(--fd);font-weight:400;font-size:22px;color:var(--amarelo);line-height:1.1}
+.banca-resumo span{font:800 10px var(--fc);color:var(--txt2);text-transform:uppercase;letter-spacing:.5px}
+.banca-busca{width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:2px solid var(--ciano);background:#1d0830;color:#fff;font:700 15px var(--fc)}
+.banca-filtros{display:flex;gap:6px;width:100%;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none}
+.banca-filtros button{flex:0 0 auto;font:900 12px var(--fc);padding:6px 11px;border-radius:99px;background:#1d0830;color:var(--txt2);border:2px solid #8a3a9a}
+.banca-filtros button.on{background:var(--ciano);color:var(--roxo);border-color:var(--ciano)}
+.bj{background:#1d0830e6;border:2px solid #8a3a9a;border-radius:12px;padding:10px 12px;margin-top:8px;text-align:left}
+.bj-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.bj-cab b{font:900 16px var(--fc);color:#fff}
+.bj-cab small{display:block;font:700 12px var(--fc);color:var(--txt2);word-break:break-all}
+.bj-sorte{text-align:right;font:900 13px var(--fc);color:var(--amarelo);white-space:nowrap}
+.bj-info{font:700 11px var(--fc);color:var(--txt2);margin-top:4px}
+.bj-cota{display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed #8a3a9a66;font:800 12px var(--fc);color:#fff}
+.bj-cota .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bj-cota .jg{color:var(--txt2);white-space:nowrap}.bj-cota .jg.falta{color:#ff8a8a}
+.bj-pix{display:flex;gap:6px;margin:5px 0 2px}
+.bj-pixbt{flex:1;padding:7px 8px;border-radius:8px;font:900 12px var(--fc);border:2px solid #1a0726;cursor:pointer}
+.bj-pixbt.ok{background:#3ce07a;color:#1a0726}.bj-pixbt.nao{background:#ff5a6a;color:#fff;flex:0 0 auto}.bj-pixbt.des{background:transparent;color:var(--txt2);border-color:#8a3a9a}
+.bj-pixbt.armado{background:var(--amarelo);color:#1a0726;animation:piscaPix .6s ease-in-out infinite}.bj-pixbt:disabled{opacity:.6}
+@keyframes piscaPix{50%{filter:brightness(1.25)}}
+.bj-pixbt:disabled{opacity:.6}
+.bj-comp{display:block;margin:5px 0 2px;padding:6px 10px;border-radius:8px;border:2px solid var(--ciano);color:var(--ciano);font:900 12px var(--fc);text-align:center;text-decoration:none}
+#pacotes .coluna{gap:clamp(7px,1.2vh,10px);justify-content:flex-start}
+#pacotes .topo{justify-content:space-between}
+.pk{width:100%;position:relative}
+.pc{width:100%;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 12px;border-radius:14px;background:#1d0830e6;border:3px solid #8a3a9a;text-align:left;position:relative;color:#fff;z-index:1}
+.pc img.bimg{width:64px;height:64px;object-fit:contain;flex:0 0 auto;margin:-12px -4px -10px -6px;filter:drop-shadow(2px 3px 0 #1a0726)}
+.pc .nm{flex:1;font-family:var(--fd);font-size:24px;letter-spacing:1px;line-height:1}
+.pc .pr{font-family:var(--fd);font-size:26px;color:var(--amarelo);text-shadow:2px 2px 0 var(--roxo);white-space:nowrap}
+.pk[data-p=galo] .nm{color:#9fe8ff}.pk[data-p=gato] .nm{color:var(--amarelo)}.pk[data-p=elefante] .nm{color:var(--rosa)}
+.pk.burro .nm{color:#c9c2d6}.pk.burro .pr{color:#c9c2d6}
+.pk.on .pc{border-color:var(--amarelo);background:linear-gradient(135deg,#4a1d5ee6,#1d0830e6);box-shadow:0 0 0 2px #1a0726,0 0 18px #ffd23f88}
+.pk.on .pc::after{content:"✓";position:absolute;top:-10px;left:-8px;width:24px;height:24px;border-radius:50%;background:var(--amarelo);color:var(--roxo);font:900 15px/24px var(--fc);text-align:center;border:2px solid var(--roxo)}
+.gaveta{display:grid;grid-template-rows:0fr;width:90%;margin:0 auto;transition:grid-template-rows .3s ease}
+.pk.on .gaveta{grid-template-rows:1fr}
+.gv{overflow:hidden;min-height:0;background:#1d0830f2;border:0 solid var(--amarelo);border-radius:0 0 12px 12px;margin-top:-3px}
+.pk.on .gv{border-width:0 3px 3px;box-shadow:0 6px 14px #ffd23f33}
+.gv-ds{margin:0;padding:9px 10px 8px;font:800 12.5px var(--fc);color:var(--txt2);text-align:center}
+.gv-op{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 8px 9px}
+.gv-op button{padding:8px 4px;border-radius:10px;background:#1d0830;border:2px solid #8a3a9a;color:#fff;font:900 12.5px var(--fc);line-height:1.15}
+.gv-op button.on{border-color:var(--ciano);background:#0f3b45;box-shadow:0 0 10px #3cf0e066}
+.combo-l{display:flex;align-items:center;gap:8px;padding:3px 10px;font:900 13px var(--fc);color:#fff}
+.combo-l img{width:30px;height:30px;object-fit:contain}
+.combo-l span{flex:1;line-height:1.1}.combo-l span small{display:block;font:700 10.5px var(--fc);color:var(--txt2)}
+.combo-l button{width:28px;height:28px;border-radius:50%;border:2px solid var(--ciano);background:#0f3b45;color:#fff;font:900 16px/1 var(--fc)}
+.combo-l b{min-width:18px;text-align:center;font-family:var(--fd);font-weight:400;font-size:20px;color:var(--amarelo)}
+.combo-tot{margin:4px 10px 0;padding:6px 0 8px;border-top:1px dashed #8a3a9a;font:800 12px var(--fc);color:var(--txt2);text-align:center}
+.combo-tot b{color:var(--amarelo)}
+@media (max-height:700px){.pc img.bimg{width:54px;height:54px}.pc{padding:5px 12px}.pc .nm{font-size:21px}.pc .pr{font-size:23px}#pacotes .titulo{font-size:26px}}
+#pacotes .erro{margin:0;min-height:0}
+.chip-pag{font:900 10px var(--fc);text-transform:uppercase;padding:4px 7px;border-radius:99px;border:2px solid var(--roxo);white-space:nowrap}
+.chip-pag.pendente{background:#ffd23f;color:#1a0726}.chip-pag.enviado{background:#3cf0e0;color:#1a0726}.chip-pag.pago{background:#4be37a;color:#1a0726}.chip-pag.recusado{background:#ff5a5a;color:#fff}
+.cota-bt{margin-top:8px;font-size:15px!important;padding:9px 8px!important}
+.bt-nova-cota{margin-top:16px}
+.meu .n{font-family:var(--fd);font-size:18px;color:var(--amarelo);width:30px;text-shadow:2px 2px 0 var(--roxo)}
+.meu .escolhidas{padding:0;min-height:0;gap:4px;flex:1;justify-content:flex-start}
+.meu .bola{width:31px;height:31px;font-size:12px;border-width:2px}
+.meu .tag{font:900 9px var(--fc);letter-spacing:.5px;padding:4px 6px;border-radius:4px;border:2px solid var(--roxo);text-transform:uppercase;white-space:nowrap}
+.meu .tag.m{background:var(--ciano);color:var(--roxo)}
+.meu .tag.a{background:var(--lilas);color:#fff}
+.zoeira{font-size:11px;color:#fff;opacity:.6;text-align:center;margin-top:14px;text-shadow:0 1px 2px #000}
+.teste-burro{background:#ffcc33;color:#2a1240;font:900 12px Nunito,sans-serif;text-align:center;border-radius:10px;padding:5px 8px;margin-bottom:6px;letter-spacing:.5px}
+:root{color-scheme:dark}
+#farm .arena{flex-direction:column;justify-content:flex-start}
+#farm .arena #tigre{flex:1 1 auto;min-height:0;height:auto!important;max-height:300px;width:100%;pointer-events:none}
+.patas{display:flex;justify-content:space-between;width:100%;padding:0 2px;flex:0 0 auto}
+.pata{width:min(34vw,140px);aspect-ratio:300/235;background:center/contain no-repeat;border:0;filter:drop-shadow(0 6px 8px #0009);touch-action:none;transition:transform .05s}
+.pata.esq{background-image:url(img/fx/bt_esq.webp)}.pata.dir{background-image:url(img/fx/bt_dir.webp)}
+.pata.apertada{transform:translateY(4px) scale(.95);filter:drop-shadow(0 2px 3px #0009) brightness(1.15)}
+#farm .chamada{bottom:calc(min(34vw,140px)*235/300 + 4px)}
+.faixa-teste{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:50;background:#ffcc33;color:#2a1240;font:900 12px Nunito,sans-serif;padding:4px 10px;border-radius:0 0 10px 10px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="faixa-teste">🧪 TESTE DOS BOTÕES · não salva nada</div>
+<div class="cena ceu"></div><div class="cena cidade"></div><div class="cena chao"></div><div class="cena coqueiros"></div><div class="cena escurece"></div>
+<div class="grana" id="grana"></div>
+<div class="flash" id="flash"></div>
+
+<!-- ============ 1 · APRESENTAÇÃO ============ -->
+<section class="tela on" id="intro">
+  <div class="coluna">
+    <p class="apresenta" id="apresenta">A Banca apresenta:</p>
+    <div class="intro-topo">
+      <img class="intro-logo" id="introLogo" src="img/vice/logo.webp" alt="KAT4BET">
+      <div class="ano" id="ano">MEGA DA VIRADA</div>
+    </div>
+    <!-- prêmio: edite aqui quando a Caixa atualizar a estimativa -->
+    <div class="premio" id="premio">
+      <img class="premio-saco" src="img/fx/premio.webp" alt="">
+      <small>Prêmio estimado</small>
+      <strong>R$ 1 BILHÃO</strong>
+      <span>Sorteio na manhã de 1º de janeiro de 2027</span>
+    </div>
+    <div class="intro-base">
+      <img class="intro-tigre" id="introTigre" src="img/vice/joia.webp" alt="">
+      <button class="bt" id="btEntrar">FAÇA SEUS JOGOS</button>
+    </div>
+  </div>
+</section>
+
+<!-- login -->
+<div class="modal" id="login">
+  <div class="card">
+    <!-- entrar -->
+    <div id="modoEntrar">
+      <h2 class="titulo">Bora jogar?</h2>
+      <p class="rot">Nickname</p>
+      <input class="campo" id="nick" maxlength="16" autocomplete="username" placeholder="Seu nick">
+      <p class="rot">PIN (4 números)</p>
+      <input class="campo pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password" placeholder="••••">
+      <p class="erro" id="erroLogin"></p>
+      <button class="bt" id="btLogin">ENTRAR</button>
+      <button class="link" id="btEsqueci">Esqueci meu PIN</button>
+      <button class="link" id="btIrCadastro">Primeira vez? Criar cadastro</button>
+    </div>
+    <!-- cadastro -->
+    <div id="modoCadastro" style="display:none">
+      <h2 class="titulo">Criar cadastro</h2>
+      <p class="passo-cad" id="passoCad">Passo 1 de 2</p>
+      <div id="cad1">
+        <p class="rot">Nome <small class="dica-rot">(só a Banca vê)</small></p>
+        <input class="campo" id="nome" maxlength="40" autocomplete="name" placeholder="Ex.: João da Silva">
+        <p class="rot">E-mail <small class="dica-rot">(um cadastro por e-mail)</small></p>
+        <input class="campo" id="email" type="email" inputmode="email" maxlength="80" autocomplete="email" placeholder="voce@email.com">
+        <p class="erro" id="erroCad1"></p>
+        <button class="bt" id="btCodigoCad">ENVIAR CÓDIGO</button>
+      </div>
+      <div id="cad2" style="display:none">
+        <p class="sub" id="cadEnviado" style="text-align:left;margin-top:8px"></p>
+        <div class="aviso-spam curto">📬 Não chegou? Olhe o <b>spam</b> e marque "Não é spam".</div>
+        <p class="rot">Código do e-mail</p>
+        <input class="campo pin" id="codigoCad" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+        <p class="rot">Nickname <small class="dica-rot">(aparece no ranking)</small></p>
+        <input class="campo" id="nickCad" maxlength="16" autocomplete="off" placeholder="Ex.: TigrãoDaVirada">
+        <p class="rot">Crie um PIN (4 números)</p>
+        <input class="campo pin" id="pinCad" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••">
+        <p class="erro" id="erroCad2"></p>
+        <button class="bt" id="btCriar">CRIAR CADASTRO</button>
+        <button class="link" id="btReenviarCad">Reenviar código</button>
+      </div>
+      <button class="link" id="btIrEntrar" style="margin-top:14px">Já tenho cadastro</button>
+    </div>
+  </div>
+</div>
+
+<!-- como instalar no iPhone -->
+<div class="modal" id="dicaIos">
+  <div class="card" style="text-align:center">
+    <h2 class="titulo">Salvar na tela inicial</h2>
+    <p class="sub" id="dicaTexto" style="margin-top:12px;line-height:1.6;text-align:left"></p>
+    <button class="bt" id="btFechaIos" style="margin-top:16px;font-size:21px">ENTENDI</button>
+  </div>
+</div>
+
+<!-- esqueci o PIN -->
+<div class="modal" id="esqueci">
+  <div class="card" style="text-align:center">
+    <h2 class="titulo">Esqueceu o PIN?</h2>
+    <div id="esq1">
+      <p class="sub" style="margin-top:8px">Digite o e-mail do cadastro.</p>
+      <input class="campo" id="emailEsq" type="email" inputmode="email" maxlength="80" autocomplete="email" placeholder="voce@email.com" style="margin-top:10px">
+      <p class="erro" id="erroEsq1"></p>
+      <button class="bt" id="btCodigoEsq" style="font-size:21px">ENVIAR CÓDIGO</button>
+    </div>
+    <div id="esq2" style="display:none">
+      <p class="sub" id="esqEnviado" style="margin-top:8px"></p>
+      <div class="aviso-spam curto">📬 Não chegou? Olhe o <b>spam</b> e marque "Não é spam".</div>
+      <p class="rot">Código do e-mail</p>
+      <input class="campo pin" id="codigoEsq" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+      <p class="rot">Novo PIN (4 números)</p>
+      <input class="campo pin" id="pinEsq" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••">
+      <p class="erro" id="erroEsq2"></p>
+      <button class="bt" id="btSalvarPin" style="font-size:21px">SALVAR E ENTRAR</button>
+    </div>
+    <p class="mini">Sem acesso ao e-mail? Fala com A Banca.</p>
+    <button class="link" id="btVoltaLogin">Voltar</button>
+  </div>
+</div>
+
+<!-- ============ 2 · FAÇA SEUS JOGOS ============ -->
+<section class="tela" id="jogos">
+  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><button class="link" id="btSairCota" style="display:none">‹ Voltar</button><button class="quem" id="quem1" aria-label="Conta"></button></div>
+  <div class="coluna">
+    <div class="pac-linha"><span id="tituloJogos">Faça seus jogos</span><button class="lixo" id="btRemovePac" style="display:none" aria-label="Remover pacote">🗑️</button></div>
+    <div class="aviso-prazo" data-msg="Jogos e pagamento até o fim do dia">⏰ Jogos e pagamento até o fim do dia <b>28/12</b></div>
+    <div class="passos" id="passos"></div>
+    <div class="cartela">
+      <div class="cartela-topo"><div class="nav-jogo"><button class="seta" id="setaAnt" aria-label="Jogo anterior">‹</button><b id="nomeJogo">JOGO 1</b><button class="seta" id="setaProx" aria-label="Próximo jogo">›</button></div><span><span id="qtd">0</span>/<span id="qtdTot">6</span></span></div>
+      <div class="grade" id="grade"></div>
+      <div class="escolhidas" id="escolhidas"></div>
+    </div>
+    <div class="acoes" id="acoesVer" style="display:none">
+      <p class="aviso-ver" id="avisoVer">🔒 Jogo enviado: só pra ver</p>
+      <button class="bt2" id="btEditarJogo" style="display:none">✏️ EDITAR ESTE JOGO</button>
+      <button class="bt" id="btVoltarJogo">VOLTAR AO JOGO</button>
+    </div>
+    <div class="acoes" id="acoesJogo">
+      <div class="linha-bts">
+        <button class="bt2" id="btAleatorio">🎲 TIGRINHO ESCOLHE</button>
+        <button class="bt2" id="btLimpar">LIMPAR</button>
+      </div>
+      <p class="erro" id="erroEdit"></p>
+      <button class="link" id="btCancelaEdit" style="display:none">Cancelar edição</button>
+      <button class="bt" id="btEnviar" disabled>ESCOLHA 6 DEZENAS</button>
+    </div>
+  </div>
+</section>
+
+<div class="tigre-dados" id="tigreDados"></div>
+
+<!-- carimbo -->
+<div class="modal" id="carimbo">
+  <div class="card carimbo-box">
+    <img src="img/vice/carimbo_a.webp" alt="" id="carimboImg">
+    <h3 id="carimboTit" class="revela">JOGO 1 REGISTRADO!</h3>
+    <div class="escolhidas revela" id="carimboBolas"></div>
+    <button class="bt revela" id="btProximo" style="margin-top:14px">PRÓXIMO JOGO</button>
+  </div>
+</div>
+
+<!-- ============ 4 · INÍCIO ============ -->
+<section class="tela com-nav" id="inicio">
+  <div class="topo-mini"><img src="img/vice/logo.webp" alt="KAT4BET"><button class="quem" id="quemIni" aria-label="Conta"></button></div>
+  <div class="coluna">
+    <h2 class="titulo" id="oiIni">Fala!</h2>
+    <button class="pag-status pendente ini-card" id="pagStatus" style="display:none"></button>
+    <div class="card ini-premio">
+      <img class="ini-saco" src="img/fx/premio.webp" alt="">
+      <div class="ini-lbl lbl-premio">Prêmio estimado</div>
+      <div class="ini-bilhao">R$ 1 BILHÃO</div>
+      <div class="ini-cont"><span class="ini-lbl">Sorteio em</span><div class="contagem" id="contagem"></div></div>
+    </div>
+    <button class="card ini-sorte" id="iniRank">
+      <div class="ini-linha">
+        <div><div class="ini-lbl">Sua melhor sorte</div><div class="ini-big" id="iniSorte">—</div></div>
+        <div style="text-align:right"><div class="ini-lbl">Ranking ›</div><div class="ini-big" id="iniPos">—</div></div>
+      </div>
+      <div class="selo selo-grande congelado" id="farmSelo">Zika do grupo</div>
+    </button>
+    <button class="card ini-jogos" id="iniJogos">
+      <div class="ini-lbl" id="iniJogosLbl">Seus jogos</div>
+      <div class="ini-jogos-lista" id="iniJogosLista"></div>
+    </button>
+    <button class="bt ini-farm" id="iniFarm">🍀 FARMAR SORTE</button>
+    <button class="link" id="btInstalar" style="display:none;margin-top:14px">📲 Salvar o app na tela inicial</button>
+  </div>
+</section>
+
+<!-- ============ 5 · MEUS JOGOS ============ -->
+<section class="tela com-nav" id="meus">
+  <div class="coluna">
+    <h2 class="titulo">Meus jogos</h2>
+    <p class="sub" style="margin:2px 0 10px">Registrados na Banca ✅</p>
+    <div id="listaMeus" style="width:100%"></div>
+    <button class="bt2 bt-nova-cota" id="btNovaCota" style="margin-top:14px">➕ COMPRAR OUTRO PACOTE</button>
+  </div>
+</section>
+
+<!-- ============ 6 · FARM DE SORTE ============ -->
+<section class="tela com-nav" id="farm">
+  <div class="coluna">
+    <div class="bilhetes" id="bilhetes"></div>
+    <div class="farm-placar">
+      <div class="fp-lado"><small>Tempo</small><b id="tempo">15s</b></div>
+      <div class="sorte-rodada"><small>Sorte da rodada</small><b id="ptsSessao">0</b></div>
+      <div class="fp-lado"><small>Recorde</small><b id="recordeFarm">0</b></div>
+    </div>
+    <div class="barra-tempo"><i id="barraTempo"></i></div>
+    <div class="arena" id="arena">
+      <button class="tigre-bt" id="tigre" aria-label="Tigrinho" tabindex="-1"></button>
+      <div class="patas"><button class="pata esq" data-lado="e" aria-label="Botão rosa"></button><button class="pata dir" data-lado="d" aria-label="Botão azul"></button></div>
+      <div class="combo" id="combo"><img src="img/fx/combo.webp" alt="COMBO"><b id="comboX">x2</b></div>
+      <div class="chamada" id="chamada">APERTE OS BOTÕES!</div>
+    </div>
+    <div class="top3"><div class="top3-tit">🏆 Top 3 de sorte</div><ol id="top3"></ol></div>
+  </div>
+</section>
+
+<!-- ============ 7 · RANKING ============ -->
+<section class="tela" id="pacotes">
+  <div class="topo"><img class="logo-p" src="img/vice/logo.webp" alt="KAT4BET"><button class="link" id="btPacVoltar" style="display:none">‹ Voltar</button></div>
+  <div class="coluna">
+    <h2 class="titulo" style="margin:0">Escolha seu pacote</h2>
+    <div class="pk burro" data-p="burro">
+      <button class="pc"><img class="bimg" src="img/fx/pac_burro.webp" alt=""><div class="nm">BURRO</div><div class="pr">R$ 0</div></button>
+      <div class="gaveta"><div class="gv"><p class="gv-ds">0 jogos · fica de fora do bolão e vira notícia quando a galera ganhar 📰</p></div></div>
+    </div>
+    <div class="pk" data-p="galo">
+      <button class="pc"><img class="bimg" src="img/fx/pac_galo.webp" alt=""><div class="nm">GALO</div><div class="pr">R$ 18</div></button>
+      <div class="gaveta"><div class="gv"><p class="gv-ds">3 cotas · 3 jogos de 6 dezenas</p></div></div>
+    </div>
+    <div class="pk" data-p="gato">
+      <button class="pc"><img class="bimg" src="img/fx/pac_gato_preto.webp" alt=""><div class="nm">GATO</div><div class="pr">R$ 42</div></button>
+      <div class="gaveta"><div class="gv"><p class="gv-ds">7 cotas · escolha o formato</p>
+        <div class="gv-op" id="gatoOp"><button data-f="gato" class="on">7 jogos de 6 dezenas</button><button data-f="gato7">1 jogo de 7 dezenas</button></div></div></div>
+    </div>
+    <div class="pk" data-p="elefante">
+      <button class="pc"><img class="bimg" src="img/fx/pac_elefante.webp" alt=""><div class="nm">ELEFANTE</div><div class="pr" id="prEle">COMBO</div></button>
+      <div class="gaveta"><div class="gv"><p class="gv-ds">Monte seu combo de Galos e Gatos</p>
+        <div class="combo-l" data-t="galo"><img src="img/fx/pac_galo.webp" alt=""><span>Galo<small>3 jogos · R$ 18</small></span><button data-d="-1">−</button><b>0</b><button data-d="1">+</button></div>
+        <div class="combo-l" data-t="gato"><img src="img/fx/pac_gato_preto.webp" alt=""><span>Gato · 7 jogos<small>de 6 dezenas · R$ 42</small></span><button data-d="-1">−</button><b>0</b><button data-d="1">+</button></div>
+        <div class="combo-l" data-t="gato7"><img src="img/fx/pac_gato_preto.webp" alt=""><span>Gato · 1 jogo<small>de 7 dezenas · R$ 42</small></span><button data-d="-1">−</button><b>0</b><button data-d="1">+</button></div>
+        <p class="combo-tot" id="comboTot">Escolha os pacotes do combo</p></div></div>
+    </div>
+    <div id="praQuem" style="display:none"><div class="gv-op" id="quemOp"><button data-q="eu" class="on">🙋 Pra mim</button><button data-q="outro">🎁 Pra outra pessoa</button></div><input class="campo" id="pessoaPac" maxlength="40" autocomplete="off" placeholder="Nome da pessoa" style="display:none"></div>
+    <p class="erro" id="erroPac"></p>
+    <button class="bt" id="btPacote" disabled>ESCOLHA UM PACOTE</button>
+  </div>
+</section>
+
+<section class="tela" id="banca">
+  <div class="coluna">
+    <div class="banca-topo"><button class="link" id="btBancaVoltar">‹ Voltar</button><h2 class="titulo"><img class="banca-ic" src="img/fx/banca.webp" alt="">A Banca</h2><button class="link" id="btBancaAtualiza">↻</button></div>
+    <div class="banca-resumo" id="bancaResumo"></div>
+    <input class="banca-busca" id="bancaBusca" placeholder="🔎 Buscar nick, nome ou e-mail" autocomplete="off">
+    <div class="banca-filtros" id="bancaFiltros">
+      <button data-f="todos" class="on">Todos</button><button data-f="pendente">Pendentes</button><button data-f="enviado">Aguardando</button><button data-f="pago">Pagos</button><button data-f="jogos">Jogos faltando</button>
+    </div>
+    <p class="erro" id="erroBanca"></p>
+    <div id="bancaLista" style="width:100%"></div>
+  </div>
+</section>
+
+<section class="tela com-nav" id="rank">
+  <div class="coluna">
+    <h2 class="titulo">Ranking de Sorte 🍀</h2>
+    <div class="card" style="text-align:center;margin-top:10px">
+      <div class="ini-lbl">Sua posição</div>
+      <div class="posicao" style="margin:2px 0"><b id="minhaPos">—</b><span class="subiu" id="subiu" style="display:none">▲ 0</span></div>
+    </div>
+    <div class="card card-rank" id="cardRank" style="margin-top:10px"><ol class="lista" id="listaRank"></ol></div>
+    <p class="aviso-rank">Vale a maior sorte 🍀 que você já enviou.</p>
+  </div>
+</section>
+
+<nav class="nav" id="nav">
+  <button data-aba="inicio"><span>🏠</span>Início</button>
+  <button data-aba="meus"><span>🎟️</span>Jogos</button>
+  <button data-aba="farm"><span>🐯</span>Farm</button>
+  <button data-aba="rank"><span>🏆</span>Ranking</button>
+</nav>
+
+<!-- explicação antes do farm -->
+<div class="modal" id="explicaFarm">
+  <div class="card" style="text-align:center">
+    <h2 class="titulo">Farm de sorte</h2>
+    <div class="explica-tempo"><b id="explicaSeg">15</b><span>segundos</span></div>
+    <p class="sub" style="font-size:18px;margin:6px 0 16px">👆 Toque no tigrinho<br><b style="color:var(--amarelo)">o mais rápido que puder!</b></p>
+    <button class="bt" id="btExplicaOk">BORA!</button>
+  </div>
+</div>
+
+<!-- pagamento da cota -->
+<div class="modal" id="pagamento">
+  <div class="card" style="text-align:center;max-height:94vh;overflow-y:auto;position:relative">
+    <button class="fecha-x" id="btPagarDepois" aria-label="Fechar">✕</button>
+    <h2 class="titulo" id="tituloPag">Garanta sua cota!</h2>
+    <div id="pagSemConfig" style="display:none"><p class="sub" style="margin-top:12px">A Banca ainda não colocou os dados do Pix. Volte daqui a pouco! 🐯</p></div>
+    <div id="pagConteudo">
+      <div class="pix-valor" id="pixValor">R$ 60,00</div>
+      <div class="aviso-prazo" data-msg="Pague até o fim do dia">⏰ Pague até o fim do dia <b>28/12</b></div>
+      <p class="pix-info" id="pixPrazo" style="display:none"></p>
+      <p class="sub" id="subPag" style="display:none"></p>
+      <div class="passo-pix"><i>1</i><span>Pague o Pix</span></div>
+      <div class="qr" id="pixQr"></div>
+      <button class="bt2" id="btCopiaCola">📋 COPIAR PIX</button>
+      <p class="pix-info" id="pixRecebedor"></p>
+      <div class="passo-pix"><i>2</i><span>Mande o comprovante (print ou PDF)</span></div>
+      <input type="file" id="arqComprovante" accept="image/*,application/pdf" style="display:none">
+      <button class="bt2" id="btEscolherComp" style="margin-top:8px">📎 ESCOLHER COMPROVANTE</button>
+      <p class="arquivo-escolhido" id="nomeComp"></p>
+      <p class="erro" id="erroPag"></p>
+      <button class="bt" id="btEnviarComp" disabled style="font-size:21px">ENVIAR COMPROVANTE</button>
+    </div>
+  </div>
+</div>
+
+<!-- resultado + ranking -->
+<div class="modal" id="ranking">
+  <div class="card" style="text-align:center">
+    <div id="resFim">
+      <h2 class="titulo">Fim do farm!</h2>
+      <div class="ganho" id="ganho">+0</div><div class="ganho-lbl">de sorte 🍀</div>
+      <p class="sub" id="recorde" style="margin-top:8px"></p>
+      <div class="trava"><i id="travaBarra"></i></div>
+      <div class="linha-bts botoes-fim" id="botoesFim" style="margin-top:12px">
+        <button class="bt2" id="btTentar" disabled>TENTAR NOVAMENTE</button>
+        <button class="bt" id="btAura" disabled style="font-size:20px">VER RANKING 🏆</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- sair da conta -->
+<div class="modal" id="removePac">
+  <div class="card" style="text-align:center">
+    <h2 class="titulo">Remover pacote?</h2>
+    <p class="sub" id="subRemovePac" style="margin-top:8px"></p>
+    <p class="aviso-irrev">⚠️ Esse processo não pode ser desfeito.</p>
+    <p class="erro" id="erroRemovePac"></p>
+    <button class="bt bt-perigo" id="btRemovePacSim" style="margin-top:6px">REMOVER PACOTE</button>
+    <button class="link" id="btRemovePacNao">Cancelar</button>
+  </div>
+</div>
+<div class="modal" id="sair">
+  <div class="card" style="text-align:center">
+    <h2 class="titulo" id="tituloSair">Sair da conta?</h2>
+    <p class="sub" id="subSair" style="margin-top:8px">Você entra de novo com seu nick e PIN. Seus jogos e sua sorte continuam salvos na Banca.</p>
+    <button class="bt2 bt-banca" id="btBanca" style="display:none"><img src="img/fx/banca.webp" alt="">A BANCA</button>
+    <p class="erro" id="erroSair"></p>
+    <button class="bt" id="btSairSim" style="margin-top:6px;font-size:21px">SAIR</button>
+    <button class="link" id="btSairNao">Cancelar</button>
+  </div>
+</div>
+
+
+<script src="js/qrcode.min.js"></script>
+<script>
+/* =========================================================
+   CONFIGURAÇÃO
+   ========================================================= */
+const CONFIG={
+  API_URL:"",            // endereço do Apps Script da planilha (vazio = só neste aparelho)
+  JOGOS_POR_PESSOA:6,
+  DEZENAS_POR_JOGO:6,
+  SEGUNDOS_FARM:15,
+  TRAVA_FIM_MS:2200,     // tempo antes de liberar os botões no fim do farm (a sorte é salva enquanto isso)
+  MAX_TOQUES_SEG:0       // sem trava (a galera prometeu não usar hack)
+};
+
+/* =========================================================
+   DADOS (neste aparelho; a planilha entra depois)
+   ========================================================= */
+const CHAVE="kat4bet2027_teste"; // teste: guarda separado do app de verdade
+// teste: abrir com ?reset apaga tudo deste aparelho e recomeça da apresentação
+if(new URLSearchParams(location.search).has("reset")){try{localStorage.removeItem(CHAVE)}catch(e){}history.replaceState(null,"",location.pathname)}
+let D=carrega();delete D.energia;
+if(D.nick&&D.hv!==2){const iv=D.introVista;D={introVista:iv}} // login antigo: pede pra entrar de novo
+function carrega(){try{return JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){return{}}}
+function salva(){try{localStorage.setItem(CHAVE,JSON.stringify(D))}catch(e){}}
+async function hashPin(pin){
+  try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kat4bet|"+pin+"|2027"));
+      return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+  catch(e){return btoa("k4b"+pin)}
+}
+const hoje=()=>new Date().toISOString().slice(0,10);
+const fmt=n=>Math.round(n).toLocaleString("pt-BR");
+const dz=n=>String(n).padStart(2,"0");
+
+/* =========================================================
+   NAVEGAÇÃO
+   ========================================================= */
+const $=id=>document.getElementById(id);
+/* pacotes: 1 cota = 1 jogo de 6 dezenas (o valor da cota vem da aba Config) */
+const PACOTES={burro:{nome:"Burro",jogos:0,dezenas:6,cotas:0},galo:{nome:"Galo",jogos:3,dezenas:6,cotas:3},gato:{nome:"Gato",jogos:7,dezenas:6,cotas:7},gato7:{nome:"Gato",jogos:1,dezenas:7,cotas:7}};
+const pacoteDe=c=>PACOTES[c&&c.pacote]?c.pacote:((c&&c.jogos||[]).length?"gato":""); // quem jogou antes dos pacotes vira Gato
+const specDe=c=>PACOTES[pacoteDe(c)]||null;
+const TESTE_BURRO=new URLSearchParams(location.search).has("burro"); // ?burro: testa o farm do Burro sem salvar nada
+const ehBurro=()=>pacoteDe(D)==="burro"&&!(D.cotas||[]).some(c=>specDe(c)&&specDe(c).cotas>0); // de fora do bolão: farm sem combo nem trevos
+const descPac=t=>({burro:"Burro · fora do bolão",galo:"Galo · 3 jogos",gato:"Gato · 7 jogos",gato7:"Gato · 1 jogo de 7 dezenas"})[t]||"Sem pacote";
+const VALOR_COTA=6; // preço da aposta simples da Mega (pacotes do Ianzito: Galo R$ 18, Gato R$ 42)
+const valorCota=()=>VALOR_COTA;
+const precoDe=c=>{const p=specDe(c);return p?p.cotas*valorCota():0};
+const COM_NAV=["inicio","meus","farm","rank"];
+function vai(id){
+  $("tigreDados").classList.remove("on");document.querySelectorAll(".tela").forEach(t=>t.classList.toggle("on",t.id===id));
+  // barra de baixo: nas telas de dentro e ao fazer a cota de outra pessoa
+  const alto=innerHeight>=700; // em tela baixa a cartela e os pacotes usam o "‹ Voltar" no lugar da barra de baixo
+  const comNav=COM_NAV.includes(id)||(id==="jogos"&&cotaAtual!=null&&alto)||(id==="pacotes"&&pacAlvo!=null&&alto);
+  $("nav").classList.toggle("on",comNav);$("jogos").classList.toggle("com-nav",id==="jogos"&&comNav);$("pacotes").classList.toggle("com-nav",id==="pacotes"&&comNav);
+  const aba=id==="jogos"?"meus":id;document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.aba===aba));
+  if(id==="jogos")montaJogo();
+  if(id==="pacotes")montaPacotes();
+  if(id==="inicio")montaInicio();
+  if(id==="meus")montaMeus();
+  if(id==="rank")abreRanking();
+  if(id==="farm"){montaFarm();if(!D.explicaVista){D.explicaVista=1;salva();$("explicaSeg").textContent=CONFIG.SEGUNDOS_FARM;abre("explicaFarm")}}
+}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{if(rodando)return;som(620,.05);cotaAtual=null;vai(b.dataset.aba)});
+const modalAberto=()=>document.body.classList.toggle("com-modal",!!document.querySelector(".modal.on"));
+function abre(id){$(id).classList.add("on");modalAberto()}
+function fecha(id){$(id).classList.remove("on");modalAberto()}
+function proximaTela(){
+  if(!D.nick||!D.pinHash){modoLogin("entrar");abre("login");return}
+  const p=specDe(D);if(!p){cotaAtual=null;abrePacotes(null);return}
+  vai((D.jogos||[]).length>=p.jogos?"inicio":"jogos");
+}
+
+/* grana caindo */
+(()=>{const g=$("grana");for(let i=0;i<18;i++){const e=document.createElement("i");e.style.setProperty("--img",`url(img/fx/nota_${i%3+1}.webp)`);e.style.setProperty("--w",(26+Math.random()*18)+"px");e.style.left=Math.random()*100+"%";e.style.setProperty("--d",(7+Math.random()*7)+"s");e.style.setProperty("--dl",(-Math.random()*14)+"s");g.appendChild(e)}})();
+
+/* sons simples */
+let AC;function som(f=600,t=.06,tipo="square",vol=.05){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=tipo;o.frequency.value=f;g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
+const vibra=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* =========================================================
+   1 · APRESENTAÇÃO
+   ========================================================= */
+let introTimers=[];
+function intro(){
+  const passo=(ms,fn)=>introTimers.push(setTimeout(fn,ms));
+  passo(300,()=>$("apresenta").classList.add("mostra"));
+  passo(2200,()=>{$("apresenta").style.display="none";$("intro").classList.add("sunset");$("flash").classList.add("on");$("introLogo").classList.add("bate");som(120,.25,"sawtooth",.08);vibra(40)});
+  passo(2800,()=>{$("ano").classList.add("pula");som(880,.12)});
+  passo(3200,()=>{$("premio").classList.add("on");som(1320,.1)});
+  passo(3600,()=>$("introTigre").classList.add("sobe"));
+  passo(4100,()=>$("btEntrar").classList.add("on"));
+}
+function pulaIntro(){introTimers.forEach(clearTimeout);$("apresenta").style.display="none";$("intro").classList.add("sunset");
+  ["introLogo","ano","premio","introTigre","btEntrar"].forEach(id=>{const e=$(id);e.style.animation="none";e.style.opacity=1;e.style.transform=id==="introLogo"?"rotate(-3deg)":id==="ano"?"rotate(-4deg) skewX(-10deg)":id==="premio"?"rotate(-2deg)":"none";if(id==="ano")e.style.animation="pulsaAno 1.3s ease-in-out infinite"})}
+$("btEntrar").onclick=()=>{som(660,.08);proximaTela()};
+// espera as fontes chegarem antes de mostrar o texto (senão ele aparece numa fonte e troca pra outra)
+function fontesProntas(){if(!document.fonts||!document.fonts.load)return Promise.resolve();
+  return Promise.race([Promise.all([document.fonts.load('900 19px Nunito'),document.fonts.load('400 44px Anton')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{})}
+if(D.introVista){pulaIntro()}else{D.introVista=1;salva();fontesProntas().then(intro)}
+if(!D.nick){D.nick="Teste";D.nome="Teste";D.pacote="galo";D.introVista=1;D.explicaVista=1;D.hv=2;D.pinHash="x";salva()}
+setTimeout(()=>vai("farm"),300);
+if(TESTE_BURRO){history.replaceState(null,"",location.pathname); // tira o ?burro do endereço: recarregar ou reabrir volta ao farm normal
+  const t=document.createElement("div");t.className="teste-burro";t.textContent="🐴 MODO TESTE DO BURRO · não salva";$("farm").querySelector(".coluna").prepend(t);
+  setTimeout(()=>{if(D.nick)vai("farm")},300)}
+// ?pacotes: abre a tela de pacotes só pra ver (não muda nada na conta)
+if(new URLSearchParams(location.search).has("pacotes"))setTimeout(()=>abrePacotes("ver"),300);
+
+/* login, cadastro com e-mail e PIN esquecido */
+const soNum=(id,n)=>$(id).addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,n));
+soNum("pin",4);soNum("pinCad",4);soNum("pinEsq",4);soNum("codigoCad",6);soNum("codigoEsq",6);
+const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+function modoLogin(m){$("modoEntrar").style.display=m==="entrar"?"":"none";$("modoCadastro").style.display=m==="cadastro"?"":"none";
+  if(m==="cadastro"){$("cad1").style.display="";$("cad2").style.display="none";$("passoCad").textContent="Passo 1 de 2"}
+  document.querySelectorAll("#login .erro").forEach(e=>e.textContent="")}
+async function pede(btn,erroEl,acao,dados,msg){
+  btn.disabled=true;$(erroEl).textContent=msg||"Conferindo…";
+  const r=await api(acao,dados);btn.disabled=false;
+  if(!r){$(erroEl).textContent="Sem conexão. Tenta de novo.";return null}
+  if(!r.ok){$(erroEl).textContent=r.erro||"Algo deu errado.";return null}
+  $(erroEl).textContent="";return r;
+}
+function entrou(r,pinHash,nome){
+  if(D.nick&&D.nick.toLowerCase()!==(r.nick||"").toLowerCase()){D={introVista:1}}
+  if(r.removido&&r.removido!==D.removidoVisto){D.removidoVisto=r.removido;D.jogos=r.jogos||[];D.pacote=r.pacote||""}
+  if(r.jogos&&r.jogos.length>=(D.jogos||[]).length)D.jogos=r.jogos;
+  if(r.aura!=null&&r.aura>0)D.aura=Math.max(D.aura||0,r.aura);
+  D.nick=r.nick;D.nome=nome||r.nome||D.nome;D.pinHash=pinHash;D.hv=2;D.banca=!!r.banca;if(r.pagamento)D.pagamento=r.pagamento;if(r.pacote)D.pacote=r.pacote;juntaCotas(r.cotas);salva();
+  fecha("login");fecha("esqueci");som(880,.1);proximaTela();
+}
+$("btLogin").onclick=async()=>{
+  const nick=$("nick").value.trim().replace(/\s+/g," "),pin=$("pin").value;
+  if(nick.length<3)return $("erroLogin").textContent="Digite seu nick.";
+  if(!/^\d{4}$/.test(pin))return $("erroLogin").textContent="O PIN tem 4 números.";
+  const h=await hashPin(pin);
+  const r=await pede($("btLogin"),"erroLogin","login",{nick,pin:h});
+  if(r)entrou(r,h);
+};
+$("btIrCadastro").onclick=()=>modoLogin("cadastro");
+$("btIrEntrar").onclick=()=>modoLogin("entrar");
+async function codigoCadastro(){
+  const nome=$("nome").value.trim().replace(/\s+/g," "),email=$("email").value.trim().toLowerCase();
+  if(nome.length<3)return $("erroCad1").textContent="Coloque seu nome pra Banca saber quem é você.";
+  if(!emailOk(email))return $("erroCad1").textContent="Esse e-mail não parece certo.";
+  const r=await pede($("btCodigoCad"),"erroCad1","codigo",{email,motivo:"cadastro"},"Enviando código…");
+  if(!r)return;
+  $("cad1").style.display="none";$("cad2").style.display="";$("passoCad").textContent="Passo 2 de 2";
+  $("cadEnviado").innerHTML=`Mandamos um código de 6 números pra <b></b>.`;$("cadEnviado").querySelector("b").textContent=email;
+  setTimeout(()=>$("codigoCad").focus(),200);
+}
+$("btCodigoCad").onclick=codigoCadastro;
+$("btReenviarCad").onclick=async()=>{const email=$("email").value.trim().toLowerCase();const r=await pede($("btReenviarCad"),"erroCad2","codigo",{email,motivo:"cadastro"},"Reenviando…");if(r)$("erroCad2").textContent="Código reenviado!"};
+$("btCriar").onclick=async()=>{
+  const nome=$("nome").value.trim().replace(/\s+/g," "),email=$("email").value.trim().toLowerCase();
+  const codigo=$("codigoCad").value,nick=$("nickCad").value.trim().replace(/\s+/g," "),pin=$("pinCad").value;
+  if(!/^\d{6}$/.test(codigo))return $("erroCad2").textContent="O código tem 6 números.";
+  if(!/^[\p{L}\p{N}][\p{L}\p{N} _.\-]{2,15}$/u.test(nick))return $("erroCad2").textContent="Nick com 3 a 16 caracteres: letras, números, espaço, _ . ou -";
+  if(!/^\d{4}$/.test(pin))return $("erroCad2").textContent="O PIN tem que ter 4 números.";
+  const h=await hashPin(pin);
+  const r=await pede($("btCriar"),"erroCad2","cadastro",{nome,email,codigo,nick,pin:h},"Criando cadastro…");
+  if(r)entrou(r,h,nome);
+};
+$("btEsqueci").onclick=()=>{fecha("login");$("esq1").style.display="";$("esq2").style.display="none";document.querySelectorAll("#esqueci .erro").forEach(e=>e.textContent="");abre("esqueci")};
+$("btVoltaLogin").onclick=()=>{fecha("esqueci");abre("login");modoLogin("entrar")};
+$("btCodigoEsq").onclick=async()=>{
+  const email=$("emailEsq").value.trim().toLowerCase();
+  if(!emailOk(email))return $("erroEsq1").textContent="Esse e-mail não parece certo.";
+  const r=await pede($("btCodigoEsq"),"erroEsq1","codigo",{email,motivo:"pin"},"Enviando código…");
+  if(!r)return;
+  $("esq1").style.display="none";$("esq2").style.display="";
+  $("esqEnviado").innerHTML=`Código enviado pra <b></b>.`;$("esqEnviado").querySelector("b").textContent=email;
+};
+$("btSalvarPin").onclick=async()=>{
+  const email=$("emailEsq").value.trim().toLowerCase(),codigo=$("codigoEsq").value,pin=$("pinEsq").value;
+  if(!/^\d{6}$/.test(codigo))return $("erroEsq2").textContent="O código tem 6 números.";
+  if(!/^\d{4}$/.test(pin))return $("erroEsq2").textContent="O PIN tem que ter 4 números.";
+  const h=await hashPin(pin);
+  const r=await pede($("btSalvarPin"),"erroEsq2","novoPin",{email,codigo,pin:h},"Salvando…");
+  if(r)entrou(r,h);
+};
+[["nick","btLogin"],["pin","btLogin"],["email","btCodigoCad"],["pinCad","btCriar"],["emailEsq","btCodigoEsq"],["pinEsq","btSalvarPin"]].forEach(([i,b])=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")$(b).click()}));
+
+/* =========================================================
+   2 · FAÇA SEUS JOGOS
+   ========================================================= */
+let sel=new Set(),origem="manual";
+/* cota ativa: null = a do próprio jogador; número = índice em D.cotas (cota extra de outra pessoa) */
+let cotaAtual=null;
+const C=()=>cotaAtual==null?D:D.cotas[cotaAtual];
+const SP=()=>specDe(C())||PACOTES.gato;
+(()=>{const g=$("grade");for(let n=1;n<=60;n++){const b=document.createElement("button");b.className="num";b.textContent=dz(n);b.dataset.n=n;b.onclick=()=>marca(n,b);g.appendChild(b)}})();
+function marca(n,b){
+  if(sorteando)return;
+  if(sel.has(n)){sel.delete(n);b.classList.remove("on")}
+  else if(sel.size<SP().dezenas){sel.add(n);b.classList.add("on");som(500+n*8,.04)}
+  else{b.classList.remove("treme");void b.offsetWidth;b.classList.add("treme");vibra(30);return}
+  origem="manual";atualizaJogo();
+}
+function bolas(el,nums,total=Math.max(6,[...nums].length)){el.innerHTML="";const o=[...nums].sort((a,b)=>a-b);for(let i=0;i<total;i++){const s=document.createElement("span");s.className="bola"+(o[i]?"":" vazia");s.textContent=o[i]?dz(o[i]):"·";el.appendChild(s)}}
+function atualizaJogo(){
+  const falta=SP().dezenas-sel.size;$("qtd").textContent=sel.size;$("qtdTot").textContent=SP().dezenas;
+  const fechou=encerrado();$("btEnviar").disabled=falta>0||sorteando||fechou;$("btEnviar").textContent=fechou?"PRAZO ENCERRADO":falta>0?`ESCOLHA ${falta} DEZENA${falta>1?"S":""}`:editando!==null?"SALVAR ALTERAÇÃO":"ENVIAR À BANCA";
+  bolas($("escolhidas"),sel,SP().dezenas);
+}
+let vendo=null; // índice de um jogo já enviado que está só sendo visto
+let editando=null,selAntes=null,origemAntes="manual",abrirVendo=null; // jogo enviado sendo editado (antes de pagar)
+const completo=()=>C().jogos.length>=SP().jogos;
+const pagoC=()=>(C()===D?D.pagamento:C().pagamento)==="Pago";
+const podeEditar=()=>!!CONFIG.API_URL&&!pagoC()&&!encerrado();
+function desenhaPassos(){
+  const i=C().jogos.length,p=$("passos");p.innerHTML="";
+  for(let k=0;k<SP().jogos;k++){const e=document.createElement("i");e.textContent=k+1;e.className=(k<i?"feito":k===i?"agora":"")+(vendo===k?" vendo":"");
+    if(k<=i&&k<SP().jogos)e.onclick=()=>verJogo(k<i?k:null);p.appendChild(e)}
+  $("setaAnt").disabled=editando!==null||(vendo===null?i:vendo)<=0;
+  $("setaProx").disabled=editando!==null||vendo===null||(completo()&&vendo>=i-1);
+}
+function verJogo(k){
+  if(sorteando||editando!==null)return;
+  if(k===null&&completo())k=C().jogos.length-1; // pacote completo: não tem jogo novo pra fazer
+  vendo=k;const nums=$("grade").querySelectorAll(".num"),car=document.querySelector(".cartela");
+  if(k===null){ // volta ao jogo em andamento, sem perder o que já tinha marcado
+    car.classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
+    nums.forEach(b=>b.classList.toggle("on",sel.has(+b.dataset.n)));
+    $("nomeJogo").textContent=tituloJogo(C().jogos.length);atualizaJogo();
+  }else{
+    const j=C().jogos[k];car.classList.add("so-ver");$("acoesJogo").style.display="none";$("acoesVer").style.display="";
+    nums.forEach(b=>b.classList.toggle("on",j.nums.includes(+b.dataset.n)));
+    $("nomeJogo").textContent=`JOGO ${k+1} · ENVIADO`;$("qtd").textContent=j.nums.length;$("qtdTot").textContent=j.nums.length;bolas($("escolhidas"),j.nums);
+    $("avisoVer").textContent=`🔒 Jogo ${k+1} enviado (${j.origem==="aleatorio"?"aleatório":"manual"}): só pra ver`;
+    $("btVoltarJogo").textContent=completo()?"VOLTAR AOS MEUS JOGOS":`VOLTAR AO JOGO ${C().jogos.length+1}`;
+    $("btEditarJogo").style.display=podeEditar()?"":"none";
+    if(podeEditar())$("avisoVer").textContent=`✅ Jogo ${k+1} enviado (${j.origem==="aleatorio"?"aleatório":"manual"}). Dá pra editar até o pagamento ser confirmado.`;
+  }
+  desenhaPassos();
+}
+$("setaAnt").onclick=()=>{const atual=vendo===null?C().jogos.length:vendo;if(atual>0)verJogo(atual-1)};
+$("setaProx").onclick=()=>{if(vendo===null)return;verJogo(vendo+1<C().jogos.length?vendo+1:null)};
+$("btVoltarJogo").onclick=()=>{if(completo()){const k=cotaAtual;cotaAtual=null;vai("meus");return}verJogo(null)};
+$("btEditarJogo").onclick=()=>{if(vendo===null||!podeEditar())return;
+  editando=vendo;selAntes=sel;origemAntes=origem;const j=C().jogos[editando];sel=new Set(j.nums);origem=j.origem||"manual";
+  document.querySelector(".cartela").classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";$("btCancelaEdit").style.display="";$("erroEdit").textContent="";
+  document.querySelectorAll(".num").forEach(b=>b.classList.toggle("on",sel.has(+b.dataset.n)));
+  $("nomeJogo").textContent=`EDITANDO JOGO ${editando+1}`;atualizaJogo();desenhaPassos()};
+function saiEdicao(){const k=editando;editando=null;sel=selAntes||new Set();origem=origemAntes;selAntes=null;$("btCancelaEdit").style.display="none";$("erroEdit").textContent="";verJogo(k)}
+$("btCancelaEdit").onclick=()=>{paraSorteio();saiEdicao()};
+async function salvaEdicao(){
+  const k=editando,nums=[...sel].sort((a,b)=>a-b),j=C().jogos[k];
+  if(nums.join()===[...j.nums].sort((a,b)=>a-b).join())return saiEdicao();
+  const bt=$("btEnviar");bt.disabled=true;bt.textContent="SALVANDO…";$("erroEdit").textContent="";
+  const r=await api("editaJogo",{cota:C()===D?1:C().n,indice:k+1,jogo:{nums,origem}});
+  if(!r||(!r.ok&&!r.naoChegou)){$("erroEdit").textContent=r?r.erro:"Sem conexão. Tenta de novo.";atualizaJogo();return}
+  C().jogos[k]=Object.assign({},j,{nums,origem,em:new Date().toISOString()});salva(); // naoChegou: ainda está só no celular, vai assim mesmo
+  som(990,.12);vibra([20,30,20]);saiEdicao();$("avisoVer").textContent=`✅ Jogo ${k+1} alterado e salvo na Banca.`;
+}
+$("btSairCota").onclick=()=>{paraSorteio();cotaAtual=null;vai("meus")};
+/* remover o pacote inteiro: só antes de mandar comprovante e antes do prazo */
+const stC=()=>(C()===D?D.pagamento:C().pagamento)||"Pendente";
+const podeRemover=()=>!!CONFIG.API_URL&&!encerrado()&&["Pendente","Recusado"].includes(stC())&&!!specDe(C())&&specDe(C()).cotas>0;
+function mostraLixo(){$("btRemovePac").style.display=podeRemover()?"":"none"}
+$("btRemovePac").onclick=()=>{if(!podeRemover())return;paraSorteio();const sp=specDe(C()),n=(C().jogos||[]).length;
+  $("subRemovePac").textContent=`${C()===D?"Seu pacote":"Pacote "+C().n} · ${descPac(pacoteDe(C()))}${C()!==D&&C().nome&&C().nome!==D.nome?" ("+C().nome+")":""} vai ser apagado${n?` junto com ${n===1?"o jogo feito":"os "+n+" jogos feitos"}`:""}.`;
+  $("erroRemovePac").textContent="";$("btRemovePacSim").disabled=false;$("btRemovePacSim").textContent="REMOVER PACOTE";abre("removePac")};
+$("btRemovePacNao").onclick=()=>fecha("removePac");
+$("btRemovePacSim").onclick=async()=>{const bt=$("btRemovePacSim");bt.disabled=true;bt.textContent="REMOVENDO…";
+  const titular=C()===D,n=titular?1:C().n;
+  const r=await api("removePacote",{cota:n});
+  if(!r||!r.ok){$("erroRemovePac").textContent=r?r.erro:"Sem conexão. Tenta de novo.";bt.disabled=false;bt.textContent="REMOVER PACOTE";return}
+  if(titular){D.jogos=[];D.pacote="";D.pagamento="Pendente";if(r.removido)D.removidoVisto=r.removido}else D.cotas=(D.cotas||[]).filter(c=>c.n!==n);
+  salva();fecha("removePac");cotaAtual=null;atualizaPagStatus();vai("meus");vibra([20,30,20])};
+function tituloJogo(i){const p=SP();return p.jogos===1?`JOGO DE ${p.dezenas} DEZENAS`:`JOGO ${i+1} DE ${p.jogos}`}
+function montaJogo(){
+  pintaPrazos();carregaConfig();mostraLixo();
+  const c=C();c.jogos=c.jogos||[];const i=c.jogos.length;vendo=null;editando=null;selAntes=null;$("btCancelaEdit").style.display="none";$("erroEdit").textContent="";document.querySelector(".cartela").classList.remove("so-ver");$("acoesVer").style.display="none";$("acoesJogo").style.display="";
+  $("quem1").textContent="🐯 "+(D.nick||"");$("tituloJogos").textContent=`Pacote ${C()===D?1:C().n} · ${descPac(pacoteDe(C()))}${C()!==D&&C().nome&&D.nome&&C().nome!==D.nome?" ("+C().nome+")":""}`;$("btSairCota").style.display=cotaAtual==null?"none":"";
+  $("nomeJogo").textContent=tituloJogo(i);
+  paraSorteio();sel=new Set();origem="manual";document.querySelectorAll(".num").forEach(b=>b.classList.remove("on"));atualizaJogo();desenhaPassos();
+  if(abrirVendo!==null||completo()){const k=abrirVendo!==null?abrirVendo:i-1;abrirVendo=null;if(k>=0&&k<i)verJogo(k)}
+}
+let sorteando=false,roda=null;
+function paraSorteio(){if(roda){clearInterval(roda);roda=null}sorteando=false;$("tigreDados").classList.remove("on","chacoalha","joga")}
+function limpa(){sel.clear();document.querySelectorAll(".num").forEach(b=>b.classList.remove("on","sorteio"));origem="manual";atualizaJogo()}
+$("btLimpar").onclick=()=>{paraSorteio();limpa()};
+$("btAleatorio").onclick=()=>{
+  if(sorteando||vendo!==null)return;paraSorteio();limpa();sorteando=true;atualizaJogo();
+  const td=$("tigreDados");td.classList.remove("joga");td.classList.add("on","chacoalha");
+  const pool=[...Array(60)].map((_,i)=>i+1);const alvo=[];
+  while(alvo.length<SP().dezenas){alvo.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
+  const nums=[...document.querySelectorAll(".num")];let k=0;
+  roda=setInterval(()=>{
+    if(!sorteando){clearInterval(roda);roda=null;return}
+    const r=nums[Math.floor(Math.random()*60)];r.classList.remove("sorteio");void r.offsetWidth;r.classList.add("sorteio");som(300+Math.random()*600,.03);
+    if(++k%5===0){const n=alvo[k/5-1];sel.add(n);nums[n-1].classList.add("on");vibra(15);atualizaJogo();
+      if(sel.size===SP().dezenas){clearInterval(roda);roda=null;origem="aleatorio";sorteando=false;atualizaJogo();som(990,.12);
+        td.classList.remove("chacoalha");td.classList.add("joga");vibra([20,30,20]);setTimeout(()=>td.classList.remove("on"),900)}}
+  },60);
+};
+$("btEnviar").onclick=()=>{
+  if(sorteando)return;
+  if(editando!==null){if(sel.size===SP().dezenas&&!encerrado())salvaEdicao();return}
+  if(sel.size!==SP().dezenas||encerrado())return;
+  const nums=[...sel].sort((a,b)=>a-b);
+  C().jogos.push({nums,origem,em:new Date().toISOString(),pts:0});salva();
+  enviaParaBanca();
+  const i=C().jogos.length;$("carimboTit").textContent=`JOGO ${i} REGISTRADO!`;bolas($("carimboBolas"),nums);
+  $("btProximo").textContent=i<SP().jogos?"PRÓXIMO JOGO":proximoIncompleto()!==false?"PRÓXIMO PACOTE":statusGeral()!=="Pago"?"IR PRO PAGAMENTO":"CONCLUIR";
+  const box=document.querySelector(".carimbo-box"),img=$("carimboImg");
+  box.classList.remove("pronto","treme");img.classList.remove("bate");img.src="img/vice/carimbo_a.webp";$("btProximo").disabled=true;
+  abre("carimbo");som(300,.06);
+  setTimeout(()=>{img.src="img/vice/carimbo_b.webp";img.classList.add("bate");box.classList.add("treme");som(120,.22,"sawtooth",.1);vibra([40,30,20])},520);
+  setTimeout(()=>{box.classList.add("pronto");box.classList.remove("treme")},800);
+  setTimeout(()=>{$("btProximo").disabled=false},1300);
+};
+$("btProximo").onclick=()=>{fecha("carimbo");
+  if(C().jogos.length<SP().jogos)return montaJogo();
+  const nx=proximoIncompleto();if(nx!==false){cotaAtual=nx;return vai("jogos")} // combo: segue pro próximo pacote
+  const k=cotaAtual;cotaAtual=null;vai(k==null?"inicio":"meus");
+  if(statusGeral()!=="Pago")abrePagamento();
+};
+
+/* =========================================================
+   3 · FARM DE SORTE
+   ========================================================= */
+try{console.log("%c🐯 EI, ESPERTINHO!","font:900 28px sans-serif;color:#ffd23f;text-shadow:2px 2px 0 #ff2f8e,4px 4px 0 #1a0726");
+console.log("%cO Tigrinho está de olho. A Banca vê cada rodada na planilha (quem, quando e quanto).\nQuer subir no ranking? Toque no tigrinho igual a todo mundo. Achou um bug? Chama a Banca! 🍀","font:700 14px sans-serif;color:#ff8a3d")}catch(e){}
+const MAX_RODADA=Infinity; // sem teto (igual à planilha)
+/* 🐯 Espertinho detectado! Mexer aqui não adianta: a planilha confere cada rodada
+   e a Banca vê tudo. Sorte de verdade é a da Mega da Virada. Bora tocar no tigrinho! */
+let toquesRodada=[],moedasPegas=0,inicioRodada=0,tokenPronto=null,pedindoToken=false;
+function pedeToken(){if(tokenPronto||pedindoToken||!CONFIG.API_URL||!D.nick)return;pedindoToken=true;api("iniciaFarm",{}).then(r=>{pedindoToken=false;if(r&&r.ok)tokenPronto=r.token})}
+let ultimoLado=null,tokenRodada=null,rodando=false,ptsSessao=0,fim=0,raf,ultimoToque=0,streak=0,toquesSeg=[],bonusTimer,podeComecar=true;
+/* 10 níveis de sorte: [classe, nome, nome curto, ícone, a partir de] */
+const NIVEIS=[
+  ["congelado","Zika do grupo","Zika","nivel_1",0],
+  ["frio","Azarado de carteirinha","Azarado","nivel_2",150],
+  ["morno","Esquentando a mão","Esquentando","nivel_3",300],
+  ["quente","Pé de coelho da galera","Pé de coelho","nivel_4",500],
+  ["fogo","Afortunado do bolão","Afortunado","nivel_5",700],
+  ["chamas","Favorito do tigrinho","Favorito","nivel_6",900],
+  ["bencao","Abençoado pela Banca","Abençoado","nivel_7",1101],
+  ["iluminado","Iluminado da Virada","Iluminado","nivel_8",1201],
+  ["lenda","Lenda da KAT4 House","Lenda","nivel_9",1301],
+  ["bilionario","Rei da Virada","Rei","nivel_10",1401]
+];
+const ORDEM=NIVEIS.map(n=>n[0]);
+function nivel(p){let r=NIVEIS[0];for(const n of NIVEIS)if(p>=n[4])r=n;return r}
+const iconeNivel=c=>`img/fx/${(NIVEIS.find(n=>n[0]===c)||NIVEIS[0])[3]}.webp`;
+function selo(p){const n=nivel(p);return [n[0],n[1]]}
+let seloAtual="",bilheteVez=0;
+const NOME_SELO=Object.fromEntries(NIVEIS.map(n=>[n[0],n[2]]));
+const COR_NIVEL={congelado:"background:#dbe7ff;color:#1a0726",frio:"background:#9fb6dd;color:#1a0726",morno:"background:#3cf0e0;color:#1a0726",quente:"background:#ffb347;color:#1a0726",fogo:"background:linear-gradient(90deg,#ff2f8e,#ff8a3d);color:#fff",chamas:"background:linear-gradient(90deg,#c4122e,#ff5a1a);color:#fff",bencao:"background:#ffd23f;color:#1a0726",iluminado:"background:linear-gradient(90deg,#fff,#9ff3ff);color:#1a0726",lenda:"background:linear-gradient(90deg,#ffd23f,#ff2f8e,#8a3dff);color:#fff",bilionario:"background:linear-gradient(90deg,#fff3a0,#ffd23f,#ff9f1a);color:#1a0726"};
+/* selinho da sorte de cada participante no ranking (ícone + cor + nome curto) */
+function seloMini(pts){const c=nivel(pts)[0];return `<span class="selo-mini" style="${COR_NIVEL[c]}"><img src="${iconeNivel(c)}" alt=""><em>${NOME_SELO[c]}</em></span>`}
+function montaBilhetes(){const b=$("bilhetes");b.innerHTML="";b.style.gridTemplateColumns=`repeat(${Math.max(1,(D.jogos||[]).length)},1fr)`;(D.jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="bilhete";d.innerHTML=`<b>J${i+1}</b><img alt=""><small></small>`;b.appendChild(d)})}
+function pintaBilhetes(c){document.querySelectorAll(".bilhete").forEach(b=>{b.className="bilhete "+c;b.querySelector("img").src=iconeNivel(c);b.querySelector("small").textContent=NOME_SELO[c]})}
+function bilheteRecebe(){const bs=document.querySelectorAll(".bilhete");if(!bs.length)return;const b=bs[bilheteVez++%bs.length];b.classList.remove("recebe");void b.offsetWidth;b.classList.add("recebe")}
+function atualizaSelo(p){
+  const [c,tx]=selo(p);if(c===seloAtual)return;
+  const sobe=seloAtual&&ORDEM.indexOf(c)>ORDEM.indexOf(seloAtual);
+  seloAtual=c;pintaBilhetes(c);
+  if(sobe&&rodando){document.querySelectorAll(".bilhete").forEach((b,i)=>setTimeout(()=>{b.classList.remove("recebe");void b.offsetWidth;b.classList.add("recebe")},i*60));som(1320,.18,"triangle",.08);vibra([20,30,40])}
+}
+function aura(){return D.aura||0}
+function montaFarm(){
+  pedeToken();montaBilhetes();const t=aura();seloAtual="";atualizaSelo(t);
+  $("ptsSessao").textContent="0";$("tempo").textContent=CONFIG.SEGUNDOS_FARM+"s";$("tempo").classList.remove("acabando");$("recordeFarm").textContent=fmt(aura());
+  $("barraTempo").style.transform="scaleX(1)";$("chamada").textContent="APERTE OS BOTÕES!";
+  pintaTop3();if(CONFIG.API_URL)pegaRanking().then(pintaTop3);
+}
+function pintaTop3(){
+  const l=listaRanking().filter(p=>p.pts>0).slice(0,3),ol=$("top3");ol.innerHTML="";
+  if(!l.length){ol.innerHTML='<p class="top3-vazio">Ninguém enviou sorte ainda. Seja o primeiro!</p>';return}
+  l.forEach((p,i)=>{const li=document.createElement("li");if(p.nick===D.nick)li.className="eu";li.innerHTML=`<span class="p">${i+1}</span><span class="n"></span>${seloMini(p.pts)}<span class="v">${fmt(p.pts)} 🍀</span>`;li.querySelector(".n").textContent=p.nick;ol.appendChild(li)});
+}
+function comeca(){
+  rodando=true;ptsSessao=0;streak=0;ultimoLado=null;toquesSeg=[];seloAtual="";atualizaSelo(0);
+  toquesRodada=[];moedasPegas=0;inicioRodada=performance.now();
+  // usa o "ingresso" pedido antes (a planilha pode demorar a responder); se não tiver, pede agora
+  tokenRodada=tokenPronto;tokenPronto=null;if(!tokenRodada&&CONFIG.API_URL)api("iniciaFarm",{}).then(r=>{if(r&&r.ok&&!tokenRodada)tokenRodada=r.token});
+  fim=performance.now()+CONFIG.SEGUNDOS_FARM*1000;$("chamada").textContent="CLICK! CLICK! CLICK!";$("nav").classList.add("travada");
+  tick();agendaBonus();
+}
+function tick(){
+  const rest=Math.max(0,fim-performance.now());
+  const seg=Math.ceil(rest/1000);$("tempo").textContent=seg+"s";$("tempo").classList.toggle("acabando",seg<=3&&rest>0);
+  $("barraTempo").style.transform=`scaleX(${rest/(CONFIG.SEGUNDOS_FARM*1000)})`;
+  if(Date.now()-ultimoToque>450){streak=0;$("combo").classList.remove("on")}
+  if(rest<=0)return termina();raf=requestAnimationFrame(tick);
+}
+function brilho(x,y,t){const b=document.createElement("span");b.className="brilho";b.style.left=x+"px";b.style.top=y+"px";b.style.setProperty("--t",t+"px");$("arena").appendChild(b);setTimeout(()=>b.remove(),380)}
+function flutua(txt,x,y,grande){const f=document.createElement("span");f.className="flutua"+(grande?" grande":"");f.textContent=txt;f.style.left=x+"px";f.style.top=y+"px";$("arena").appendChild(f);setTimeout(()=>f.remove(),800)}
+function toque(e){
+  if(!rodando){if(podeComecar&&!$("ranking").classList.contains("on")&&!$("explicaFarm").classList.contains("on"))comeca();else return}
+  const agora=Date.now();toquesSeg=toquesSeg.filter(t=>agora-t<1000);
+  toquesSeg.push(agora); // sem trava de toques por segundo
+  toquesRodada.push(Math.round(performance.now()-inicioRodada));
+  const lado=e&&e.lado;streak=(lado&&lado!==ultimoLado&&agora-ultimoToque<450)?streak+1:1;ultimoLado=lado;ultimoToque=agora; // combo só alternando rosa/azul
+  const burro=TESTE_BURRO||ehBurro(); // burro: cada toque vale 1
+  const mult=burro?1:streak>=40?4:streak>=25?3:streak>=10?2:1;
+  const sorte=!burro&&Math.random()<.04;const v=(sorte?10:1)*mult;
+  ptsSessao=Math.min(MAX_RODADA,ptsSessao+v);$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);bilheteRecebe();
+  const r=$("arena").getBoundingClientRect();const x=(e.clientX||r.left+r.width/2)-r.left-14,y=(e.clientY||r.top+r.height/2)-r.top-30;
+  flutua("+"+v,x+(Math.random()*30-15),y,sorte);
+  if(sorte||mult>=3||Math.random()<.35)brilho(x+14,y+30,sorte?140:mult>=3?100:60);
+  if(mult>1){$("comboX").textContent="x"+mult;$("combo").classList.add("on")}
+  som(sorte?1200:420+mult*90,.035);if(sorte)vibra(25);
+}
+function agendaBonus(){clearTimeout(bonusTimer);if(!rodando||TESTE_BURRO||ehBurro())return;bonusTimer=setTimeout(()=>{if(!rodando)return;
+  const m=document.createElement("button");m.className="moeda-bonus";m.innerHTML="<span>+50</span>";const a=$("arena");
+  m.style.left=(10+Math.random()*(a.clientWidth-80))+"px";m.style.top=(10+Math.random()*(a.clientHeight-90))+"px";
+  m.onpointerdown=ev=>{ev.stopPropagation();moedasPegas++;ptsSessao=Math.min(MAX_RODADA,ptsSessao+50);$("ptsSessao").textContent=fmt(ptsSessao);atualizaSelo(ptsSessao);flutua("+50",parseFloat(m.style.left),parseFloat(m.style.top),true);brilho(parseFloat(m.style.left)+32,parseFloat(m.style.top)+34,130);som(1400,.15,"triangle",.08);vibra(40);m.remove()};
+  a.appendChild(m);setTimeout(()=>m.remove(),1400);agendaBonus()},1800+Math.random()*2500)}
+
+/* trava os botões por um tempo pra ninguém clicar sem querer */
+function trava(botoes,ms,espera){
+  // os botões só aparecem depois da espera (e já prontos pra tocar)
+  const caixa=$("botoesFim");caixa.classList.add("escondido");botoes.forEach(b=>b.disabled=true);
+  const barra=$("travaBarra");barra.parentElement.classList.remove("some");barra.classList.remove("anda");void barra.offsetWidth;barra.style.setProperty("--t",ms+"ms");barra.classList.add("anda");
+  const tempo=new Promise(ok=>setTimeout(ok,ms)),limite=new Promise(ok=>setTimeout(ok,ms+6000));
+  // libera quando a barra termina E a sorte já foi salva (no máximo 6 s a mais)
+  Promise.all([tempo,Promise.race([espera||Promise.resolve(),limite])]).then(()=>{botoes.forEach(b=>b.disabled=false);caixa.classList.remove("escondido");barra.parentElement.classList.add("some");som(760,.06)});
+}
+function contaGanho(total,ms){ // número subindo enquanto espera
+  const ini=performance.now(),el=$("ganho");let ult=-1,quando=0;
+  const passo=t=>{const f=Math.min(1,(t-ini)/ms),v=Math.round(total*(1-Math.pow(1-f,3)));
+    if(v!==ult&&(t-quando>=60||f>=1)){el.textContent="+"+fmt(v);ult=v;quando=t} // no máximo ~16 trocas por segundo
+    if(f<1)requestAnimationFrame(passo)};requestAnimationFrame(passo)}
+function termina(){
+  rodando=false;$("nav").classList.remove("travada");clearTimeout(bonusTimer);cancelAnimationFrame(raf);$("combo").classList.remove("on");
+  document.querySelectorAll(".moeda-bonus").forEach(m=>m.remove());
+  som(220,.3,"sawtooth",.07);vibra([40,60,40]);
+  $("ganho").textContent="+0";
+  const r=aura();
+  $("recorde").innerHTML=ptsSessao>r?(r?`🔥 Novo recorde! Supera sua sorte atual (${fmt(r)} 🍀).`:""):`Sua melhor sorte: <b>${fmt(r)} 🍀</b>`;
+  antesRodada=posicao();
+  if(true){tokenRodada=null;D.aura=Math.max(aura(),ptsSessao);salva();$("recorde").textContent="🧪 Teste dos botões: essa rodada não foi salva na planilha.";abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS);contaGanho(ptsSessao,CONFIG.TRAVA_FIM_MS*.8);return}
+  D.aura=Math.max(aura(),ptsSessao);salva(); // já aparece no ranking enquanto a planilha salva
+  const salvando=salvaRodada(ptsSessao,tokenRodada,toquesRodada.slice(),moedasPegas);tokenRodada=null;
+  salvando.then(pedeToken);
+  abre("ranking");trava([$("btTentar"),$("btAura")],CONFIG.TRAVA_FIM_MS,salvando);contaGanho(ptsSessao,CONFIG.TRAVA_FIM_MS*.8);
+}
+/* toda rodada vai pro histórico assim que acaba; no ranking vale a maior */
+/* 🐯 Pensando em burlar nosso ranking? O Tigrinho anota tudo na planilha:
+   quem, quando e quanto. A Banca tá de olho. */
+let antesRodada=0;
+async function salvaRodada(pts,token,t,m){
+  if(CONFIG.API_URL){
+    if(!token){$("recorde").textContent="Essa rodada não foi salva (sem internet no começo). Jogue de novo.";return}
+    const r=await api("farm",{pts,token,t,m});
+    if(r&&!r.ok){$("recorde").textContent=r.erro;return}
+    if(!r&&(!D.pendente||pts>D.pendente.pts))D.pendente={pts,token,t,m}; // sem internet: reenvia depois (fica a melhor)
+  }
+  D.aura=Math.max(aura(),pts);salva();
+}
+const tg=$("tigre");
+document.querySelectorAll(".pata").forEach(bt=>{let dedo=null;
+  bt.addEventListener("pointerdown",e=>{e.preventDefault();if(dedo!==null)return; // outro dedo no mesmo botão: ignora
+    dedo=e.pointerId;bt.classList.add("apertada");tg.classList.add("apertado");toque({clientX:e.clientX,clientY:e.clientY,lado:bt.dataset.lado})});
+  const solta=e=>{if(e.pointerId!==dedo)return;dedo=null;bt.classList.remove("apertada");tg.classList.remove("apertado")};
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>bt.addEventListener(ev,solta))});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>tg.addEventListener(ev,()=>tg.classList.remove("apertado")));
+
+$("btTentar").onclick=()=>{fecha("ranking");montaFarm();bloqueiaInicio()};
+$("btAura").onclick=async()=>{
+  if($("btAura").disabled)return;$("btAura").disabled=true;$("btTentar").disabled=true;
+  som(990,.15,"triangle",.08);vibra(30);
+  await pegaRanking();fecha("ranking");vai("rank");mostraRanking(antesRodada,true);
+};
+$("btExplicaOk").onclick=()=>{som(660,.08);fecha("explicaFarm")};
+function listaJogos(el,jogos,comSelo,abre){ // cada jogo mostra todas as dezenas (6 ou 7)
+  const [c]=selo(aura());
+  const cor=COR_NIVEL[c];
+  (jogos||[]).forEach((j,i)=>{const d=document.createElement("div");d.className="meu"+(comSelo&&["bencao","iluminado","lenda","bilionario"].includes(c)?" bencao":"");
+    d.innerHTML=`<span class="n">${i+1}</span><div class="escolhidas"></div><div class="meu-lado"><span class="tag ${j.origem==="aleatorio"?"a":"m"}">${j.origem==="aleatorio"?"🎲 Aleatório":"✎ Manual"}</span>${comSelo?`<span class="bencao-tag" style="${cor}"><img src="${iconeNivel(c)}" alt="">${NOME_SELO[c]}</span>`:""}</div>`;
+    bolas(d.querySelector(".escolhidas"),j.nums);if(abre){d.classList.add("toca");d.onclick=()=>abre(i)}el.appendChild(d)});
+}
+function blocoCota(titulo,cota,k){
+  const b=document.createElement("div");b.className="bloco-cota";
+  const cab=document.createElement("div");cab.className="cota-cab";cab.innerHTML=`<b></b>`;
+  cab.querySelector("b").textContent=titulo;b.appendChild(cab);
+  const pago=(k==null?D.pagamento:cota.pagamento)==="Pago",editavel=!!CONFIG.API_URL&&!pago&&!encerrado();
+  listaJogos(b,cota.jogos,k==null,i=>{cotaAtual=k;abrirVendo=i;vai("jogos")});
+  if(editavel&&(cota.jogos||[]).length){const e=document.createElement("p");e.className="dica-edit";e.textContent="✏️ Toque num jogo pra ver ou editar (até o pagamento ser confirmado)";b.appendChild(e)}
+  const feitos=(cota.jogos||[]).length,p=specDe(cota),total=p?p.jogos:0;
+  if(!p){const bt=document.createElement("button");bt.className="bt cota-bt";bt.textContent="ESCOLHER O PACOTE";bt.disabled=encerrado();bt.onclick=()=>{cotaAtual=null;abrePacotes(k==null?null:k)};b.appendChild(bt)}
+  else if(!p.cotas){const e=document.createElement("p");e.className="cota-encerrada";e.textContent="🐴 Sem jogos: você ficou de fora do bolão. Ainda dá pra farmar sorte!";b.appendChild(e)}
+  else if(feitos<total&&encerrado()){const e=document.createElement("p");e.className="cota-encerrada";e.textContent=`⏰ Prazo encerrado com ${feitos}/${total} jogos. Fala com a Banca.`;b.appendChild(e)}
+  else if(feitos<total){const bt=document.createElement("button");bt.className="bt cota-bt";bt.textContent=feitos?`CONTINUAR JOGOS (${feitos}/${total})`:`FAZER ${total>1?"OS "+total+" JOGOS":"O JOGO"}`;
+    bt.onclick=()=>{cotaAtual=k;vai("jogos")};b.appendChild(bt)}
+  return b;
+}
+function montaMeus(){
+  const l=$("listaMeus");l.innerHTML="";
+  const extras=D.cotas||[];
+  l.appendChild(blocoCota((extras.length?"Pacote 1 · ":"Seu pacote · ")+descPac(pacoteDe(D)),D,null));
+  extras.forEach((c,k)=>l.appendChild(blocoCota(`Pacote ${c.n} · ${descPac(pacoteDe(c))}`+(c.nome&&D.nome&&c.nome!==D.nome?` (${c.nome})`:""),c,k)));
+  $("btNovaCota").style.display=CONFIG.API_URL?"":"none";
+  $("btNovaCota").disabled=encerrado();$("btNovaCota").textContent=encerrado()?"⏰ PRAZO ENCERRADO PRA NOVOS PACOTES":ehBurro()?"🐴 MUDEI DE IDEIA, QUERO PARTICIPAR":"➕ COMPRAR OUTRO PACOTE";
+  carregaConfig();
+}
+$("btNovaCota").onclick=()=>{if(encerrado())return;cotaAtual=null;abrePacotes(ehBurro()?null:"nova")};
+
+/* tela de escolha do pacote. pacAlvo: null = o pacote 1 do jogador, "nova" = comprar outro, número = pacote extra sem tipo */
+let pacAlvo=null,pacEscolha="",gatoFormato="gato",combo={galo:0,gato:0,gato7:0};
+const MAX_COMBO=8;
+let quem="eu";
+function abrePacotes(alvo){pacAlvo=alvo;pacEscolha="";$("pessoaPac").value="";quem="eu";combo={galo:0,gato:0,gato7:0};vai("pacotes")}
+function tiposEscolhidos(){
+  if(pacEscolha==="burro"||pacEscolha==="galo")return[pacEscolha];
+  if(pacEscolha==="gato")return[gatoFormato];
+  if(pacEscolha==="elefante")return Object.keys(combo).flatMap(t=>Array(combo[t]).fill(t));
+  return[];
+}
+function montaPacotes(){
+  $("btPacVoltar").style.display=pacAlvo==null?"none":"";$("erroPac").textContent="";
+  document.querySelector('#pacotes .pk[data-p=burro]').style.display=pacAlvo==="nova"?"none":"";
+  document.querySelectorAll("#pacotes .pk").forEach(k=>k.classList.toggle("on",k.dataset.p===pacEscolha));
+  document.querySelectorAll("#quemOp button").forEach(b=>b.onclick=()=>{quem=b.dataset.q;som(700,.05);$("erroPac").textContent="";montaPacotes();if(quem==="outro")setTimeout(()=>$("pessoaPac").focus(),50)});
+document.querySelectorAll("#gatoOp button").forEach(b=>b.classList.toggle("on",b.dataset.f===gatoFormato));
+  document.querySelectorAll("#pacotes .combo-l").forEach(l=>l.querySelector("b").textContent=combo[l.dataset.t]);
+  const ts=pacEscolha==="elefante"?tiposEscolhidos():[],cot=ts.reduce((a,t)=>a+PACOTES[t].cotas,0);
+  $("prEle").textContent=ts.length?fmtReal(cot*valorCota()).replace(",00",""):"COMBO";
+  const nG=combo.galo,nC=combo.gato+combo.gato7;
+  $("comboTot").innerHTML=ts.length?`${[nG?nG+" Galo"+(nG>1?"s":""):"",nC?nC+" Gato"+(nC>1?"s":""):""].filter(Boolean).join(" + ")} = <b>${cot} cotas · ${fmtReal(cot*valorCota())}</b>`:"Escolha os pacotes do combo";
+  const tipos=tiposEscolhidos();
+  $("praQuem").style.display=pacAlvo==="nova"&&tipos.length&&!encerrado()?"":"none";
+  document.querySelectorAll("#quemOp button").forEach(b=>b.classList.toggle("on",b.dataset.q===quem));$("pessoaPac").style.display=quem==="outro"?"":"none";
+  $("btPacote").disabled=!tipos.length||encerrado()||pacAlvo==="ver";
+  $("btPacote").textContent=pacAlvo==="ver"?"SÓ PRA VER 👀":encerrado()?"PRAZO ENCERRADO":!tipos.length?"ESCOLHA UM PACOTE":tipos[0]==="burro"?"FICAR DE FORA":pacAlvo==="nova"?(tipos.length>1?`ADICIONAR ${tipos.length} PACOTES ›`:"ADICIONAR PACOTE ›"):"MONTAR MEUS JOGOS ›";
+}
+document.querySelectorAll("#pacotes .pk>.pc").forEach(b=>b.onclick=()=>{const p=b.parentElement.dataset.p;pacEscolha=pacEscolha===p?"":p;som(620,.05);montaPacotes();
+  if(pacEscolha)setTimeout(()=>$("btPacote").scrollIntoView({block:"nearest",behavior:"smooth"}),320)});
+document.querySelectorAll("#gatoOp button").forEach(b=>b.onclick=()=>{gatoFormato=b.dataset.f;som(700,.05);montaPacotes()});
+document.querySelectorAll("#pacotes .combo-l button").forEach(b=>b.onclick=()=>{
+  const t=b.parentElement.dataset.t,d=+b.dataset.d,total=Object.values(combo).reduce((a,x)=>a+x,0);
+  if(d>0&&total>=MAX_COMBO){$("erroPac").textContent=`Máximo de ${MAX_COMBO} pacotes no combo. Mais que isso, fala com a Banca.`;return}
+  combo[t]=Math.max(0,combo[t]+d);som(d>0?760:520,.04);montaPacotes()});
+$("btPacVoltar").onclick=()=>{cotaAtual=null;if(pacAlvo==="ver"){history.replaceState(null,"",location.pathname);proximaTela();return}vai("meus")};
+/* próximo pacote que ainda falta fazer jogos: null = o pacote 1, número = índice do extra, false = nenhum */
+function proximoIncompleto(){
+  const falta=c=>{const p=specDe(c);return p&&(c.jogos||[]).length<p.jogos};
+  if(falta(D))return null;const k=(D.cotas||[]).findIndex(falta);return k>=0?k:false;
+}
+$("btPacote").onclick=async()=>{
+  const tipos=tiposEscolhidos();if(!tipos.length||encerrado()||pacAlvo==="ver")return;
+  const novos=tipos.length-(pacAlvo==="nova"?0:1),livres=10-(D.cotas||[]).length; // a planilha aceita até 10 pacotes extras
+  if(novos>livres){$("erroPac").textContent=livres>0?`Você só pode ter mais ${livres} pacote${livres>1?"s":""}. Diminua o combo ou fala com a Banca.`:"Você já tem o máximo de pacotes. Fala com a Banca.";return}
+  const bt=$("btPacote");
+  for(let i=0;i<tipos.length;i++){
+    const tipo=tipos[i],msg=tipos.length>1?`Separando pacote ${i+1} de ${tipos.length}…`:"Separando seu pacote…";
+    if(i===0&&pacAlvo!=="nova"){ // o primeiro vai no pacote que já existe (pacote 1 ou extra sem tipo)
+      const ref=pacAlvo==null?D:D.cotas[pacAlvo];
+      const r=await pede(bt,"erroPac","pacote",{cota:pacAlvo==null?1:ref.n,tipo},msg);if(!r)return;ref.pacote=tipo;salva();
+    }else{
+      const pessoa=quem==="outro"?$("pessoaPac").value.trim().replace(/\s+/g," "):"";if(quem==="outro"&&pessoa.length<2){$("erroPac").textContent="Coloque o nome da pessoa.";$("pessoaPac").focus();return}
+      const r=await pede(bt,"erroPac","novaCota",pessoa?{tipo,pessoa}:{tipo},msg);if(!r)return;D.cotas=D.cotas||[];D.cotas.push(r.cota);salva();
+    }
+  }
+  som(880,.1);
+  if(tipos[0]==="burro"){cotaAtual=null;vai("inicio");return} // burro pula os jogos
+  const nx=proximoIncompleto();if(nx===false){cotaAtual=null;vai("inicio");return}
+  cotaAtual=nx;vai("jogos");
+};
+function bloqueiaInicio(){podeComecar=false;setTimeout(()=>podeComecar=true,400)}
+
+/* ranking */
+function listaRanking(){
+  // sem planilha ligada: só aparece quem jogou neste aparelho
+  const r=(D.rankingRemoto||[]).filter(p=>p.nick.toLowerCase()!==(D.nick||"").toLowerCase());
+  if(aura()>0)r.push({nick:D.nick,pts:aura()});
+  return r.sort((a,b)=>b.pts-a.pts);
+}
+function posicao(){const l=listaRanking();const i=l.findIndex(p=>p.nick===D.nick);return i<0?l.length+1:i+1}
+function mostraRanking(antes,comSubiu){
+  const l=listaRanking(),pos=l.findIndex(p=>p.nick===D.nick)+1;
+  $("minhaPos").textContent=pos?pos+"º":"—";
+  const d=antes-pos;$("subiu").style.display=comSubiu&&pos?"":"none";
+  $("subiu").textContent=d>0?`▲ subiu ${d}`:"= manteve";$("subiu").className="subiu"+(d>0?"":" igual");
+  const ol=$("listaRank");ol.innerHTML="";
+  const mostrar=l; // todo mundo, do 1º pra baixo; a lista rola dentro do card
+  if(!mostrar.length)ol.innerHTML='<p class="top3-vazio">Ninguém enviou sorte ainda.</p>';
+  mostrar.forEach(p=>{const i=l.indexOf(p)+1;const li=document.createElement("li");if(p.nick===D.nick)li.className="eu";
+    li.innerHTML=`<span class="p">${i}</span><span class="n"></span>${seloMini(p.pts)}<span class="v">${fmt(p.pts)}</span>`;li.querySelector(".n").textContent=p.nick;ol.appendChild(li)});
+}
+async function abreRanking(){mostraRanking(posicao(),false);if(CONFIG.API_URL){await pegaRanking();if($("rank").classList.contains("on")&&$("subiu").style.display==="none")mostraRanking(posicao(),false)}}
+
+/* início */
+const SORTEIO=new Date("2027-01-01T11:00:00-03:00");
+function contagem(){
+  const ms=Math.max(0,SORTEIO-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
+  $("contagem").innerHTML=ms?`<div><b>${d}</b>dias</div><div><b>${h}</b>horas</div><div><b>${m}</b>min</div>`:Date.now()-SORTEIO<6*36e5?'<div><b>É HOJE!</b>🍀</div>':'<div><b>JÁ FOI!</b>Confira seus jogos 🍀</div>';
+}
+setInterval(()=>{if($("inicio").classList.contains("on"))contagem()},30000);
+function montaInicio(){
+  $("quemIni").textContent="🐯 "+(D.nick||"");$("oiIni").textContent="Fala "+(D.nick||"")+"!";
+  atualizaPagStatus();
+  const t=aura(),[c,tx]=selo(t);$("iniSorte").textContent=D.aura!=null?fmt(t)+" 🍀":"—";
+  const el=$("farmSelo");
+  if(aura()<=0){el.className="selo selo-grande vazio";el.innerHTML=`<img src="img/fx/trevo.svg" alt="">Farme sua sorte!`} // ainda não jogou o farm
+  else{el.className="selo selo-grande "+c;el.innerHTML=`<img src="${iconeNivel(c)}" alt="">${tx}`}
+  const pos=posicao();$("iniPos").textContent=aura()>0?pos+"º":"—";
+  contagem();
+  const js=D.jogos||[],nc=(D.cotas||[]).length;
+  $("iniJogosLbl").textContent=(js.length?`Seus ${js.length} jogo${js.length>1?"s":""}${nc?` · +${nc} pacote${nc>1?"s":""} extra`:""}`:"Seus jogos")+" ›";
+  if(ehBurro()){$("iniJogosLbl").textContent="Seus jogos ›";$("iniJogosLista").innerHTML='<p class="cota-encerrada" style="grid-column:1/-1;padding:4px 0 0">🐴 Nenhum jogo: você ficou de fora</p>'}
+  else $("iniJogosLista").innerHTML=js.map((j,i)=>`<div><i>J${i+1}</i>${(j.nums||[]).map(n=>`<span>${String(n).padStart(2,"0")}</span>`).join("")}</div>`).join("");
+  if(CONFIG.API_URL)pegaRanking().then(()=>{if(aura()>0&&$("inicio").classList.contains("on"))$("iniPos").textContent=posicao()+"º"});
+}
+$("iniRank").onclick=()=>vai(aura()>0?"rank":"farm"); // quem ainda não farmou vai direto pro farm
+$("iniJogos").onclick=()=>vai("meus");
+$("iniFarm").onclick=()=>vai("farm");
+/* sair da conta: toque no nick lá em cima */
+["quem1","quemIni"].forEach(id=>$(id).onclick=()=>{if(rodando||sorteando)return;$("erroSair").textContent="";$("btBanca").style.display=D.banca?"":"none";$("tituloSair").textContent=D.banca?D.nick:"Sair da conta?";$("subSair").style.display=D.banca?"none":"";$("btSairSim").textContent=D.banca?"SAIR DA CONTA":"SAIR";abre("sair")});
+
+/* ---------- painel da Banca (a planilha confere se o e-mail é da Banca) ---------- */
+let BANCA=null,filtroBanca="todos";
+$("btBanca").onclick=()=>{fecha("sair");vai("banca");carregaBanca()};
+$("btBancaVoltar").onclick=()=>vai("inicio");
+$("btBancaAtualiza").onclick=()=>carregaBanca();
+$("bancaBusca").oninput=()=>montaBanca();
+$("bancaFiltros").onclick=e=>{const b=e.target.closest("button");if(!b)return;filtroBanca=b.dataset.f;$("bancaFiltros").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));montaBanca()};
+async function carregaBanca(){
+  $("erroBanca").textContent="Carregando…";
+  const r=await api("banca",{});
+  if(!r){$("erroBanca").textContent="Sem conexão com a planilha.";return}
+  if(!r.ok){$("erroBanca").textContent=r.erro||"Não deu certo.";if(/só da Banca/.test(r.erro||"")){D.banca=false;salva()}return}
+  $("erroBanca").textContent="";BANCA=r;montaBanca();
+}
+const PAG_CLASSE={"Pendente":"pendente","Comprovante enviado":"enviado","Pago":"pago","Recusado":"recusado"};
+const PAG_NOME={"Pendente":"Pendente","Comprovante enviado":"Aguardando","Pago":"Pago","Recusado":"Recusado"};
+const dataBR=t=>t?new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"America/Sao_Paulo"}):"—";
+function montaBanca(){
+  if(!BANCA)return;const js=BANCA.jogadores||[],v=VALOR_COTA;
+  const cotas=js.flatMap(j=>j.cotas),pagas=cotas.filter(c=>c.pagamento==="Pago"),agu=cotas.filter(c=>c.pagamento==="Comprovante enviado").length;
+  const tot=c=>(PACOTES[c.pacote]||{jogos:0}).jogos,preco=c=>(PACOTES[c.pacote]||{cotas:0}).cotas*v;
+  const jogosFeitos=cotas.reduce((a,c)=>a+c.jogos,0),jogosTotal=cotas.reduce((a,c)=>a+tot(c),0);
+  $("bancaResumo").innerHTML=[[js.length,"Cadastros"],[cotas.length,"Pacotes"],[jogosFeitos+"/"+jogosTotal,"Jogos feitos"],[pagas.length,"Pacotes pagos"],[agu,"Aguardando"],[fmtReal(pagas.reduce((a,c)=>a+preco(c),0)),"Recebido"]].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join("");
+  const q=$("bancaBusca").value.trim().toLowerCase();
+  const passa=j=>{
+    if(q&&![j.nick,j.nome,j.email,...j.cotas.map(c=>c.nome)].join(" ").toLowerCase().includes(q))return false;
+    const st=j.cotas.map(c=>PAG_CLASSE[c.pagamento]||"pendente");
+    if(filtroBanca==="pendente")return st.includes("pendente")||st.includes("recusado");
+    if(filtroBanca==="enviado")return st.includes("enviado");
+    if(filtroBanca==="pago")return st.every(x=>x==="pago");
+    if(filtroBanca==="jogos")return j.cotas.some(c=>!c.pacote||c.jogos<tot(c));
+    return true};
+  const l=js.filter(passa).sort((a,b)=>a.nick.localeCompare(b.nick,"pt-BR"));
+  const box=$("bancaLista");box.innerHTML=l.length?"":'<p class="sub" style="margin-top:14px">Ninguém nesse filtro.</p>';
+  l.forEach(j=>{
+    const d=document.createElement("div");d.className="bj";
+    d.innerHTML=`<div class="bj-cab"><div><b></b><small class="nm"></small><small class="em"></small></div><div class="bj-sorte">${fmt(j.sorte)} 🍀<br><small style="font-weight:700;color:var(--txt2)">${j.rodadas} rodada${j.rodadas===1?"":"s"}</small></div></div>
+      <div class="bj-info">Cadastro: ${dataBR(j.cadastro)}</div>`;
+    d.querySelector("b").textContent=j.nick;d.querySelector(".nm").textContent=j.nome;d.querySelector(".em").textContent=j.email;
+    j.cotas.forEach(c=>{const r=document.createElement("div");r.className="bj-cota";
+      r.innerHTML=`<span class="nm"></span><span class="jg${c.jogos<tot(c)||!c.pacote?" falta":""}">${c.pacote?c.jogos+"/"+tot(c)+" jogos":"sem pacote"}</span>${preco(c)>0||!c.pacote?`<span class="chip-pag ${PAG_CLASSE[c.pagamento]||"pendente"}">${PAG_NOME[c.pagamento]||c.pagamento}</span>`:`<span class="chip-pag">Grátis</span>`}`;
+      r.querySelector(".nm").textContent=`${c.n} · ${descPac(c.pacote)}`+(c.n>1&&c.nome!==j.nome?` (${c.nome})`:"");
+      d.appendChild(r);
+      if(/^https:\/\/(drive|docs)\.google\.com\//.test(c.comprovante)){const a=document.createElement("a");a.className="bj-comp";a.href=c.comprovante;a.target="_blank";a.rel="noopener";a.textContent=`🧾 Ver comprovante · enviado ${dataBR(c.comprovanteEm)}`;d.appendChild(a)}
+      if(BANCA.podeConfirmar&&preco(c)>0)d.appendChild(botoesPix(j,c,preco(c)))});
+    box.appendChild(d)});
+}
+/* só quem confere o Pix (Config B10) vê estes botões; a planilha confere de novo */
+function botoesPix(j,c,valor){
+  const box=document.createElement("div");box.className="bj-pix";
+  const opcoes=c.pagamento==="Pago"?[["Desfazer","↩ Desfazer pagamento","des"]]:[["Pago",`✅ Pix de ${fmtReal(valor)} caiu`,"ok"]].concat(c.pagamento==="Comprovante enviado"?[["Recusado","❌ Recusar","nao"]]:[]);
+  opcoes.forEach(([st,txt,cl])=>{const b=document.createElement("button");b.className="bj-pixbt "+cl;b.textContent=txt;let armado=0;
+    b.onclick=async()=>{
+      if(!armado){armado=setTimeout(()=>{armado=0;b.textContent=txt;b.classList.remove("armado")},3500);b.textContent="Toque de novo pra confirmar";b.classList.add("armado");return}
+      clearTimeout(armado);armado=0;box.querySelectorAll("button").forEach(x=>x.disabled=true);b.textContent="Salvando…";
+      const r=await api("pagamento",{alvo:j.nick,n:c.n,status:st});
+      if(!r||!r.ok){$("erroBanca").textContent=(r&&r.erro)||"Sem conexão com a planilha.";box.querySelectorAll("button").forEach(x=>x.disabled=false);b.textContent=txt;b.classList.remove("armado");return}
+      c.pagamento=r.pagamento;$("erroBanca").textContent="";montaBanca()};
+    box.appendChild(b)});
+  return box}
+$("btSairNao").onclick=()=>fecha("sair");
+$("btSairSim").onclick=async()=>{
+  const bt=$("btSairSim");bt.disabled=true;
+  // antes de sair, garante que tudo que está só neste celular foi pra planilha
+  if(CONFIG.API_URL){$("erroSair").textContent="Salvando seus dados…";
+    while(sincronizando)await new Promise(ok=>setTimeout(ok,300));
+    await sincroniza();
+    const r=await api("login",{});
+    const faltaCota=r&&r.ok&&(D.cotas||[]).some(c=>{const sv=(r.cotas||[]).find(x=>x.n===c.n);return (c.jogos||[]).length>(sv?(sv.jogos||[]).length:0)});
+    const pend=D.pendente||faltaCota||(r&&r.ok&&(r.jogos||[]).length<(D.jogos||[]).length);
+    if(!r||pend){bt.disabled=false;$("erroSair").textContent="Sem conexão pra salvar tudo. Tenta sair de novo com internet.";return}}
+  const guarda={introVista:D.introVista,explicaVista:D.explicaVista,mudo:D.mudo};
+  D=guarda;salva();cotaAtual=null;tokenPronto=null;bt.disabled=false;
+  fecha("sair");$("nav").classList.remove("on");document.querySelectorAll(".tela").forEach(t=>t.classList.toggle("on",t.id==="intro"));
+  $("nick").value="";$("pin").value="";modoLogin("entrar");abre("login");som(440,.08);
+};
+
+/* =========================================================
+   PAGAMENTO DA COTA (Pix + comprovante)
+   ========================================================= */
+let PIX=null,arqComp=null;
+/* cotas que ainda faltam pagar (a do titular é a nº 1) */
+function cotasAPagar(){const l=[],paga=c=>specDe(c)&&specDe(c).cotas>0;if(D.pagamento!=="Pago"&&paga(D))l.push({n:1,ref:D});(D.cotas||[]).forEach(c=>{if(c.pagamento!=="Pago"&&paga(c))l.push({n:c.n,ref:c})});return l} // pacotes escolhidos e ainda não pagos
+const totalAPagar=()=>cotasAPagar().reduce((a,x)=>a+precoDe(x.ref),0);
+function statusGeral(){const s=cotasAPagar().map(x=>x.ref.pagamento||"Pendente");if(!s.length)return"Pago";if(s.includes("Recusado"))return"Recusado";if(s.includes("Pendente"))return"Pendente";return"Comprovante enviado"}
+const semAcento=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ]/g,"").toUpperCase().trim();
+function campo(id,v){return id+String(v.length).padStart(2,"0")+v}
+function crc16(t){let c=0xFFFF;for(let i=0;i<t.length;i++){c^=t.charCodeAt(i)<<8;for(let k=0;k<8;k++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
+/* a chave pode vir digitada de qualquer jeito na planilha: deixa no formato que o banco aceita */
+function cpfValido(c){if(/^(\d)\1{10}$/.test(c))return false;const dv=n=>{let s=0;for(let i=0;i<n;i++)s+=+c[i]*(n+1-i);return (s*10%11)%10};return dv(9)==+c[9]&&dv(10)==+c[10]}
+function chavePix(k){k=String(k||"").trim();
+  if(k.includes("@"))return k.toLowerCase(); // e-mail
+  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(k))return k.toLowerCase(); // aleatória
+  const d=k.replace(/\D/g,"");
+  if(k.startsWith("+"))return "+"+d; // telefone já com +55
+  if(d.length===14)return d; // CNPJ
+  if(d.length===11&&cpfValido(d))return d; // CPF
+  if(d.length===10||d.length===11)return "+55"+d; // telefone com DDD
+  if(d.length===13&&d.startsWith("55"))return "+"+d;
+  return k}
+function pixCopiaECola(cfg,txid){
+  const conta=campo("00","br.gov.bcb.pix")+campo("01",chavePix(cfg.chave));
+  let t=campo("00","01")+campo("26",conta)+campo("52","0000")+campo("53","986");
+  if(cfg.valor>0)t+=campo("54",Number(cfg.valor).toFixed(2));
+  t+=campo("58","BR")+campo("59",semAcento(cfg.nome).slice(0,25)||"BANCA")+campo("60",semAcento(cfg.cidade).slice(0,15)||"SAO PAULO");
+  t+=campo("62",campo("05",txid));t+="6304";return t+crc16(t);
+}
+const fmtReal=v=>Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+/* prazo dos jogos e do pagamento (a Banca pode mudar na aba Config da planilha) */
+const FIM_PADRAO="2026-12-28T23:59:59-03:00";
+const prazo=()=>new Date(PIX&&PIX.fim||FIM_PADRAO);
+const encerrado=()=>Date.now()>prazo();
+const diaSP=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"America/Sao_Paulo"}); // AAAA-MM-DD no horário de Brasília
+const dataPrazo=()=>prazo().toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",timeZone:"America/Sao_Paulo"});
+function faltaPrazo(){if(encerrado())return"encerrado";const d=Math.round((Date.parse(diaSP(prazo()))-Date.parse(diaSP(Date.now())))/864e5);return d>1?`${d} dias`:d===1?"amanhã!":"é hoje!"}
+function pintaPrazos(){document.querySelectorAll(".aviso-prazo").forEach(e=>{e.innerHTML=encerrado()?"⏰ Prazo encerrado. Fala com a Banca.":`⏰ ${e.dataset.msg} <b>${dataPrazo()}</b>`})}
+async function carregaConfig(){if(PIX)return PIX;const r=await api("config",{});if(r&&r.ok){PIX=r;pintaPrazos();atualizaPagStatus();if($("meus").classList.contains("on"))montaMeus();if($("jogos").classList.contains("on"))atualizaJogo()}return PIX}
+function atualizaPagStatus(){
+  const b=$("pagStatus");if(!CONFIG.API_URL||!D.nick){b.style.display="none";return}
+  if(!specDe(D)&&!(D.cotas||[]).some(specDe)){b.style.display="none";return} // ainda não escolheu pacote
+  if(ehBurro()){b.style.display="flex";b.disabled=encerrado();b.className="pag-status ini-card recusado";
+    b.innerHTML=`<span class="ps-linha"><span class="ps-ic">📰</span><span class="ps-txt"><b>Fora do bolão</b><small>Vai virar notícia se a galera ganhar…</small></span>${encerrado()?"":'<span class="mini-bt">ENTRAR ›</span>'}</span>`+
+      (encerrado()?"":`<span class="prazo-linha"><span class="pz-ic">⏰</span><span class="pz-txt"><small>Dá pra entrar até</small> <b>${dataPrazo()}</b></span><em>${faltaPrazo()}</em></span>`);return}
+  const st=statusGeral(),n=cotasAPagar().length,todas=1+(D.cotas||[]).length>1;b.style.display="flex";
+  const lp=cotasAPagar(),so=lp.filter(x=>x.n!==1),propria=lp.length>so.length;
+  const valor="Pix de "+fmtReal(totalAPagar());
+  const titulo=n>1?`Pagar ${n} pacotes`:propria?"Pagar pacote":"Pagar pacote extra";
+  const sub=`${valor} · `+(lp.length>1?lp.map(x=>PACOTES[pacoteDe(x.ref)].nome).join(" + "):descPac(pacoteDe(lp[0]?lp[0].ref:D)));
+  const m={"Pendente":["pendente","💰",titulo,sub,"PAGAR ›"],
+    "Comprovante enviado":["enviado","⏳","Aguardando confirmação","A Banca está conferindo seu Pix","VER"],
+    "Pago":["pago","✅",todas?"Pacotes confirmados":"Pacote confirmado","Seus jogos vão pra lotérica!",""],
+    "Recusado":["recusado","⚠️","Comprovante recusado","Fala com a Banca ou envie de novo","ENVIAR"]}[st];
+  b.className="pag-status ini-card "+m[0];
+  b.innerHTML=`<span class="ps-linha"><span class="ps-ic">${m[1]}</span><span class="ps-txt"><b></b><small></small></span>${m[4]?`<span class="mini-bt">${m[4]}</span>`:""}</span>`+
+    (st==="Pendente"||st==="Recusado"?`<span class="prazo-linha"><span class="pz-ic">⏰</span><span class="pz-txt"><small>Jogos e pagamento até</small> <b>${dataPrazo()}</b></span><em>${faltaPrazo()}</em></span>`:"");
+  b.querySelector(".ps-txt b").textContent=m[2];b.querySelector(".ps-txt small").textContent=m[3];
+  b.disabled=st==="Pago";
+  if(!PIX&&!atualizaPagStatus.buscando){atualizaPagStatus.buscando=1;carregaConfig()}
+}
+$("pagStatus").onclick=()=>{if(ehBurro()){if(!encerrado())abrePacotes(null);return}if(statusGeral()!=="Pago")abrePagamento()};
+async function abrePagamento(){
+  pintaPrazos();
+  const lista=cotasAPagar();if(!lista.length)return;
+  $("tituloPag").textContent=lista.length>1?`Pagar ${lista.length} pacotes`:"Pagar pacote";
+  arqComp=null;$("arqComprovante").value="";$("nomeComp").textContent="";$("erroPag").textContent="";$("btEnviarComp").disabled=true;
+  abre("pagamento");
+  if(!PIX){const r=await api("config",{});if(r&&r.ok)PIX=r}
+  const ok=PIX&&PIX.chave&&PIX.nome;
+  $("pagSemConfig").style.display=ok?"none":"";$("pagConteudo").style.display=ok?"":"none";
+  if(!ok)return;
+  const total=totalAPagar();
+  $("pixValor").textContent=fmtReal(total);
+  const lp=cotasAPagar();$("subPag").style.display="";
+  $("subPag").textContent=lp.map(x=>`${descPac(pacoteDe(x.ref))} (${fmtReal(precoDe(x.ref))})`).join(" + ");
+  $("pixPrazo").innerHTML=PIX.prazo?`Prazo: <b>${PIX.prazo.replace(/</g,"")}</b>`:"";
+  $("pixRecebedor").innerHTML="";$("pixRecebedor").append("Recebedor: ");const nb=document.createElement("b");nb.textContent=PIX.nome;$("pixRecebedor").append(nb);
+  const txid=("KAT4"+semAcento(D.nick).replace(/ /g,"")).slice(0,25);
+  const codigo=pixCopiaECola({...PIX,valor:total},txid);$("btCopiaCola").dataset.codigo=codigo;
+  try{const q=qrcode(0,"M");q.addData(codigo);q.make();$("pixQr").innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){$("pixQr").textContent="QR indisponível"}
+  if(statusGeral()==="Comprovante enviado")$("erroPag").textContent="Você já mandou um comprovante. Se precisar, pode mandar outro.";
+}
+$("btCopiaCola").onclick=async()=>{const c=$("btCopiaCola").dataset.codigo;try{await navigator.clipboard.writeText(c);$("btCopiaCola").textContent="✅ COPIADO! COLE NO APP DO BANCO"}catch(e){prompt("Copie o código Pix:",c)}setTimeout(()=>$("btCopiaCola").textContent="📋 COPIAR PIX",3000)};
+$("btEscolherComp").onclick=()=>$("arqComprovante").click();
+$("arqComprovante").onchange=e=>{arqComp=e.target.files[0]||null;$("nomeComp").textContent=arqComp?"📄 "+arqComp.name:"";$("btEnviarComp").disabled=!arqComp;$("erroPag").textContent=""};
+function leArquivo(f){return new Promise((ok,erro)=>{
+  if(f.type==="application/pdf"){if(f.size>5.5*1024*1024)return erro("PDF grande demais (máx. 5 MB).");const r=new FileReader();r.onload=()=>ok({tipo:f.type,b64:String(r.result).split(",")[1]});r.onerror=()=>erro("Não deu pra ler o arquivo.");r.readAsDataURL(f);return}
+  if(!/^image\//.test(f.type))return erro("Mande uma foto ou PDF do comprovante.");
+  const img=new Image();img.onload=()=>{const m=1600,esc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*esc);c.height=Math.round(img.height*esc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);ok({tipo:"image/jpeg",b64:c.toDataURL("image/jpeg",.82).split(",")[1]})};
+  img.onerror=()=>erro("Não deu pra abrir a imagem.");img.src=URL.createObjectURL(f);
+})}
+$("btEnviarComp").onclick=async()=>{
+  if(!arqComp)return;const bt=$("btEnviarComp");bt.disabled=true;bt.textContent="ENVIANDO…";$("erroPag").textContent="";
+  try{
+    const a=await leArquivo(arqComp);
+    const lista=cotasAPagar();
+    const r=await api("comprovante",{tipo:a.tipo,arquivo:a.b64,cotas:lista.map(x=>x.n)});
+    if(!r)throw "Sem conexão. Tenta de novo.";
+    if(!r.ok)throw r.erro||"Não deu pra enviar.";
+    lista.forEach(x=>{x.ref.pagamento=(r.pagamentos&&r.pagamentos[x.n])||r.pagamento||"Comprovante enviado"});salva();atualizaPagStatus();if($("meus").classList.contains("on"))montaMeus();
+    fecha("pagamento");som(990,.15,"triangle",.08);vibra([30,40,30]);
+  }catch(e){$("erroPag").textContent=typeof e==="string"?e:"Não deu pra enviar."}
+  finally{bt.textContent="ENVIAR COMPROVANTE";bt.disabled=!arqComp}
+};
+$("btPagarDepois").onclick=()=>fecha("pagamento");
+
+/* =========================================================
+   APP NA TELA INICIAL
+   ========================================================= */
+
+const instalado=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const ehIos=/iphone|ipad|ipod/i.test(navigator.userAgent);
+let pedidoInstalar=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedidoInstalar=e;if(!instalado)$("btInstalar").style.display="block"});
+const dentroDeApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|wv\)|; wv/i.test(navigator.userAgent);
+if(!instalado)$("btInstalar").style.display="block"; // sempre visível enquanto não estiver instalado
+$("btInstalar").onclick=async()=>{
+  if(pedidoInstalar){pedidoInstalar.prompt();const r=await pedidoInstalar.userChoice;if(r.outcome==="accepted")$("btInstalar").style.display="none";pedidoInstalar=null;return}
+  $("dicaTexto").innerHTML=ehIos
+    ?'1. Abra este link no <b>Safari</b>.<br>2. Toque em <b>Compartilhar</b> (o quadrado com a seta ⬆️).<br>3. Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>. 🐯'
+    :(dentroDeApp?'Você abriu o link dentro de outro app.<br>1. Toque nos <b>3 pontinhos ⋮</b> e escolha <b>Abrir no Chrome</b>.<br>2. No Chrome, toque nos <b>3 pontinhos ⋮</b> → <b>Adicionar à tela inicial</b> (ou <b>Instalar app</b>). 🐯'
+      :'1. Toque nos <b>3 pontinhos ⋮</b> do navegador (canto de cima).<br>2. Escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.<br>3. Confirme em <b>Adicionar</b>. 🐯<br><small style="opacity:.8">Se essa opção não aparecer, o app já pode estar instalado no seu celular.</small>');
+  abre("dicaIos");
+};
+$("btFechaIos").onclick=()=>fecha("dicaIos");
+window.addEventListener("appinstalled",()=>$("btInstalar").style.display="none");
+
+/* =========================================================
+   CONEXÃO COM A PLANILHA (liga quando CONFIG.API_URL tiver o endereço)
+   ========================================================= */
+async function api(acao,dados){
+  if(!CONFIG.API_URL)return null;
+  for(let t=0;;t++){ // planilha ocupada: espera um pouco e tenta de novo sozinho (até 3 vezes)
+    let r;
+    try{const x=await fetch(CONFIG.API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({acao,nome:D.nome,nick:D.nick,pin:D.pinHash,...dados})});r=await x.json()}
+    catch(e){return null}
+    if(r&&!r.ok&&(r.ocupada||/ocupada/.test(r.erro||""))&&t<3&&acao!=="comprovante"){await new Promise(ok=>setTimeout(ok,1500+Math.random()*2500));continue}
+    return r}
+}
+/* sincroniza: confere o que a planilha já tem e manda só o que falta (se a internet falhar, tenta de novo depois) */
+let sincronizando=false,denovo=false;
+async function sincroniza(){
+  if(!CONFIG.API_URL||!D.nick||!D.pinHash)return;
+  if(sincronizando){denovo=true;return} // já está rodando: roda de novo no fim
+  sincronizando=true;
+  try{
+    const r=await api("login",{});
+    if(!r||!r.ok)return;
+    if(!!r.banca!==!!D.banca){D.banca=!!r.banca;salva()}
+    if(r.removido&&r.removido!==D.removidoVisto){D.removidoVisto=r.removido;D.jogos=r.jogos||[];D.pacote=r.pacote||"";salva()} // pacote removido em outro aparelho
+    if(r.pacote&&r.pacote!==D.pacote){D.pacote=r.pacote;salva()}
+    if(r.pagamento&&r.pagamento!==D.pagamento){D.pagamento=r.pagamento;salva();atualizaPagStatus()}
+    const naPlanilha=(r.jogos||[]).length,locais=D.jogos||[];
+    for(let k=naPlanilha;k<locais.length&&k<(specDe(D)||PACOTES.gato).jogos;k++){
+      const e=await api("jogo",{jogo:locais[k],indice:k+1});if(!e||!e.ok)break;
+    }
+    juntaCotas(r.cotas);salva();atualizaPagStatus();
+    for(const c of D.cotas||[]){
+      const sv=(r.cotas||[]).find(x=>x.n===c.n);if(!sv)continue;
+      for(let k=(sv.jogos||[]).length;k<(c.jogos||[]).length&&k<(specDe(c)||PACOTES.gato).jogos;k++){
+        const e=await api("jogo",{jogo:c.jogos[k],indice:k+1,cota:c.n});if(!e||!e.ok)break;
+      }
+    }
+    if(D.pendente){const f=await api("farm",D.pendente);if(f){delete D.pendente;salva()}}
+  }finally{sincronizando=false;if(denovo){denovo=false;setTimeout(sincroniza,300)}}
+}
+function enviaParaBanca(){sincroniza()}
+/* junta as cotas extras da planilha com as deste aparelho (o aparelho pode ter jogo ainda não enviado) */
+function juntaCotas(sv){
+  if(!Array.isArray(sv))return;D.cotas=(D.cotas||[]).filter(c=>sv.some(x=>x.n===c.n)); // pacote removido: some daqui também
+  sv.forEach(x=>{const c=D.cotas.find(l=>l.n===x.n);
+    if(!c)D.cotas.push({n:x.n,nome:x.nome,jogos:x.jogos||[],pacote:x.pacote||"",pagamento:x.pagamento});
+    else{c.nome=x.nome;c.pagamento=x.pagamento;if(x.pacote)c.pacote=x.pacote;if((c.jogos||[]).length<=(x.jogos||[]).length)c.jogos=x.jogos}});
+}
+window.addEventListener("online",sincroniza);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sincroniza()});
+setTimeout(sincroniza,1500);
+setTimeout(carregaConfig,800);
+async function pegaRanking(){const r=await api("ranking",{});if(r&&r.ranking){D.rankingRemoto=r.ranking;salva()}}
+</script>
+</body>
+</html>
