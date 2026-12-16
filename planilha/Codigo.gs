@@ -540,7 +540,11 @@ function processa(p) {
       if (!alvos.length) return resposta({ ok: false, erro: 'Cota não encontrada.' });
       const pagamentos = {};
       alvos.forEach(j => { pagamentos[j.n] = 'Pago'; });
-      const abertas = alvos.filter(j => String(j.dados[COL_PAG - 1]) !== 'Pago');
+      // o comprovante novo vale só pros pacotes sem comprovante; se todos já têm, é um reenvio e vale pra eles
+      const naoPagas = alvos.filter(j => String(j.dados[COL_PAG - 1]) !== 'Pago');
+      const semComp = naoPagas.filter(j => String(j.dados[COL_PAG - 1]) !== 'Comprovante enviado');
+      const abertas = semComp.length ? semComp : naoPagas;
+      naoPagas.forEach(j => { pagamentos[j.n] = String(j.dados[COL_PAG - 1] || 'Pendente'); });
       if (!abertas.length) return resposta({ ok: true, pagamento: 'Pago', pagamentos: pagamentos });
       abertas.forEach(j => {
         aba('Jogadores').getRange(j.linha, COL_PAG, 1, 3).setValues([['Comprovante enviado', p._url, new Date()]]);

@@ -1660,9 +1660,12 @@ $("btSairSim").onclick=async()=>{
    ========================================================= */
 let PIX=null,arqComp=null;
 /* cotas que ainda faltam pagar (a do titular é a nº 1) */
-function cotasAPagar(){const l=[],paga=c=>specDe(c)&&specDe(c).cotas>0;if(D.pagamento!=="Pago"&&paga(D))l.push({n:1,ref:D});(D.cotas||[]).forEach(c=>{if(c.pagamento!=="Pago"&&paga(c))l.push({n:c.n,ref:c})});return l} // pacotes escolhidos e ainda não pagos
+/* pacotes que ainda não estão Pagos (com ou sem comprovante) */
+function cotasNaoPagas(){const l=[],paga=c=>specDe(c)&&specDe(c).cotas>0;if(D.pagamento!=="Pago"&&paga(D))l.push({n:1,ref:D});(D.cotas||[]).forEach(c=>{if(c.pagamento!=="Pago"&&paga(c))l.push({n:c.n,ref:c})});return l}
+/* o que entra no Pix: só os pacotes sem comprovante (Pendente/Recusado). Se todos já têm comprovante, deixa reenviar o deles. */
+function cotasAPagar(){const l=cotasNaoPagas(),sem=l.filter(x=>(x.ref.pagamento||"Pendente")!=="Comprovante enviado");return sem.length?sem:l}
 const totalAPagar=()=>cotasAPagar().reduce((a,x)=>a+precoDe(x.ref),0);
-function statusGeral(){const s=cotasAPagar().map(x=>x.ref.pagamento||"Pendente");if(!s.length)return"Pago";if(s.includes("Recusado"))return"Recusado";if(s.includes("Pendente"))return"Pendente";return"Comprovante enviado"}
+function statusGeral(){const s=cotasNaoPagas().map(x=>x.ref.pagamento||"Pendente");if(!s.length)return"Pago";if(s.includes("Recusado"))return"Recusado";if(s.includes("Pendente"))return"Pendente";return"Comprovante enviado"}
 const semAcento=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ]/g,"").toUpperCase().trim();
 function campo(id,v){return id+String(v.length).padStart(2,"0")+v}
 function crc16(t){let c=0xFFFF;for(let i=0;i<t.length;i++){c^=t.charCodeAt(i)<<8;for(let k=0;k<8;k++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
