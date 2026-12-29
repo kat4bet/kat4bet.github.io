@@ -505,6 +505,9 @@ button.quem::after{content:" ▾";opacity:.8}
 .lixo{flex:0 0 auto;background:#3a0d22;border:2px solid #ff5a6a;border-radius:9px;font-size:16px;padding:3px 8px;cursor:pointer;line-height:1.2}
 .aviso-irrev{margin:10px 0 2px;padding:8px;border-radius:10px;background:#3a0d22;border:2px solid #ff5a6a;color:#fff;font:900 14px var(--fc)}
 .bt-perigo{background:linear-gradient(90deg,#ff3b5c,#ff6a3d)}
+.fechado-card{width:100%;margin:0 0 10px;padding:12px 14px;border-radius:14px;background:#3a0d22ee;border:2px solid #ffcc33;color:#fff;font:900 15px var(--fc);text-align:center;box-shadow:0 4px 0 #0008}.fechado-card small{display:block;margin-top:4px;font:800 12px var(--fc);color:#ffe9a8}
+@media (max-height:780px){.fechado-card{padding:6px 10px;font-size:12.5px;margin-bottom:6px}.fechado-card small{display:none}#inicio .ini-premio{display:none}}
+.fechado-login{margin:12px 0 0;color:#ffe9a8;font:800 13px var(--fc);text-align:center}
 .dica-edit{font:800 11px var(--fc);color:var(--txt2);margin:6px 0 0;text-align:center}
 #btCancelaEdit{margin-top:4px}#erroEdit:empty{display:none}
 .bloco-cota{margin-top:16px;padding-top:12px;border-top:2px dashed #8a3a9a}
@@ -619,7 +622,7 @@ button.quem::after{content:" ▾";opacity:.8}
     </div>
     <div class="intro-base">
       <img class="intro-tigre" id="introTigre" src="img/vice/joia.webp" alt="">
-      <button class="bt" id="btEntrar">FAÇA SEUS JOGOS</button>
+      <button class="bt" id="btEntrar">ENTRAR</button>
     </div>
   </div>
 </section>
@@ -637,7 +640,7 @@ button.quem::after{content:" ▾";opacity:.8}
       <p class="erro" id="erroLogin"></p>
       <button class="bt" id="btLogin">ENTRAR</button>
       <button class="link" id="btEsqueci">Esqueci meu PIN</button>
-      <button class="link" id="btIrCadastro">Primeira vez? Criar cadastro</button>
+      <p class="fechado-login">⏰ O prazo limite chegou! Jogos e cadastros encerrados.<br>Quem já tem cadastro entra normalmente.</p>
     </div>
     <!-- cadastro -->
     <div id="modoCadastro" style="display:none">
@@ -749,6 +752,7 @@ button.quem::after{content:" ▾";opacity:.8}
   <div class="topo-mini"><img src="img/vice/logo.webp" alt="KAT4BET"><button class="quem" id="quemIni" aria-label="Conta"></button></div>
   <div class="coluna">
     <h2 class="titulo" id="oiIni">Fala!</h2>
+    <div class="fechado-card">⏰ O prazo limite chegou! Jogos e cadastros encerrados.<small>Agora é torcer no sorteio de 1º de janeiro 🍀 · o Farm continua liberado!</small></div>
     <button class="pag-status pendente ini-card" id="pagStatus" style="display:none"></button>
     <div class="card ini-premio">
       <img class="ini-saco" src="img/fx/premio.webp" alt="">
@@ -1049,7 +1053,7 @@ if(new URLSearchParams(location.search).has("pacotes"))setTimeout(()=>abrePacote
 const soNum=(id,n)=>$(id).addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,n));
 soNum("pin",4);soNum("pinCad",4);soNum("pinEsq",4);soNum("codigoCad",6);soNum("codigoEsq",6);
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
-function modoLogin(m){$("modoEntrar").style.display=m==="entrar"?"":"none";$("modoCadastro").style.display=m==="cadastro"?"":"none";
+function modoLogin(m){if(m==="cadastro"&&APP_FECHADO)m="entrar";$("modoEntrar").style.display=m==="entrar"?"":"none";$("modoCadastro").style.display=m==="cadastro"?"":"none";
   if(m==="cadastro"){$("cad1").style.display="";$("cad2").style.display="none";$("passoCad").textContent="Passo 1 de 2"}
   document.querySelectorAll("#login .erro").forEach(e=>e.textContent="")}
 async function pede(btn,erroEl,acao,dados,msg){
@@ -1075,7 +1079,7 @@ $("btLogin").onclick=async()=>{
   const r=await pede($("btLogin"),"erroLogin","login",{nick,pin:h});
   if(r)entrou(r,h);
 };
-$("btIrCadastro").onclick=()=>modoLogin("cadastro");
+if($("btIrCadastro"))$("btIrCadastro").onclick=()=>modoLogin("cadastro");
 $("btIrEntrar").onclick=()=>modoLogin("entrar");
 async function codigoCadastro(){
   const nome=$("nome").value.trim().replace(/\s+/g," "),email=$("email").value.trim().toLowerCase();
@@ -1692,11 +1696,12 @@ const fmtReal=v=>Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BR
 /* prazo dos jogos e do pagamento (a Banca pode mudar na aba Config da planilha) */
 const FIM_PADRAO="2026-12-28T23:59:59-03:00";
 const prazo=()=>new Date(PIX&&PIX.fim||FIM_PADRAO);
-const encerrado=()=>Date.now()>prazo();
+const APP_FECHADO=true; // prazo limite: só ver os jogos e farmar a sorte
+const encerrado=()=>APP_FECHADO||Date.now()>prazo();
 const diaSP=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"America/Sao_Paulo"}); // AAAA-MM-DD no horário de Brasília
 const dataPrazo=()=>prazo().toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",timeZone:"America/Sao_Paulo"});
 function faltaPrazo(){if(encerrado())return"encerrado";const d=Math.round((Date.parse(diaSP(prazo()))-Date.parse(diaSP(Date.now())))/864e5);return d>1?`${d} dias`:d===1?"amanhã!":"é hoje!"}
-function pintaPrazos(){document.querySelectorAll(".aviso-prazo").forEach(e=>{e.innerHTML=encerrado()?"⏰ Prazo encerrado. Fala com a Banca.":`⏰ ${e.dataset.msg} <b>${dataPrazo()}</b>`})}
+function pintaPrazos(){document.querySelectorAll(".aviso-prazo").forEach(e=>{e.innerHTML=encerrado()?"⏰ O prazo limite chegou! Jogos e cadastros encerrados.":`⏰ ${e.dataset.msg} <b>${dataPrazo()}</b>`})}
 async function carregaConfig(){if(PIX)return PIX;const r=await api("config",{});if(r&&r.ok){PIX=r;pintaPrazos();atualizaPagStatus();if($("meus").classList.contains("on"))montaMeus();if($("jogos").classList.contains("on"))atualizaJogo()}return PIX}
 function atualizaPagStatus(){
   const b=$("pagStatus");if(!CONFIG.API_URL||!D.nick){b.style.display="none";return}
@@ -1721,7 +1726,7 @@ function atualizaPagStatus(){
   if(!PIX&&!atualizaPagStatus.buscando){atualizaPagStatus.buscando=1;carregaConfig()}
 }
 $("pagStatus").onclick=()=>{if(ehBurro()){if(!encerrado())abrePacotes(null);return}if(statusGeral()!=="Pago")abrePagamento()};
-async function abrePagamento(){
+async function abrePagamento(){if(APP_FECHADO)return;
   pintaPrazos();
   const lista=cotasAPagar();if(!lista.length)return;
   $("tituloPag").textContent=lista.length>1?`Pagar ${lista.length} pacotes`:"Pagar pacote";

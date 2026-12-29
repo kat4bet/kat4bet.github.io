@@ -518,8 +518,8 @@ function preparaComprovante(p) {
 function processa(p) {
   {
     if (p.acao === 'ranking') return resposta(ranking());
-    if (p.acao === 'codigo') return resposta(enviaCodigo(p));
-    if (p.acao === 'cadastro') return resposta(cadastra(p));
+    if (p.acao === 'codigo') return resposta(prazoEncerrado() && p.motivo !== 'pin' ? { ok: false, erro: 'O prazo limite chegou: cadastros encerrados.' } : enviaCodigo(p));
+    if (p.acao === 'cadastro') return resposta(prazoEncerrado() ? { ok: false, erro: 'O prazo limite chegou: cadastros encerrados.' } : cadastra(p));
     if (p.acao === 'novoPin') return resposta(novoPin(p));
     if (p.acao === 'config') { const c = lerConfig(); return resposta({ ok: true, chave: c.chave, nome: c.nome, cidade: c.cidade, valor: c.valor, prazo: c.prazo, fim: c.fim }); }
 
